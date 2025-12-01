@@ -1,0 +1,81 @@
+<div class="users-container">
+    <header class="page-header">
+        <div class="header-content">
+            <h1>👥 Gestión de Usuarios</h1>
+            <p>Administra los usuarios del sistema</p>
+        </div>
+        <button class="btn-primary" (click)="createUser()">
+            <span class="icon">➕</span> Crear Usuario
+        </button>
+    </header>
+
+    <!-- Filters -->
+    <section class="filters-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Buscar por nombre, email o usuario..." (input)="onSearchChange($event)"
+                [value]="searchTerm" />
+        </div>
+        <select class="role-filter" (change)="onRoleChange($event)" [value]="selectedRole">
+            <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
+        </select>
+    </section>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Cargando usuarios...</p>
+    </div>
+
+    <!-- Users Table -->
+    <section class="users-table" *ngIf="!loading">
+        <div class="table-header">
+            <span class="count">{{ filteredUsers.length }} usuarios encontrados</span>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Nombre de Usuario</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let user of filteredUsers">
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar">{{ user.nombre.charAt(0) }}{{ user.apellido.charAt(0) }}</div>
+                                <div class="user-info">
+                                    <strong>{{ user.nombre }} {{ user.apellido }}</strong>
+                                    <span class="user-id">ID: {{ user.id }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td><code>{{ user.nombre_usuario }}</code></td>
+                        <td>
+                            <span [class]="'badge ' + getRoleBadgeClass(user.rol)">{{ user.rol }}</span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn-icon" title="Editar" (click)="editUser(user.id)">✏️</button>
+                                <button class="btn-icon danger" title="Eliminar" (click)="deleteUser(user)">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredUsers.length === 0" class="empty-state">
+            <div class="empty-icon">👤</div>
+            <h3>No se encontraron usuarios</h3>
+            <p>Intenta ajustar los filtros de búsqueda</p>
+        </div>
+    </section>
+</div>

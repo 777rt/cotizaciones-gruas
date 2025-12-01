@@ -1,0 +1,287 @@
+<section class="admin-dashboard">
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+  <!-- Sidebar Menu -->
+  <aside class="sidebar-menu" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <h2>Menú Admin</h2>
+      <button class="close-btn" (click)="toggleSidebar()">×</button>
+    </div>
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a (click)="navigateTo('/admin/home')" class="active"><span class="icon">🏠</span> Dashboard</a></li>
+        <li><a (click)="navigateTo('/usuarios')"><span class="icon">👥</span> Usuarios</a></li>
+        <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
+        <li><a (click)="navigateTo('/equipos')"><span class="icon">🏗️</span> Equipos</a></li>
+        <li><a (click)="navigateTo('/clientes')"><span class="icon">🏢</span> Clientes</a></li>
+        <li class="divider"></li>
+        <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
+        <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar">{{ userName.charAt(0) }}</div>
+        <div class="details">
+          <span class="name">{{ userName }}</span>
+          <span class="role">Administrador</span>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <span class="icon">🚪</span> Cerrar Sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="welcome-text">
+      <h1>Bienvenido, {{ userName }}</h1>
+      <p>Panel de Control Integral</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" title="Notificaciones">
+        <span class="icon">🔔</span>
+      </button>
+      <button class="btn-icon" title="Menú" (click)="toggleSidebar()">
+        <span class="icon">⚙️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="!data" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando dashboard...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard-content" *ngIf="data">
+
+    <!-- SECCIÓN 1: KPIs Principales -->
+    <section class="section-kpis">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">📄</div>
+        <div class="kpi-info">
+          <h3>Cotizaciones Activas</h3>
+          <div class="value">{{ data.kpis.activeQuotes.count }}</div>
+          <div class="trend positive">↑ {{ data.kpis.activeQuotes.changePercent }}% vs semana anterior</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon red">⏸️</div>
+        <div class="kpi-info">
+          <h3>Detenidas / Atrasadas</h3>
+          <div class="value">{{ data.kpis.stoppedQuotes.count }}</div>
+          <div class="subtext">Cuello de botella: {{ data.kpis.stoppedQuotes.bottleneckStage }}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green">👥</div>
+        <div class="kpi-info">
+          <h3>Usuarios Activos</h3>
+          <div class="value">{{ data.kpis.activeUsers }}</div>
+          <div class="subtext">Monitoreo en tiempo real</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange">⚠️</div>
+        <div class="kpi-info">
+          <h3>Docs Pendientes</h3>
+          <div class="value">{{ data.kpis.pendingDocs.count }}</div>
+          <div class="subtext critical">{{ data.kpis.pendingDocs.critical }} Críticos</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple">🐛</div>
+        <div class="kpi-info">
+          <h3>Logs de Errores (24h)</h3>
+          <div class="value">{{ data.kpis.errorLogs24h }}</div>
+          <div class="subtext">Requiere revisión técnica</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: Gráficos -->
+    <section class="section-charts">
+      <!-- Gráfico 1: Avance Workflow -->
+      <div class="chart-panel">
+        <h3>📊 Avance del Workflow</h3>
+        <div class="chart-container">
+          <div class="bar-chart-row" *ngFor="let item of data.workflowChart">
+            <span class="label">{{ item.stage }}</span>
+            <div class="bar-track">
+              <div class="bar-fill blue" [style.width]="getWorkflowBarWidth(item.count)"></div>
+            </div>
+            <span class="value">{{ item.count }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico 2: Tiempos Promedio -->
+      <div class="chart-panel">
+        <h3>⏱️ Tiempo Promedio por Etapa</h3>
+        <div class="chart-container">
+          <div class="bar-chart-row" *ngFor="let item of data.stageTimeChart">
+            <span class="label">{{ item.stage }}</span>
+            <div class="bar-track">
+              <div class="bar-fill orange" [style.width]="getStageTimeWidth(item.days)"></div>
+            </div>
+            <span class="value">{{ item.days }}d</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico 3: Tasa de Aprobación -->
+      <div class="chart-panel approval-panel">
+        <h3>✅ Tasa de Aprobación</h3>
+        <div class="donut-chart-placeholder">
+          <div class="stat-row">
+            <span class="dot green"></span> Aprobadas: <strong>{{ data.approvalRate.approved }}%</strong>
+          </div>
+          <div class="stat-row">
+            <span class="dot yellow"></span> Devueltas: <strong>{{ data.approvalRate.returned }}%</strong>
+          </div>
+          <div class="stat-row">
+            <span class="dot red"></span> Rechazadas: <strong>{{ data.approvalRate.rejected }}%</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2-col">
+      <!-- SECCIÓN 3: Actividad Reciente -->
+      <section class="panel">
+        <div class="panel-header">
+          <h3>🔧 Actividad Reciente</h3>
+        </div>
+        <ul class="activity-list">
+          <li *ngFor="let action of data.recentActions" class="activity-item">
+            <div class="time">{{ action.timestamp }}</div>
+            <div class="content">
+              <strong>{{ action.user }}</strong>: {{ action.description }}
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECCIÓN 4: Alertas del Sistema -->
+      <section class="panel">
+        <div class="panel-header">
+          <h3>🚨 Alertas del Sistema</h3>
+        </div>
+        <div class="alerts-list">
+          <div *ngFor="let alert of data.systemAlerts" [class]="'alert-item ' + alert.level">
+            <span class="alert-icon">{{ alert.level === 'critical' ? '🔴' : '🟡' }}</span>
+            <div class="alert-content">
+              <div class="msg">{{ alert.message }}</div>
+              <div class="time">{{ alert.timestamp }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SECCIÓN 5: Administración Rápida -->
+    <section class="section-quick-admin">
+      <h3>👤 Administración Rápida</h3>
+      <div class="admin-actions">
+        <button class="admin-btn" (click)="navigateTo('/usuarios/crear')">
+          <span class="icon">➕</span> Crear Usuario
+        </button>
+        <button class="admin-btn" (click)="navigateTo('/roles')">
+          <span class="icon">🛡️</span> Gestionar Roles
+        </button>
+        <button class="admin-btn" (click)="navigateTo('/usuarios')">
+          <span class="icon">👥</span> Ver Usuarios
+        </button>
+        <button class="admin-btn warning" (click)="navigateTo('/cotizaciones/crear')">
+          <span class="icon">🚑</span> Cotización Emergencia
+        </button>
+        <button class="admin-btn danger" (click)="navigateTo('/cotizaciones?filter=stopped')">
+          <span class="icon">🛑</span> Ver Detenidas
+        </button>
+        <button class="admin-btn" (click)="navigateTo('/configuracion')">
+          <span class="icon">⚙️</span> Ajustes Sistema
+        </button>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6: Logs Recientes -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🗂️ Logs del Sistema (Últimos 10)</h3>
+        <button class="btn-link" (click)="navigateTo('/logs')">Ver todos</button>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Evento</th>
+              <th>Tipo</th>
+              <th>Usuario</th>
+              <th>Hora</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of data.systemLogs">
+              <td>{{ log.event }}</td>
+              <td><span [class]="'badge ' + log.type">{{ log.type }}</span></td>
+              <td>{{ log.user }}</td>
+              <td>{{ log.timestamp }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: Panel de Documentos -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📦 Documentos Pendientes</h3>
+        <div class="filters">
+          <button class="filter-btn active">Todos</button>
+          <button class="filter-btn">Por Área</button>
+          <button class="filter-btn">Críticos</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Área</th>
+              <th>Etapa</th>
+              <th>Cotización</th>
+              <th>Días Pendiente</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let doc of data.pendingDocuments">
+              <td>{{ doc.name }}</td>
+              <td>{{ doc.area }}</td>
+              <td>{{ doc.stage }}</td>
+              <td><strong>{{ doc.quoteId }}</strong></td>
+              <td><span [class]="'days-badge ' + (doc.daysPending > 3 ? 'critical' : 'normal')">{{ doc.daysPending }}
+                  días</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8: Insights (Placeholder) -->
+    <section class="section-insights">
+      <div class="insight-card">
+        <div class="insight-icon">🧠</div>
+        <div class="insight-content">
+          <h3>IA Insights (Próximamente)</h3>
+          <p>El sistema aprenderá de los patrones para predecir retrasos y sugerir optimizaciones.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>

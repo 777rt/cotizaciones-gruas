@@ -1,0 +1,5 @@
+export const APP_CONSTANTS = {
+    DEFAULT_PAGE_SIZE: 10,
+    DATE_FORMAT: 'YYYY-MM-DD',
+    CURRENCY: 'USD'
+};

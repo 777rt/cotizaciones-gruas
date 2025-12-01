@@ -1,0 +1,72 @@
+<div class="login-container">
+  <div class="login-box">
+    
+    <div class="login-header">
+      <h2 class="title">Iniciar Sesión</h2>
+      <p class="subtitle">Sistema de Cotizaciones de Grúas</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      
+      <!-- Campo Email -->
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email"
+          placeholder="ejemplo@correo.com"
+          [class.error]="f['email'].invalid && f['email'].touched"
+        >
+        <div class="error-text" *ngIf="f['email'].invalid && f['email'].touched">
+          <span *ngIf="f['email'].errors?.['required']">El email es requerido</span>
+          <span *ngIf="f['email'].errors?.['email']">Ingresa un email válido</span>
+        </div>
+      </div>
+
+      <!-- Campo Password -->
+      <div class="input-group">
+        <label for="password">Contraseña</label>
+        <div class="password-wrapper">
+          <input 
+            [type]="hidePassword ? 'password' : 'text'" 
+            id="password" 
+            formControlName="password"
+            placeholder="********"
+            [class.error]="f['password'].invalid && f['password'].touched"
+          >
+          <button 
+            type="button" 
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            tabindex="-1"
+          >
+            <span *ngIf="hidePassword">👁️</span>
+            <span *ngIf="!hidePassword">🙈</span>
+          </button>
+        </div>
+        <div class="error-text" *ngIf="f['password'].invalid && f['password'].touched">
+          <span *ngIf="f['password'].errors?.['required']">La contraseña es requerida</span>
+          <span *ngIf="f['password'].errors?.['minlength']">Mínimo 6 caracteres</span>
+        </div>
+      </div>
+
+      <!-- Mensaje de Error Global -->
+      <div class="error-msg" *ngIf="errorMsg">
+        {{ errorMsg }}
+      </div>
+
+      <!-- Botón Submit -->
+      <button 
+        type="submit" 
+        class="btn-login"
+        [disabled]="isLoading"
+      >
+        <span *ngIf="!isLoading">Ingresar</span>
+        <span *ngIf="isLoading">Cargando...</span>
+      </button>
+
+    </form>
+
+  </div>
+</div>
