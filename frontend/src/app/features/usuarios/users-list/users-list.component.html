@@ -1,11 +1,51 @@
+<!-- Sidebar Overlay -->
+<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+<!-- Sidebar Menu -->
+<aside class="sidebar-menu" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+        <h2>Menú Admin</h2>
+        <button class="close-btn" (click)="toggleSidebar()">×</button>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a (click)="navigateTo('/admin/home')"><span class="icon">🏠</span> Dashboard</a></li>
+            <li><a (click)="navigateTo('/usuarios')" class="active"><span class="icon">👥</span> Usuarios</a></li>
+            <li><a (click)="navigateTo('/clientes')"><span class="icon">🏢</span> Clientes</a></li>
+            <li><a (click)="navigateTo('/equipos')"><span class="icon">🏗️</span> Equipos</a></li>
+            <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
+            <li class="divider"></li>
+            <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
+            <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar">{{ userName.charAt(0) }}</div>
+            <div class="details">
+                <span class="name">{{ userName }}</span>
+                <span class="role">{{ userRole }}</span>
+            </div>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+            <span class="icon">🚪</span> Cerrar Sesión
+        </button>
+    </div>
+</aside>
+
 <div class="users-container">
     <header class="page-header">
-        <div class="header-content">
-            <h1>👥 Gestión de Usuarios</h1>
-            <p>Administra los usuarios del sistema</p>
+        <div class="header-left">
+            <button class="menu-toggle-btn" (click)="toggleSidebar()" title="Menú">
+                <span class="icon">☰</span>
+            </button>
+            <div class="header-content">
+                <h1>👥 Gestión de Usuarios</h1>
+                <p>Administra los usuarios del sistema</p>
+            </div>
         </div>
         <button class="btn-primary" (click)="createUser()">
-            <span class="icon">➕</span> Crear Usuario
+            <mat-icon>person_add</mat-icon> Crear Usuario
         </button>
     </header>
 

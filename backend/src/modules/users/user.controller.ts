@@ -1,7 +1,23 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, ParseIntPipe, Patch } from '@nestjs/common';
+import {
+    Controller,
+    Get,
+    Post,
+    Body,
+    Put,
+    Param,
+    Delete,
+    UseGuards,
+    ParseIntPipe,
+    Patch,
+    BadRequestException
+} from '@nestjs/common';
+
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { GetUser } from '../auth/decorators/get-user.decorator';
+
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UpdateUserDto } from './dtos/update-user.dto';
 
@@ -10,9 +26,11 @@ import { UpdateUserDto } from './dtos/update-user.dto';
 export class UserController {
     constructor(private readonly usersService: UsersService) { }
 
+    // SOLO ADMIN puede crear usuarios
     @Post()
+    @UseGuards(RolesGuard)
+    @Roles('administrador')
     create(@Body() createUserDto: CreateUserDto) {
-        console.log('Creating user:', createUserDto);
         return this.usersService.create(createUserDto);
     }
 
@@ -22,15 +40,15 @@ export class UserController {
     }
 
     @Get('profile')
-    async getProfile(@GetUser('userId') userId: number) {
+    getProfile(@GetUser('userId') userId: number) {
         return this.usersService.findById(userId);
     }
 
-    @Get('me')
-    async getCurrentUser(@GetUser() user: any) {
+    @Get('current')
+    getCurrentUser(@GetUser() user: any) {
         return {
             message: 'Usuario autenticado',
-            user
+            user,
         };
     }
 
@@ -40,13 +58,16 @@ export class UserController {
     }
 
     @Put(':id')
-    update(@Param('id', ParseIntPipe) id: number, @Body() updateUserDto: UpdateUserDto) {
+    update(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() updateUserDto: UpdateUserDto
+    ) {
         return this.usersService.update(id, updateUserDto);
     }
 
+    // Desactivación lógica
     @Delete(':id')
     remove(@Param('id', ParseIntPipe) id: number) {
-        // Desactivación lógica: marcar como inactivo en lugar de eliminar
         return this.usersService.changeStatus(id, 'inactivo');
     }
 
@@ -55,14 +76,21 @@ export class UserController {
         @Param('id', ParseIntPipe) id: number,
         @Body('estado') estado: 'activo' | 'inactivo',
     ) {
+        if (!['activo', 'inactivo'].includes(estado)) {
+            throw new BadRequestException('Estado inválido');
+        }
         return this.usersService.changeStatus(id, estado);
     }
 
     @Patch(':id/reset-password')
     resetPassword(
         @Param('id', ParseIntPipe) id: number,
-        @Body('password') password?: string,
+        @Body('password') password: string,
     ) {
+        if (!password) {
+            throw new BadRequestException('La contraseña es obligatoria');
+        }
+
         return this.usersService.resetPassword(id, password);
     }
 }

@@ -1,6 +1,6 @@
 import { IsString, IsEmail, IsOptional, MinLength, IsEnum } from 'class-validator';
 
-enum UserRole {
+export enum UserRole {
     ADMINISTRADOR = 'administrador',
     COMERCIAL = 'comercial',
     OFICINA_TECNICA = 'oficina_tecnica',
@@ -11,7 +11,7 @@ enum UserRole {
     FACTURACION = 'facturacion'
 }
 
-enum UserStatus {
+export enum UserStatus {
     ACTIVO = 'activo',
     INACTIVO = 'inactivo'
 }
@@ -38,9 +38,10 @@ export class CreateUserDto {
     password: string;
 
     @IsEnum(UserRole, {
-        message: 'El rol debe ser uno de: administrador, comercial, oficina_tecnica, logistica, prevencion_riesgos, operadores_terreno, finanzas_contabilidad, facturacion'
+        message:
+            'El rol debe ser uno de: administrador, comercial, oficina_tecnica, logistica, prevencion_riesgos, operadores_terreno, finanzas_contabilidad, facturacion'
     })
-    rol: string;
+    rol: UserRole;
 
     @IsString()
     @IsOptional()
@@ -50,6 +51,5 @@ export class CreateUserDto {
         message: 'El estado debe ser: activo o inactivo'
     })
     @IsOptional()
-    estado?: string;
+    estado?: UserStatus;
 }
-

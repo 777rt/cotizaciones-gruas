@@ -1,13 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { UsersService, User } from '../services/users.service';
 import { RutFormatPipe } from '../../../shared/pipes/rut-format.pipe';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
     selector: 'app-users-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, RutFormatPipe],
+    imports: [CommonModule, RouterModule, RutFormatPipe, MatIconModule],
     templateUrl: './users-list.component.html',
     styleUrls: ['./users-list.component.css']
 })
@@ -16,6 +18,9 @@ export class UsersListComponent implements OnInit {
     filteredUsers: User[] = [];
     paginatedUsers: User[] = [];
     loading = false;
+    sidebarOpen = false;
+    userName = '';
+    userRole = '';
 
     // Filters
     searchTerm = '';
@@ -64,11 +69,29 @@ export class UsersListComponent implements OnInit {
 
     constructor(
         private usersService: UsersService,
-        private router: Router
+        private router: Router,
+        private authService: AuthService
     ) { }
 
     ngOnInit(): void {
         this.loadUsers();
+        const user = this.authService.currentUserValue;
+        this.userName = user?.nombre_usuario || 'Usuario';
+        this.userRole = user?.rol || '';
+    }
+
+    toggleSidebar() {
+        this.sidebarOpen = !this.sidebarOpen;
+    }
+
+    navigateTo(route: string) {
+        this.router.navigate([route]);
+        this.sidebarOpen = false;
+    }
+
+    logout() {
+        this.authService.logout();
+        this.router.navigate(['/login']);
     }
 
     loadUsers(): void {
@@ -277,6 +300,6 @@ export class UsersListComponent implements OnInit {
         }, 3000);
     }
 
-    
+
 }
 

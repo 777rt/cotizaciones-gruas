@@ -1,7 +1,8 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
 import { ClientsService, Client } from '../../services/clients.service';
 import { RutFormatPipe } from '../../../../shared/pipes/rut-format.pipe';
 import { AuthService } from '../../../../auth/services/auth.service';
@@ -9,16 +10,55 @@ import { AuthService } from '../../../../auth/services/auth.service';
 @Component({
     selector: 'app-client-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, FormsModule, RutFormatPipe],
+    imports: [CommonModule, RouterModule, FormsModule, RutFormatPipe, MatIconModule],
     template: `
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+    <!-- Sidebar Menu -->
+    <aside class="sidebar-menu" [class.open]="sidebarOpen">
+        <div class="sidebar-header">
+            <h2>Menú Admin</h2>
+            <button class="close-btn" (click)="toggleSidebar()">×</button>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a (click)="navigateTo('/admin/home')"><span class="icon">🏠</span> Dashboard</a></li>
+                <li><a (click)="navigateTo('/usuarios')"><span class="icon">👥</span> Usuarios</a></li>
+                <li><a (click)="navigateTo('/clientes')" class="active"><span class="icon">🏢</span> Clientes</a></li>
+                <li><a (click)="navigateTo('/equipos')"><span class="icon">🏗️</span> Equipos</a></li>
+                <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
+                <li class="divider"></li>
+                <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
+                <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="avatar">{{ userName.charAt(0) }}</div>
+                <div class="details">
+                    <span class="name">{{ userName }}</span>
+                    <span class="role">{{ userRole }}</span>
+                </div>
+            </div>
+            <button class="logout-btn" (click)="logout()">
+                <span class="icon">🚪</span> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
     <div class="clients-container">
         <header class="page-header">
-            <div class="header-content">
-                <h1>🏢 Gestión de Clientes</h1>
-                <p>Administra la cartera de clientes</p>
+            <div class="header-left">
+                <button class="menu-toggle-btn" (click)="toggleSidebar()" title="Menú">
+                    <span class="icon">☰</span>
+                </button>
+                <div class="header-content">
+                    <h1>🏢 Gestión de Clientes</h1>
+                    <p>Administra la cartera de clientes</p>
+                </div>
             </div>
             <button class="btn-primary" routerLink="/clientes/crear" *ngIf="canEdit">
-                <span class="icon">➕</span> Nuevo Cliente
+                <mat-icon>business</mat-icon> Nuevo Cliente
             </button>
         </header>
 
@@ -122,56 +162,226 @@ import { AuthService } from '../../../../auth/services/auth.service';
     </div>
     `,
     styles: [`
-        .clients-container { padding: 2rem; }
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
-        .header-content h1 { font-size: 1.8rem; color: var(--text-primary); margin: 0; }
-        .header-content p { color: var(--text-secondary); margin: 0.5rem 0 0; }
-        
-        .btn-primary {
-            background: var(--primary-color);
-            color: white;
+        :host { display: block; background: var(--bg-light); min-height: 100vh; padding: 24px; }
+
+        /* Sidebar Styles */
+        .sidebar-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .sidebar-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-white);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: left var(--transition-normal, 0.3s ease);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu.open { left: 0; }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h2 { color: var(--text-dark); margin: 0; font-size: 1.5rem; }
+
+        .close-btn {
+            background: none;
             border: none;
-            padding: 0.8rem 1.5rem;
-            border-radius: 8px;
+            color: var(--text-secondary, #374151);
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm, 4px);
+            transition: background var(--transition-fast, 0.2s);
+        }
+
+        .close-btn:hover { background: var(--bg-light); color: var(--primary); }
+
+        .sidebar-nav { flex: 1; padding: 1rem 0; }
+        .sidebar-nav ul { list-style: none; padding: 0; margin: 0; }
+        .sidebar-nav li { margin: 0; }
+        .sidebar-nav li.divider { height: 1px; background: var(--border-light); margin: 1rem 0; }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: var(--text-secondary, #374151);
+            text-decoration: none;
+            transition: all var(--transition-fast, 0.2s);
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav a:hover { background: rgba(61, 130, 219, 0.08); color: var(--primary); border-left-color: var(--primary); }
+        .sidebar-nav a.active { background: rgba(61, 130, 219, 0.12); color: var(--primary); font-weight: 600; border-left-color: var(--primary); }
+        .sidebar-nav .icon { margin-right: 0.75rem; font-size: 1.2rem; color: var(--text-muted); }
+        .sidebar-nav a:hover .icon, .sidebar-nav a.active .icon { color: var(--primary); }
+
+        .sidebar-footer { padding: 1.5rem; border-top: 1px solid var(--border-light); }
+
+        .sidebar-footer .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: var(--bg-light);
+            border-radius: var(--radius-md, 8px);
+            border: 1px solid var(--border-light);
+        }
+
+        .sidebar-footer .user-info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-footer .user-info .details { display: flex; flex-direction: column; color: var(--text-dark); }
+        .sidebar-footer .user-info .name { font-weight: 600; font-size: 0.95rem; color: var(--text-dark); }
+        .sidebar-footer .user-info .role { font-size: 0.8rem; color: var(--text-muted); }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary, #374151);
+            border-radius: var(--radius-md, 8px);
             cursor: pointer;
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 0.5rem;
+            transition: all var(--transition-fast, 0.2s);
             font-weight: 500;
-            transition: all 0.2s;
+        }
+
+        .logout-btn:hover { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+
+        /* Menu Toggle Button */
+        .menu-toggle-btn {
+            background: var(--primary);
+            color: var(--text-light);
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md, 8px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast, 0.2s);
+            margin-right: 1rem;
+        }
+
+        .menu-toggle-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 12px rgba(61, 130, 219, 0.3)); }
+        .menu-toggle-btn .icon { font-size: 1.5rem; }
+        .header-left { display: flex; align-items: center; }
+
+        /* Main Container */
+        .clients-container { max-width: 1400px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+        /* Header */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        .header-content h1 { font-size: 28px; font-weight: 700; color: var(--text-dark); margin: 0 0 4px 0; }
+        .header-content p { color: var(--text-muted); margin: 0; font-size: 14px; }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--text-light);
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-md, 8px);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition-fast, 0.2s);
             text-decoration: none;
         }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
 
-        .filters-section { margin-bottom: 2rem; background: white; padding: 1rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .search-box { display: flex; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 1rem; }
-        .search-box input { border: none; background: transparent; width: 100%; padding: 0.5rem; outline: none; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 6px rgba(61, 130, 219, 0.3)); }
+        .btn-primary .icon { color: var(--text-light); }
+        .btn-primary mat-icon { color: var(--text-light); font-size: 20px; width: 20px; height: 20px; }
 
-        .clients-table { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        /* Filters */
+        .filters-section { background: var(--bg-white); padding: 20px; border-radius: var(--radius-lg, 12px); margin-bottom: 24px; box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)); }
+        .search-box { position: relative; display: flex; align-items: center; }
+        .search-icon { position: absolute; left: 16px; font-size: 18px; color: var(--text-muted); }
+        .search-box input { width: 100%; padding: 12px 16px 12px 44px; border: 1px solid var(--border-light); border-radius: var(--radius-md, 8px); font-size: 14px; background: var(--bg-white); }
+        .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(61, 130, 219, 0.15); }
+
+        /* Table */
+        .clients-table { background: var(--bg-white); border-radius: var(--radius-lg, 12px); box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)); overflow: hidden; }
+        .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
-        th { background: #f8fafc; padding: 1rem; text-align: left; font-weight: 600; color: var(--text-secondary); }
-        td { padding: 1rem; border-bottom: 1px solid #e2e8f0; color: var(--text-primary); }
-        
+        thead { background: var(--bg-light); }
+        th { text-align: left; padding: 12px 24px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        td { padding: 16px 24px; border-top: 1px solid var(--border-light); font-size: 14px; color: var(--text-secondary, #374151); vertical-align: middle; }
+
         .client-name { display: flex; flex-direction: column; }
-        .client-name small { color: var(--text-secondary); }
+        .client-name strong { color: var(--text-dark); font-weight: 600; }
+        .client-name small { color: var(--text-muted); font-size: 12px; }
         .contact-info { display: flex; flex-direction: column; }
-        .contact-info small { color: var(--text-secondary); }
+        .contact-info small { color: var(--text-muted); font-size: 12px; }
 
-        .status-badge { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; }
-        .status-badge.activo { background: #dcfce7; color: #166534; }
-        .status-badge.inactivo { background: #fee2e2; color: #991b1b; }
-        .status-badge.bloqueado { background: #f1f5f9; color: #475569; }
+        /* Status Badges */
+        .status-badge { padding: 4px 12px; border-radius: var(--radius-full, 9999px); font-size: 12px; font-weight: 500; }
+        .status-badge.activo { background: var(--success-light); color: var(--success); }
+        .status-badge.inactivo { background: var(--danger-light); color: var(--danger); }
+        .status-badge.bloqueado { background: var(--bg-light); color: var(--text-muted); }
 
-        .actions { display: flex; gap: 0.5rem; }
-        .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 0.4rem; border-radius: 6px; transition: background 0.2s; }
-        .btn-icon:hover { background: #f1f5f9; }
-        .btn-icon.warning:hover { background: #fef3c7; color: #d97706; }
-        .btn-icon.danger:hover { background: #fee2e2; color: #dc2626; }
-        .btn-icon.success:hover { background: #dcfce7; color: #166534; }
+        /* Actions */
+        .actions { display: flex; gap: 8px; }
+        .btn-icon { background: var(--bg-white); border: 1px solid var(--border-light); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition-fast, 0.2s); font-size: 14px; }
+        .btn-icon:hover { background: var(--bg-light); border-color: var(--border-color); transform: translateY(-1px); }
+        .btn-icon.warning:hover { background: var(--warning-light); border-color: var(--warning); color: #d97706; }
+        .btn-icon.danger:hover { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+        .btn-icon.success:hover { background: var(--success-light); border-color: var(--success); color: var(--success); }
 
-        .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 1.5rem; }
-        .page-btn { padding: 0.5rem 1rem; border: 1px solid #e2e8f0; background: white; border-radius: 6px; cursor: pointer; }
+        /* Pagination */
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 20px; border-top: 1px solid var(--border-light); }
+        .page-btn { padding: 8px 16px; background: var(--bg-white); border: 1px solid var(--border-light); border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text-secondary, #374151); }
         .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Loading */
+        .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--text-muted); }
+        .spinner { width: 40px; height: 40px; border: 4px solid var(--border-light); border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px; }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     `]
 })
 export class ClientListComponent implements OnInit {
@@ -183,11 +393,15 @@ export class ClientListComponent implements OnInit {
     loading = false;
     canEdit = false;
     canDelete = false;
+    sidebarOpen = false;
+    userName = '';
+    userRole = '';
 
     constructor(
         private clientsService: ClientsService,
         private authService: AuthService,
-        private cdr: ChangeDetectorRef
+        private cdr: ChangeDetectorRef,
+        private router: Router
     ) { }
 
     ngOnInit() {
@@ -195,6 +409,22 @@ export class ClientListComponent implements OnInit {
         const user = this.authService.currentUserValue;
         this.canEdit = ['administrador', 'comercial'].includes(user?.rol || '');
         this.canDelete = ['administrador', 'comercial'].includes(user?.rol || '');
+        this.userName = user?.nombre_usuario || 'Usuario';
+        this.userRole = user?.rol || '';
+    }
+
+    toggleSidebar() {
+        this.sidebarOpen = !this.sidebarOpen;
+    }
+
+    navigateTo(route: string) {
+        this.router.navigate([route]);
+        this.sidebarOpen = false;
+    }
+
+    logout() {
+        this.authService.logout();
+        this.router.navigate(['/login']);
     }
 
     loadClients() {
@@ -286,4 +516,3 @@ export class ClientListComponent implements OnInit {
         return Math.ceil(this.total / perPage);
     }
 }
-

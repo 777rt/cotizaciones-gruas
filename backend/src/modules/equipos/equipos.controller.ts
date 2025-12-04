@@ -1,0 +1,58 @@
+import { Controller, Get, Post, Body, Put, Param, Patch, Query, ParseIntPipe, UseGuards, Delete } from '@nestjs/common';
+import { EquiposService } from './equipos.service';
+import { CreateEquipoDto } from './dtos/create-equipo.dto';
+import { UpdateEquipoDto } from './dtos/update-equipo.dto';
+import { EstadoEquipo } from './entities/equipo.entity';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { GetUser } from '../auth/decorators/get-user.decorator';
+import { User } from '../users/user.entity';
+
+@Controller('equipos')
+@UseGuards(JwtAuthGuard)
+export class EquiposController {
+  constructor(private readonly equiposService: EquiposService) {}
+
+  @Post()
+  create(@Body() createEquipoDto: CreateEquipoDto, @GetUser() user: User) {
+    return this.equiposService.create(createEquipoDto, user);
+  }
+
+  @Get()
+  findAll(
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
+    @Query('search') search?: string,
+    @Query('tipo') tipo?: string,
+    @Query('estado') estado?: string
+  ) {
+    return this.equiposService.findAll(page, limit, search, tipo, estado);
+  }
+
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.findOne(id);
+  }
+
+  @Put(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateEquipoDto: UpdateEquipoDto,
+    @GetUser() user: User
+  ) {
+    return this.equiposService.update(id, updateEquipoDto, user);
+  }
+
+  @Patch(':id/status')
+  changeStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('estado') estado: EstadoEquipo,
+    @GetUser() user: User
+  ) {
+    return this.equiposService.changeStatus(id, estado, user);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number, @GetUser() user: User) {
+    return this.equiposService.remove(id, user);
+  }
+}

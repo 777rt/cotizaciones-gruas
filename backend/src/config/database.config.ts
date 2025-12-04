@@ -11,8 +11,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       password: '',
       database: 'cotizaciones_gruas',
       autoLoadEntities: true,
-      synchronize: false, // SIEMPRE EN FALSE EN PRODUCCIÓN
+      synchronize: false, // Desactivado temporalmente por error de índice duplicado
     }),
   ],
 })
-export class DatabaseModule {}
+export class DatabaseModule { }

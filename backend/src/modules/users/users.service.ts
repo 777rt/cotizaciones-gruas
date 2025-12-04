@@ -11,30 +11,23 @@ export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>
-  ) { }
+  ) {}
 
+  // ------------------------------
+  // Crear usuario
+  // ------------------------------
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const { email, password, nombre_usuario, rut } = createUserDto;
-
-    // Validación básica de RUT chileno
-    if (!this.isValidChileanRut(rut)) {
-      throw new ConflictException('RUT inválido'); // Using ConflictException for simplicity or BadRequestException
-    }
+    const { email, password, nombre_usuario } = createUserDto;
 
     const existingUser = await this.usersRepository.findOne({
-      where: [
-        { email },
-        { nombre_usuario: nombre_usuario || '' },
-        { rut }
-      ]
+      where: [{ email }, { nombre_usuario: nombre_usuario || '' }]
     });
 
     if (existingUser) {
-      throw new ConflictException('El email, RUT o nombre de usuario ya existe');
+      throw new ConflictException('El email o nombre de usuario ya existe');
     }
 
-    const salt = bcrypt.genSaltSync();
-    const hashedPassword = bcrypt.hashSync(password, salt);
+    const hashedPassword = bcrypt.hashSync(password, bcrypt.genSaltSync());
 
     const user = this.usersRepository.create({
       ...createUserDto,
@@ -49,71 +42,57 @@ export class UsersService {
     }
   }
 
-  // Validación básica de RUT chileno (sin puntos, con guion)
-  private isValidChileanRut(rut: string): boolean {
-    if (!rut) return false;
-
-    const clean = rut.replace(/\./g, '').toLowerCase();
-    const rutRegex = /^\d{7,8}-[\dk]$/;
-    if (!rutRegex.test(clean)) return false;
-
-    const [body, dv] = clean.split('-');
-    let sum = 0;
-    let multiplier = 2;
-
-    for (let i = body.length - 1; i >= 0; i--) {
-      sum += parseInt(body[i], 10) * multiplier;
-      multiplier = multiplier === 7 ? 2 : multiplier + 1;
-    }
-
-    const expected = 11 - (sum % 11);
-    const dvExpected = expected === 11 ? '0' : expected === 10 ? 'k' : expected.toString();
-
-    return dv === dvExpected;
-  }
-
+  // ------------------------------
+  // Obtener todos los usuarios
+  // ------------------------------
   async findAll(): Promise<User[]> {
     return await this.usersRepository.find({
       select: [
         'id',
         'nombre',
         'apellido',
-        'rut',
-        'telefono',
         'email',
+        'rut',
         'nombre_usuario',
+        'telefono',
         'rol',
         'estado',
-        'creadoEn',
-      ],
+        'creadoEn'
+      ]
     });
   }
 
+  // ------------------------------
+  // Buscar por email
+  // ------------------------------
   async findByEmail(email: string): Promise<User | null> {
-    try {
-      return await this.usersRepository.findOne({ where: { email } });
-    } catch (error) {
-      throw new InternalServerErrorException('Error al buscar usuario por email');
-    }
+    return await this.usersRepository.findOne({ where: { email } });
   }
 
+  // ------------------------------
+  // Buscar por ID
+  // ------------------------------
   async findById(id: number): Promise<User | null> {
-    try {
-      return await this.usersRepository.findOne({ where: { id } });
-    } catch (error) {
-      throw new InternalServerErrorException('Error al buscar usuario por ID');
-    }
+    return await this.usersRepository.findOne({ where: { id } });
   }
 
+  // ------------------------------
+  // Actualizar usuario
+  // ------------------------------
   async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
     const user = await this.findById(id);
     if (!user) {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
     }
 
+    // ❗ NO permitir actualizar el RUT
+    if ('rut' in updateUserDto) {
+      delete updateUserDto.rut;
+    }
+
+    // Si viene password → encriptar
     if (updateUserDto.password) {
-      const salt = bcrypt.genSaltSync();
-      updateUserDto.password = bcrypt.hashSync(updateUserDto.password, salt);
+      updateUserDto.password = bcrypt.hashSync(updateUserDto.password, bcrypt.genSaltSync());
     }
 
     Object.assign(user, updateUserDto);
@@ -125,23 +104,21 @@ export class UsersService {
     }
   }
 
+  // ------------------------------
+  // Eliminar físicamente (no se usa)
+  // Mejor usar desactivación lógica
+  // ------------------------------
   async remove(id: number): Promise<void> {
-    // Soft delete: marcar como inactivo en lugar de eliminar físicamente
-    const user = await this.findById(id);
-    if (!user) {
+    const result = await this.usersRepository.delete(id);
+    if (result.affected === 0) {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
-    }
-
-    user.estado = 'inactivo';
-
-    try {
-      await this.usersRepository.save(user);
-    } catch (error) {
-      throw new InternalServerErrorException('Error al desactivar el usuario');
     }
   }
 
-  async changeStatus(id: number, estado: string): Promise<User> {
+  // ------------------------------
+  // Cambiar estado (activo / inactivo)
+  // ------------------------------
+  async changeStatus(id: number, estado: 'activo' | 'inactivo'): Promise<User> {
     const user = await this.findById(id);
     if (!user) {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
@@ -149,34 +126,23 @@ export class UsersService {
 
     user.estado = estado;
 
-    try {
-      return await this.usersRepository.save(user);
-    } catch (error) {
-      throw new InternalServerErrorException('Error al cambiar el estado del usuario');
-    }
+    return await this.usersRepository.save(user);
   }
 
+  // ------------------------------
+  // Resetear contraseña
+  // ------------------------------
   async resetPassword(id: number, newPassword?: string): Promise<User> {
     const user = await this.findById(id);
     if (!user) {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
     }
 
-    const rawPassword = newPassword && newPassword.trim().length >= 6
-      ? newPassword
-      : Math.random().toString(36).slice(-10);
+    const passwordToSet =
+      newPassword || Math.random().toString(36).slice(-10);
 
-    const salt = bcrypt.genSaltSync();
-    const hashedPassword = bcrypt.hashSync(rawPassword, salt);
+    user.password = bcrypt.hashSync(passwordToSet, bcrypt.genSaltSync());
 
-    user.password = hashedPassword;
-
-    try {
-      const saved = await this.usersRepository.save(user);
-      // La contraseña en texto plano debería ser gestionada por quien llama (correo, etc.)
-      return saved;
-    } catch (error) {
-      throw new InternalServerErrorException('Error al restablecer la contraseña');
-    }
+    return await this.usersRepository.save(user);
   }
 }

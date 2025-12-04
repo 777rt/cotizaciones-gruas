@@ -1,13 +1,17 @@
 <div class="login-container">
+  <div class="img-container">
+    <img src="assets/img/logo-gye.png" alt="Logo GYE">
+  </div>
+
   <div class="login-box">
-    
+
     <div class="login-header">
       <h2 class="title">Iniciar Sesión</h2>
       <p class="subtitle">Sistema de Cotizaciones de Grúas</p>
     </div>
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
-      
+
       <!-- Campo Email -->
       <div class="input-group">
         <label for="email">Email</label>
@@ -28,6 +32,7 @@
       <div class="input-group">
         <label for="password">Contraseña</label>
         <div class="password-wrapper">
+
           <input 
             [type]="hidePassword ? 'password' : 'text'" 
             id="password" 
@@ -35,23 +40,28 @@
             placeholder="********"
             [class.error]="f['password'].invalid && f['password'].touched"
           >
+
+          <!-- Botón Mostrar/Ocultar -->
           <button 
-            type="button" 
+            type="button"
             class="toggle-password"
             (click)="togglePasswordVisibility()"
             tabindex="-1"
           >
-            <span *ngIf="hidePassword">👁️</span>
-            <span *ngIf="!hidePassword">🙈</span>
+            <mat-icon>
+              {{ hidePassword ? 'visibility' : 'visibility_off' }}
+            </mat-icon>
           </button>
+
         </div>
+
         <div class="error-text" *ngIf="f['password'].invalid && f['password'].touched">
           <span *ngIf="f['password'].errors?.['required']">La contraseña es requerida</span>
           <span *ngIf="f['password'].errors?.['minlength']">Mínimo 6 caracteres</span>
         </div>
       </div>
 
-      <!-- Mensaje de Error Global -->
+      <!-- Mensaje Global de Error -->
       <div class="error-msg" *ngIf="errorMsg">
         {{ errorMsg }}
       </div>
