@@ -286,3 +286,4 @@ export class ClientListComponent implements OnInit {
         return Math.ceil(this.total / perPage);
     }
 }
+
