@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, RelationId } from 'typeorm';
 import { User } from '../../users/user.entity';
 
 @Entity('clientes')
@@ -53,14 +53,21 @@ export class Client {
     })
     estado: string;
 
-    // Auditoría
+    // Auditoría - IDs directos (cargados vía RelationId)
+    @RelationId((client: Client) => client.creadoPor)
+    creadoPorId: number;
+
+    @RelationId((client: Client) => client.actualizadoPor)
+    actualizadoPorId: number;
+
+    // Relaciones para cargar datos y persistir
     @ManyToOne(() => User)
     @JoinColumn({ name: 'creado_por' })
-    creadoPor: User;
+    creadoPor?: User;
 
     @ManyToOne(() => User)
     @JoinColumn({ name: 'actualizado_por' })
-    actualizadoPor: User;
+    actualizadoPor?: User;
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;

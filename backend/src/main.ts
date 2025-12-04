@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -10,6 +10,16 @@ async function bootstrap() {
         whitelist: true,
         forbidNonWhitelisted: true,
         transform: true,
+        exceptionFactory: (errors) => {
+            console.log('Validation Errors:', errors);
+            const fs = require('fs');
+            try {
+                fs.writeFileSync('c:/Users/usuario3/Desktop/cotizaciones-gruas/validation_errors.log', JSON.stringify(errors, null, 2));
+            } catch (e) {
+                console.error('Error writing log:', e);
+            }
+            return new BadRequestException(errors);
+        }
     }));
 
     app.enableCors({

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -49,6 +49,8 @@ import { AuthService } from '../../../../auth/services/auth.service';
                             <th>Nombre Fantasía</th>
                             <th>Razón Social</th>
                             <th>Contacto</th>
+                            <th>Creado por</th>
+                            <th>Creado el</th>
                             <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
@@ -70,6 +72,13 @@ import { AuthService } from '../../../../auth/services/auth.service';
                                 </div>
                             </td>
                             <td>
+                                <ng-container *ngIf="client.creadoPor; else noUser">
+                                    {{ client.creadoPor?.nombre }} {{ client.creadoPor?.apellido }}
+                                </ng-container>
+                                <ng-template #noUser>—</ng-template>
+                            </td>
+                            <td>{{ client.createdAt | date:'dd-MM-yyyy HH:mm' }}</td>
+                            <td>
                                 <span [class]="'status-badge ' + client.estado">
                                     {{ client.estado | titlecase }}
                                 </span>
@@ -79,8 +88,22 @@ import { AuthService } from '../../../../auth/services/auth.service';
                                     <button class="btn-icon" [routerLink]="['/clientes/editar', client.id]" title="Editar" *ngIf="canEdit">
                                         ✏️
                                     </button>
-                                    <button class="btn-icon danger" (click)="deleteClient(client)" title="Desactivar" *ngIf="canDelete">
-                                        🚫
+                                    
+                                    <!-- Botón Desactivar (Soft Delete) -->
+                                    <button class="btn-icon warning" (click)="deactivateClient(client)" title="Desactivar" 
+                                            *ngIf="canEdit && client.estado === 'activo'">
+                                        ⚠️
+                                    </button>
+                                    
+                                    <!-- Botón Activar (si está inactivo) -->
+                                    <button class="btn-icon success" (click)="activateClient(client)" title="Activar" 
+                                            *ngIf="canEdit && client.estado !== 'activo'">
+                                        ✅
+                                    </button>
+
+                                    <!-- Botón Eliminar (Hard Delete) -->
+                                    <button class="btn-icon danger" (click)="deleteClient(client)" title="Eliminar Permanentemente" *ngIf="canDelete">
+                                        🗑️
                                     </button>
                                 </div>
                             </td>
@@ -142,6 +165,9 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .actions { display: flex; gap: 0.5rem; }
         .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 0.4rem; border-radius: 6px; transition: background 0.2s; }
         .btn-icon:hover { background: #f1f5f9; }
+        .btn-icon.warning:hover { background: #fef3c7; color: #d97706; }
+        .btn-icon.danger:hover { background: #fee2e2; color: #dc2626; }
+        .btn-icon.success:hover { background: #dcfce7; color: #166534; }
 
         .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 1.5rem; }
         .page-btn { padding: 0.5rem 1rem; border: 1px solid #e2e8f0; background: white; border-radius: 6px; cursor: pointer; }
@@ -160,27 +186,33 @@ export class ClientListComponent implements OnInit {
 
     constructor(
         private clientsService: ClientsService,
-        private authService: AuthService
+        private authService: AuthService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit() {
         this.loadClients();
         const user = this.authService.currentUserValue;
-        // Asumiendo que 'administrador' y 'comercial' pueden editar
         this.canEdit = ['administrador', 'comercial'].includes(user?.rol || '');
-        this.canDelete = user?.rol === 'administrador';
+        this.canDelete = ['administrador', 'comercial'].includes(user?.rol || '');
     }
 
     loadClients() {
         this.loading = true;
+        this.cdr.markForCheck();
         this.clientsService.getClients(this.page, this.limit, this.searchTerm)
             .subscribe({
                 next: (res) => {
                     this.clients = res.data;
                     this.total = res.total;
                     this.loading = false;
+                    this.cdr.detectChanges();
                 },
-                error: () => this.loading = false
+                error: (err) => {
+                    console.error('Error loading clients', err);
+                    this.loading = false;
+                    this.cdr.detectChanges();
+                }
             });
     }
 
@@ -194,15 +226,63 @@ export class ClientListComponent implements OnInit {
         this.loadClients();
     }
 
+    deactivateClient(client: Client) {
+        if (confirm(`¿Estás seguro de DESACTIVAR al cliente ${client.nombreFantasia}?`)) {
+            this.loading = true;
+            this.cdr.markForCheck();
+            this.clientsService.updateStatus(client.id, 'inactivo').subscribe({
+                next: () => {
+                    this.loadClients();
+                },
+                error: (err) => {
+                    console.error('Error deactivating client', err);
+                    this.loading = false;
+                    this.cdr.detectChanges();
+                    alert('Error al desactivar el cliente');
+                }
+            });
+        }
+    }
+
+    activateClient(client: Client) {
+        if (confirm(`¿Estás seguro de ACTIVAR al cliente ${client.nombreFantasia}?`)) {
+            this.loading = true;
+            this.cdr.markForCheck();
+            this.clientsService.updateStatus(client.id, 'activo').subscribe({
+                next: () => {
+                    this.loadClients();
+                },
+                error: (err) => {
+                    console.error('Error activating client', err);
+                    this.loading = false;
+                    this.cdr.detectChanges();
+                    alert('Error al activar el cliente');
+                }
+            });
+        }
+    }
+
     deleteClient(client: Client) {
-        if (confirm(`¿Estás seguro de desactivar al cliente ${client.nombreFantasia}?`)) {
-            this.clientsService.deleteClient(client.id).subscribe(() => {
-                this.loadClients();
+        const msg = `¿Estás seguro de ELIMINAR PERMANENTEMENTE al cliente ${client.nombreFantasia}?\n\nEsta acción NO se puede deshacer.`;
+        if (confirm(msg)) {
+            this.loading = true;
+            this.cdr.markForCheck();
+            this.clientsService.deleteClient(client.id).subscribe({
+                next: () => {
+                    this.loadClients();
+                },
+                error: (err) => {
+                    console.error('Error deleting client', err);
+                    this.loading = false;
+                    this.cdr.detectChanges();
+                    alert('Error al eliminar el cliente. Verifica que no tenga cotizaciones asociadas.');
+                }
             });
         }
     }
 
     get totalPages(): number {
-        return Math.ceil(this.total / this.limit);
+        const perPage = this.limit > 0 ? this.limit : 1;
+        return Math.ceil(this.total / perPage);
     }
 }

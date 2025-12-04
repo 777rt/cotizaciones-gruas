@@ -83,6 +83,10 @@ export class ClientsService {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
 
+    updateStatus(id: number, estado: string): Observable<Client> {
+        return this.http.patch<Client>(`${this.apiUrl}/${id}/status`, { estado });
+    }
+
     checkRut(rut: string): Observable<{ exists: boolean }> {
         return this.http.get<{ exists: boolean }>(`${this.apiUrl}/check-rut/${rut}`);
     }

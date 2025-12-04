@@ -26,6 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     return {
       userId: payload.sub,
+      id: payload.sub, // Added for compatibility with User entity
       email: payload.email,
       rol: payload.rol,
       nombre_usuario: payload.nombre_usuario

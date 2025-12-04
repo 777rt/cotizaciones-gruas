@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, Query, ParseIntPipe, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, Query, ParseIntPipe, Req, Patch } from '@nestjs/common';
 import { ClientsService } from './clients.service';
 import { CreateClientDto } from './dtos/create-client.dto';
 import { UpdateClientDto } from './dtos/update-client.dto';
@@ -45,12 +45,20 @@ export class ClientsController {
         return this.clientsService.update(id, updateClientDto, user);
     }
 
-    @Delete(':id')
+    @Patch(':id/status')
     changeStatus(
+        @Param('id', ParseIntPipe) id: number,
+        @Body('estado') estado: string,
+        @GetUser() user: User
+    ) {
+        return this.clientsService.changeStatus(id, estado, user);
+    }
+
+    @Delete(':id')
+    remove(
         @Param('id', ParseIntPipe) id: number,
         @GetUser() user: User
     ) {
-        // Por defecto DELETE lo pasamos a 'inactivo' (soft delete)
-        return this.clientsService.changeStatus(id, 'inactivo', user);
+        return this.clientsService.remove(id, user);
     }
 }
