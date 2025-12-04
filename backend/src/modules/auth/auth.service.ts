@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { LoginResponse } from './interfaces/login-response.interface';
 
@@ -68,7 +68,7 @@ export class AuthService {
     }
 
     // 5) Comparación segura con bcrypt usando entradas y hash saneados
-    const isValid = storedHash && normPwd ? await bcrypt.compare(normPwd, storedHash) : false;
+    const isValid = storedHash && normPwd ? bcrypt.compareSync(normPwd, storedHash) : false;
     if (!isValid) {
       console.warn('[AUTH] Contraseña inválida');
       throw new UnauthorizedException('Credenciales inválidas');

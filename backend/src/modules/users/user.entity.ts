@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 
 @Entity('usuarios')
 export class User {
@@ -29,9 +29,23 @@ export class User {
   @Column({ nullable: true })
   foto_perfil: string;
 
-  @Column()
+  @Column({
+    type: 'enum',
+    enum: ['administrador', 'comercial', 'oficina_tecnica', 'logistica', 'prevencion_riesgos', 'operadores_terreno', 'finanzas_contabilidad', 'facturacion']
+  })
   rol: string;
 
-  @Column()
+  @Column({
+    type: 'enum',
+    enum: ['activo', 'inactivo'],
+    default: 'activo'
+  })
   estado: string;
+
+  @CreateDateColumn({ name: 'creado_en' })
+  creadoEn: Date;
+
+  @UpdateDateColumn({ name: 'actualizado_en' })
+  actualizadoEn: Date;
 }
+

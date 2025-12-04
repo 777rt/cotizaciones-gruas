@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, ParseIntPipe, Patch } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../auth/decorators/get-user.decorator';
@@ -46,6 +46,23 @@ export class UserController {
 
     @Delete(':id')
     remove(@Param('id', ParseIntPipe) id: number) {
-        return this.usersService.remove(id);
+        // Desactivación lógica: marcar como inactivo en lugar de eliminar
+        return this.usersService.changeStatus(id, 'inactivo');
+    }
+
+    @Patch(':id/status')
+    changeStatus(
+        @Param('id', ParseIntPipe) id: number,
+        @Body('estado') estado: 'activo' | 'inactivo',
+    ) {
+        return this.usersService.changeStatus(id, estado);
+    }
+
+    @Patch(':id/reset-password')
+    resetPassword(
+        @Param('id', ParseIntPipe) id: number,
+        @Body('password') password?: string,
+    ) {
+        return this.usersService.resetPassword(id, password);
     }
 }

@@ -9,16 +9,67 @@
         </button>
     </header>
 
+    <!-- Stats Section -->
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">👥</div>
+            <div class="stat-info">
+                <h3>Total Usuarios</h3>
+                <div class="value">{{ stats.total }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div class="stat-info">
+                <h3>Activos</h3>
+                <div class="value">{{ stats.active }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red">🚫</div>
+            <div class="stat-info">
+                <h3>Inactivos</h3>
+                <div class="value">{{ stats.inactive }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon purple">🛡️</div>
+            <div class="stat-info">
+                <h3>Administradores</h3>
+                <div class="value">{{ stats.admins }}</div>
+            </div>
+        </div>
+    </section>
+
     <!-- Filters -->
     <section class="filters-section">
         <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input type="text" placeholder="Buscar por nombre, email o usuario..." (input)="onSearchChange($event)"
+            <input type="text" placeholder="Buscar por nombre, email, rut..." (input)="onSearchChange($event)"
                 [value]="searchTerm" />
         </div>
-        <select class="role-filter" (change)="onRoleChange($event)" [value]="selectedRole">
-            <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
-        </select>
+
+        <div class="filter-group">
+            <select class="filter-select" (change)="onRoleChange($event)" [value]="selectedRole">
+                <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
+            </select>
+
+            <select class="filter-select" (change)="onStatusChange($event)" [value]="selectedStatus">
+                <option value="all">Todos los Estados</option>
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+            </select>
+
+            <div class="date-range">
+                <input type="date" [value]="dateRangeStart" (change)="onDateStartChange($event)" title="Desde">
+                <span>-</span>
+                <input type="date" [value]="dateRangeEnd" (change)="onDateEndChange($event)" title="Hasta">
+            </div>
+
+            <button class="btn-secondary" (click)="clearFilters()" title="Limpiar filtros">
+                🧹
+            </button>
+        </div>
     </section>
 
     <!-- Loading State -->
@@ -30,7 +81,7 @@
     <!-- Users Table -->
     <section class="users-table" *ngIf="!loading">
         <div class="table-header">
-            <span class="count">{{ filteredUsers.length }} usuarios encontrados</span>
+            <span class="count">{{ totalItems }} usuarios encontrados</span>
         </div>
 
         <div class="table-responsive">
@@ -38,32 +89,48 @@
                 <thead>
                     <tr>
                         <th>Usuario</th>
-                        <th>Email</th>
-                        <th>Nombre de Usuario</th>
+                        <th>RUT</th>
                         <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Fecha Creación</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let user of filteredUsers">
+                    <tr *ngFor="let user of paginatedUsers">
                         <td>
                             <div class="user-cell">
                                 <div class="avatar">{{ user.nombre.charAt(0) }}{{ user.apellido.charAt(0) }}</div>
                                 <div class="user-info">
                                     <strong>{{ user.nombre }} {{ user.apellido }}</strong>
-                                    <span class="user-id">ID: {{ user.id }}</span>
+                                    <span class="user-email">{{ user.email }}</span>
                                 </div>
                             </div>
                         </td>
-                        <td>{{ user.email }}</td>
-                        <td><code>{{ user.nombre_usuario }}</code></td>
+                        <td>{{ user.rut | rutFormat }}</td>
                         <td>
                             <span [class]="'badge ' + getRoleBadgeClass(user.rol)">{{ user.rol }}</span>
                         </td>
                         <td>
+                            <span [class]="'status-badge ' + getStatusBadgeClass(user.estado)">
+                                {{ user.estado | titlecase }}
+                            </span>
+                        </td>
+                        <td>{{ user.creadoEn | date:'dd/MM/yyyy' }}</td>
+                        <td>
                             <div class="actions">
-                                <button class="btn-icon" title="Editar" (click)="editUser(user.id)">✏️</button>
-                                <button class="btn-icon danger" title="Eliminar" (click)="deleteUser(user)">🗑️</button>
+                                <button class="btn-icon" title="Editar" (click)="editUser(user.id)">
+                                    ✏️
+                                </button>
+                                <button class="btn-icon" [title]="user.estado === 'activo' ? 'Desactivar' : 'Activar'"
+                                    [class.danger]="user.estado === 'activo'" [class.success]="user.estado !== 'activo'"
+                                    (click)="toggleUserStatus(user)">
+                                    {{ user.estado === 'activo' ? '🚫' : '✅' }}
+                                </button>
+                                <button class="btn-icon warning" title="Resetear Contraseña"
+                                    (click)="resetPassword(user)">
+                                    🔑
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -71,11 +138,32 @@
             </table>
         </div>
 
+        <!-- Pagination -->
+        <div class="pagination" *ngIf="totalPages > 1">
+            <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+                Anterior
+            </button>
+            <div class="page-numbers">
+                <button *ngFor="let page of pagesArray" class="page-number" [class.active]="page === currentPage"
+                    (click)="changePage(page)">
+                    {{ page }}
+                </button>
+            </div>
+            <button class="page-btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
+                Siguiente
+            </button>
+        </div>
+
         <!-- Empty State -->
-        <div *ngIf="filteredUsers.length === 0" class="empty-state">
+        <div *ngIf="paginatedUsers.length === 0" class="empty-state">
             <div class="empty-icon">👤</div>
             <h3>No se encontraron usuarios</h3>
             <p>Intenta ajustar los filtros de búsqueda</p>
         </div>
     </section>
+
+    <!-- Toast Notification -->
+    <div class="toast" *ngIf="toast.show" [class]="toast.type">
+        {{ toast.message }}
+    </div>
 </div>

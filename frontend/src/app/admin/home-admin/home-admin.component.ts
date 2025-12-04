@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService, User } from '../../auth/services/auth.service';
 import { AdminDashboardService, DashboardData } from '../services/admin-dashboard.service';
@@ -22,7 +22,8 @@ export class HomeAdminComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private dashboardService: AdminDashboardService,
-    private router: Router
+    private router: Router,
+    private cd: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -35,13 +36,21 @@ export class HomeAdminComponent implements OnInit {
   }
 
   loadDashboardData(): void {
-    this.dashboardService.getDashboardData().subscribe(data => {
-      this.data = data;
+    this.dashboardService.getDashboardData().subscribe({
+      next: (data) => {
+        this.data = data;
+        this.cd.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading dashboard data:', error);
+      }
     });
   }
 
   toggleSidebar(): void {
     this.sidebarOpen = !this.sidebarOpen;
+    console.log('Sidebar toggled:', this.sidebarOpen);
+    this.cd.detectChanges();
   }
 
   navigateTo(path: string): void {

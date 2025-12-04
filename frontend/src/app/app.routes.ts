@@ -40,6 +40,30 @@ export const routes: Routes = [
         data: { roles: ['administrador'] }
     },
     {
+        path: 'usuarios/editar/:id',
+        loadComponent: () => import('./features/usuarios/create-user/create-user.component').then(m => m.CreateUserComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador'] }
+    },
+    {
+        path: 'clientes',
+        loadComponent: () => import('./features/clientes/components/client-list/client-list.component').then(m => m.ClientListComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial'] }
+    },
+    {
+        path: 'clientes/crear',
+        loadComponent: () => import('./features/clientes/pages/client-create/client-create.component').then(m => m.ClientCreateComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial'] }
+    },
+    {
+        path: 'clientes/editar/:id',
+        loadComponent: () => import('./features/clientes/pages/client-edit/client-edit.component').then(m => m.ClientEditComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial'] }
+    },
+    {
         path: '**',
         redirectTo: 'auth'
     }

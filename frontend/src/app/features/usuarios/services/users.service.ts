@@ -7,28 +7,37 @@ export interface User {
     id: number;
     nombre: string;
     apellido: string;
+    rut: string;
+    telefono?: string | null;
     email: string;
     nombre_usuario: string;
     rol: string;
+    estado: 'activo' | 'inactivo' | string;
+    creadoEn: string;
     foto_perfil?: string | null;
 }
 
 export interface CreateUserRequest {
     nombre: string;
     apellido: string;
+    rut: string;
+    telefono?: string;
     email: string;
     password: string;
     rol: string;
     nombre_usuario?: string;
+    estado?: 'activo' | 'inactivo' | string;
 }
 
 export interface UpdateUserRequest {
     nombre?: string;
     apellido?: string;
+    telefono?: string;
     email?: string;
     password?: string;
     rol?: string;
     nombre_usuario?: string;
+    estado?: 'activo' | 'inactivo' | string;
 }
 
 @Injectable({
@@ -55,7 +64,26 @@ export class UsersService {
         return this.http.put<User>(`${this.apiUrl}/${id}`, user);
     }
 
-    delete(id: number): Observable<void> {
+    /**
+     * Desactiva lógicamente un usuario (usa DELETE del backend que marca estado inactivo)
+     */
+    /**
+     * Desactiva lógicamente un usuario (usa DELETE del backend que marca estado inactivo)
+     */
+    deactivate(id: number): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
+
+    // Alias for deactivate to match component usage
+    delete(id: number): Observable<void> {
+        return this.deactivate(id);
+    }
+
+    changeStatus(id: number, estado: 'activo' | 'inactivo'): Observable<User> {
+        return this.http.patch<User>(`${this.apiUrl}/${id}/status`, { estado });
+    }
+
+    resetPassword(id: number, password?: string): Observable<User> {
+        return this.http.patch<User>(`${this.apiUrl}/${id}/reset-password`, { password });
     }
 }
