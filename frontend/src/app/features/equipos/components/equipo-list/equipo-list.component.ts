@@ -6,10 +6,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { EquiposService, Equipo, TipoEquipo, EstadoEquipo } from '../../services/equipos.service';
 import { AuthService } from '../../../../auth/services/auth.service';
 
+import { EquipoConfiguracionViewComponent } from '../equipo-configuracion-view/equipo-configuracion-view.component';
+
 @Component({
   selector: 'app-equipo-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule],
+  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, EquipoConfiguracionViewComponent],
   template: `
     <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
@@ -50,10 +52,16 @@ import { AuthService } from '../../../../auth/services/auth.service';
             <h1>Equipos</h1>
             <div class="header-actions">
                 <button class="btn-primary" (click)="navigateTo('/equipos/crear')">
-                    <span>+</span> Nuevo Equipo
+                    <mat-icon>add</mat-icon> Nuevo Equipo
                 </button>
             </div>
         </header>
+
+        <!-- Mensaje de alerta -->
+        <div class="alert" *ngIf="alertMessage" [class.success]="alertType === 'success'" [class.error]="alertType === 'error'">
+            {{ alertMessage }}
+            <button class="alert-close" (click)="closeAlert()">×</button>
+        </div>
 
         <section class="content-section">
             <!-- Filtros -->
@@ -74,9 +82,11 @@ import { AuthService } from '../../../../auth/services/auth.service';
                         <label>Estado</label>
                         <select [(ngModel)]="selectedEstado" (change)="onFilter()">
                             <option value="">Todos</option>
-                            <option value="activo">Activo</option>
-                            <option value="inactivo">Inactivo</option>
+                            <option *ngFor="let estado of estadoOptions" [value]="estado.value">{{ estado.label }}</option>
                         </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn-secondary" (click)="clearFilters()">Limpiar Filtros</button>
                     </div>
                 </div>
             </div>
@@ -87,10 +97,12 @@ import { AuthService } from '../../../../auth/services/auth.service';
                     <h2>Listado de Equipos</h2>
                     <span class="total-count">Total: {{ total }}</span>
                 </div>
-                <div class="table-container">
+                <div class="loading" *ngIf="loading">Cargando equipos...</div>
+                <div class="table-container" *ngIf="!loading">
                     <table class="data-table">
                         <thead>
                             <tr>
+                                <th>ID</th>
                                 <th>Nombre</th>
                                 <th>Tipo</th>
                                 <th>Altura Máx (m)</th>
@@ -101,40 +113,156 @@ import { AuthService } from '../../../../auth/services/auth.service';
                         </thead>
                         <tbody>
                             <tr *ngFor="let equipo of equipos">
-                                <td>{{ equipo.nombre }}</td>
-                                <td>{{ getTipoLabel(equipo.tipo) }}</td>
-                                <td>{{ equipo.alturaMax }}</td>
-                                <td>{{ equipo.capacidadMax }}</td>
+                                <td>{{ equipo.id }}</td>
+                                <td class="nombre-cell">{{ equipo.nombre }}</td>
                                 <td>
-                                    <span class="status-badge" [class.active]="equipo.estado === 'activo'" [class.inactive]="equipo.estado === 'inactivo'">
-                                        {{ equipo.estado === 'activo' ? 'Activo' : 'Inactivo' }}
+                                    <span class="tipo-badge" [class]="'tipo-' + equipo.tipo.toLowerCase()">
+                                        {{ getTipoLabel(equipo.tipo) }}
                                     </span>
                                 </td>
+                                <td class="number">{{ equipo.alturaMax | number:'1.2-2' }} m</td>
+                                <td class="number">{{ equipo.capacidadMax | number:'1.2-2' }} t</td>
                                 <td>
-                                    <button class="btn-icon" (click)="editEquipo(equipo.id)" title="Editar">
-                                        ✏️
+                                    <span class="status-badge" [class]="'status-' + equipo.estado.toLowerCase()">
+                                        {{ getEstadoLabel(equipo.estado) }}
+                                    </span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button class="btn-icon btn-view" (click)="viewEquipo(equipo)" title="Ver Detalles">
+                                        <mat-icon>visibility</mat-icon>
                                     </button>
-                                    <button class="btn-icon" (click)="toggleStatus(equipo)" [title]="equipo.estado === 'activo' ? 'Desactivar' : 'Activar'">
-                                        {{ equipo.estado === 'activo' ? '🔴' : '🟢' }}
+                                    <button class="btn-icon btn-edit" (click)="editEquipo(equipo.id)" title="Editar">
+                                        <mat-icon>edit</mat-icon>
+                                    </button>
+                                    <button class="btn-icon btn-status" (click)="toggleStatus(equipo)" 
+                                            [title]="equipo.estado === 'OPERATIVA' ? 'Dar de Baja' : 'Activar'"
+                                            [class.active]="equipo.estado === 'OPERATIVA'">
+                                        <mat-icon>{{ equipo.estado === 'OPERATIVA' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                                    </button>
+                                    <button class="btn-icon btn-delete" (click)="confirmDelete(equipo)" title="Eliminar">
+                                        <mat-icon>delete</mat-icon>
                                     </button>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                     <div *ngIf="equipos.length === 0" class="no-data">
-                        No se encontraron equipos
+                        <mat-icon>construction</mat-icon>
+                        <p>No se encontraron equipos</p>
+                        <button class="btn-primary" (click)="navigateTo('/equipos/crear')">Crear Primer Equipo</button>
                     </div>
                 </div>
 
                 <!-- Paginación -->
                 <div class="pagination" *ngIf="total > 0">
-                    <button (click)="previousPage()" [disabled]="currentPage === 1">Anterior</button>
-                    <span>Página {{ currentPage }} de {{ totalPages }}</span>
-                    <button (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</button>
+                    <div class="pagination-info">
+                        Mostrando {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, total) }} de {{ total }}
+                    </div>
+                    <div class="pagination-controls">
+                        <button (click)="previousPage()" [disabled]="currentPage === 1">
+                            <mat-icon>chevron_left</mat-icon>
+                        </button>
+                        <span class="page-numbers">
+                            <button *ngFor="let page of getPageNumbers()" 
+                                    [class.active]="page === currentPage"
+                                    (click)="goToPage(page)">{{ page }}</button>
+                        </span>
+                        <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+                            <mat-icon>chevron_right</mat-icon>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
+
+    <!-- Modal de Confirmación de Eliminación -->
+    <div class="modal-backdrop" *ngIf="showDeleteModal" (click)="cancelDelete()"></div>
+    <div class="modal" *ngIf="showDeleteModal">
+        <div class="modal-header">
+            <h3>Confirmar Eliminación</h3>
+            <button class="modal-close" (click)="cancelDelete()">×</button>
+        </div>
+        <div class="modal-body">
+            <p>¿Está seguro que desea eliminar el equipo <strong>{{ equipoToDelete?.nombre }}</strong>?</p>
+            <p class="warning">Esta acción no se puede deshacer.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="cancelDelete()">Cancelar</button>
+            <button class="btn-danger" (click)="deleteEquipo()" [disabled]="deleting">
+                {{ deleting ? 'Eliminando...' : 'Eliminar' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Detalles -->
+    <div class="modal-backdrop" *ngIf="showDetailModal" (click)="closeDetailModal()"></div>
+    <div class="modal modal-lg" *ngIf="showDetailModal && selectedEquipo">
+        <div class="modal-header">
+            <h3>Detalles del Equipo</h3>
+            <button class="modal-close" (click)="closeDetailModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>ID</label>
+                    <span>{{ selectedEquipo.id }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>Nombre</label>
+                    <span>{{ selectedEquipo.nombre }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>Tipo</label>
+                    <span class="tipo-badge" [class]="'tipo-' + selectedEquipo.tipo.toLowerCase()">
+                        {{ getTipoLabel(selectedEquipo.tipo) }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <label>Estado</label>
+                    <span class="status-badge" [class]="'status-' + selectedEquipo.estado.toLowerCase()">
+                        {{ getEstadoLabel(selectedEquipo.estado) }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <label>Altura Máxima</label>
+                    <span>{{ selectedEquipo.alturaMax | number:'1.2-2' }} metros</span>
+                </div>
+                <div class="detail-item">
+                    <label>Capacidad Máxima</label>
+                    <span>{{ selectedEquipo.capacidadMax | number:'1.2-2' }} toneladas</span>
+                </div>
+                <div class="detail-item full-width" *ngIf="selectedEquipo.descripcion">
+                    <label>Descripción</label>
+                    <span>{{ selectedEquipo.descripcion }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>Fecha Creación</label>
+                    <span>{{ selectedEquipo.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>Última Actualización</label>
+                    <span>{{ selectedEquipo.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="detail-item" *ngIf="selectedEquipo.creadoPor">
+                    <label>Creado Por</label>
+                    <span>{{ selectedEquipo.creadoPor.nombre || 'N/A' }} {{ selectedEquipo.creadoPor.apellido || '' }}</span>
+                </div>
+            </div>
+
+            <!-- Sección de Configuración Técnica -->
+            <div class="config-section">
+                <h3>Configuración Técnica</h3>
+                <app-equipo-configuracion-view [equipoId]="selectedEquipo.id"></app-equipo-configuracion-view>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeDetailModal()">Cerrar</button>
+            <button class="btn-primary" (click)="editEquipo(selectedEquipo.id); closeDetailModal()">
+                <mat-icon>edit</mat-icon> Editar
+            </button>
+        </div>
+    </div>
   `,
   styleUrls: ['./equipo-list.component.css']
 })
@@ -150,20 +278,44 @@ export class EquipoListComponent implements OnInit {
   sidebarOpen = false;
   userName = '';
   userRole = '';
+  loading = false;
+
+  // Alertas
+  alertMessage = '';
+  alertType: 'success' | 'error' = 'success';
+
+  // Modal de eliminación
+  showDeleteModal = false;
+  equipoToDelete: Equipo | null = null;
+  deleting = false;
+
+  // Modal de detalles
+  showDetailModal = false;
+  selectedEquipo: Equipo | null = null;
+
+  // Exponer Math para el template
+  Math = Math;
 
   tipoOptions = [
     { value: TipoEquipo.GRUA_TORRE, label: 'Grúa Torre' },
     { value: TipoEquipo.GRUA_MOVIL, label: 'Grúa Móvil' },
-    { value: TipoEquipo.GRUA_PUENTE, label: 'Grúa Puente' },
-    { value: TipoEquipo.MONTACARGAS, label: 'Montacargas' },
+    { value: TipoEquipo.PLUMA, label: 'Pluma' },
+    { value: TipoEquipo.EQUIPO_APOYO, label: 'Equipo de Apoyo' },
     { value: TipoEquipo.OTRO, label: 'Otro' }
+  ];
+
+  estadoOptions = [
+    { value: EstadoEquipo.OPERATIVA, label: 'Operativa' },
+    { value: EstadoEquipo.MANTENCION, label: 'Mantención' },
+    { value: EstadoEquipo.FUERA_SERVICIO, label: 'Fuera de Servicio' },
+    { value: EstadoEquipo.BAJA, label: 'Baja' }
   ];
 
   constructor(
     private equiposService: EquiposService,
     private router: Router,
     private authService: AuthService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadEquipos();
@@ -171,16 +323,25 @@ export class EquipoListComponent implements OnInit {
   }
 
   loadEquipos(): void {
+    this.loading = true;
     this.equiposService.findAll(
       this.currentPage,
       this.pageSize,
       this.searchTerm,
       this.selectedTipo,
       this.selectedEstado
-    ).subscribe(response => {
-      this.equipos = response.data;
-      this.total = response.total;
-      this.totalPages = Math.ceil(this.total / this.pageSize);
+    ).subscribe({
+      next: response => {
+        this.equipos = response.data;
+        this.total = response.total;
+        this.totalPages = Math.ceil(this.total / this.pageSize);
+        this.loading = false;
+      },
+      error: err => {
+        console.error('Error loading equipos', err);
+        this.showAlert('Error al cargar los equipos', 'error');
+        this.loading = false;
+      }
     });
   }
 
@@ -202,6 +363,14 @@ export class EquipoListComponent implements OnInit {
     this.loadEquipos();
   }
 
+  clearFilters(): void {
+    this.searchTerm = '';
+    this.selectedTipo = '';
+    this.selectedEstado = '';
+    this.currentPage = 1;
+    this.loadEquipos();
+  }
+
   previousPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
@@ -216,15 +385,120 @@ export class EquipoListComponent implements OnInit {
     }
   }
 
+  goToPage(page: number): void {
+    this.currentPage = page;
+    this.loadEquipos();
+  }
+
+  getPageNumbers(): number[] {
+    const pages: number[] = [];
+    const maxPages = 5;
+    let start = Math.max(1, this.currentPage - Math.floor(maxPages / 2));
+    let end = Math.min(this.totalPages, start + maxPages - 1);
+
+    if (end - start < maxPages - 1) {
+      start = Math.max(1, end - maxPages + 1);
+    }
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    return pages;
+  }
+
+  viewEquipo(equipo: Equipo): void {
+    this.selectedEquipo = equipo;
+    this.showDetailModal = true;
+  }
+
+  closeDetailModal(): void {
+    this.showDetailModal = false;
+    this.selectedEquipo = null;
+  }
+
   editEquipo(id: number): void {
     this.router.navigate(['/equipos/editar', id]);
   }
 
   toggleStatus(equipo: Equipo): void {
-    const nuevoEstado = equipo.estado === EstadoEquipo.ACTIVO ? EstadoEquipo.INACTIVO : EstadoEquipo.ACTIVO;
-    this.equiposService.changeStatus(equipo.id, nuevoEstado).subscribe(() => {
-      this.loadEquipos();
+    const nuevoEstado = equipo.estado === EstadoEquipo.OPERATIVA ? EstadoEquipo.BAJA : EstadoEquipo.OPERATIVA;
+
+    // Actualizar optimistamente el estado en la UI
+    const equipoIndex = this.equipos.findIndex(e => e.id === equipo.id);
+
+    this.equiposService.changeStatus(equipo.id, nuevoEstado).subscribe({
+      next: (updatedEquipo) => {
+        // Actualizar el equipo en la lista con la respuesta del servidor
+        if (equipoIndex !== -1) {
+          this.equipos[equipoIndex] = updatedEquipo;
+        }
+        this.showAlert(`Equipo ${nuevoEstado === EstadoEquipo.OPERATIVA ? 'activado' : 'dado de baja'} correctamente`, 'success');
+      },
+      error: err => {
+        console.error('Error changing status', err);
+        this.showAlert('Error al cambiar el estado del equipo', 'error');
+        // En caso de error, recargar para restaurar el estado correcto
+        this.loadEquipos();
+      }
     });
+  }
+
+  confirmDelete(equipo: Equipo): void {
+    this.equipoToDelete = equipo;
+    this.showDeleteModal = true;
+  }
+
+  cancelDelete(): void {
+    this.showDeleteModal = false;
+    this.equipoToDelete = null;
+  }
+
+  deleteEquipo(): void {
+    if (!this.equipoToDelete) return;
+
+    this.deleting = true;
+    const equipoId = this.equipoToDelete.id;
+    const equipoNombre = this.equipoToDelete.nombre;
+
+    this.equiposService.delete(equipoId).subscribe({
+      next: () => {
+        // Eliminar el equipo de la lista localmente
+        this.equipos = this.equipos.filter(e => e.id !== equipoId);
+        this.total = Math.max(0, this.total - 1);
+        this.totalPages = Math.ceil(this.total / this.pageSize);
+
+        // Si la página actual quedó vacía, ir a la página anterior
+        if (this.equipos.length === 0 && this.currentPage > 1) {
+          this.currentPage--;
+          this.loadEquipos();
+        }
+
+        this.showAlert(`Equipo "${equipoNombre}" eliminado correctamente`, 'success');
+        this.showDeleteModal = false;
+        this.equipoToDelete = null;
+        this.deleting = false;
+      },
+      error: err => {
+        console.error('Error deleting equipo', err);
+        this.showAlert(err.error?.message || 'Error al eliminar el equipo', 'error');
+        this.deleting = false;
+      }
+    });
+  }
+
+  showAlert(message: string, type: 'success' | 'error'): void {
+    this.alertMessage = message;
+    this.alertType = type;
+    setTimeout(() => this.closeAlert(), 5000);
+  }
+
+  closeAlert(): void {
+    this.alertMessage = '';
+  }
+
+  getEstadoLabel(estado: EstadoEquipo): string {
+    const option = this.estadoOptions.find(opt => opt.value === estado);
+    return option ? option.label : estado;
   }
 
   getTipoLabel(tipo: TipoEquipo): string {

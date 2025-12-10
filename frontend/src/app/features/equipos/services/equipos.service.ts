@@ -4,16 +4,18 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 export enum TipoEquipo {
-  GRUA_TORRE = 'grua_torre',
-  GRUA_MOVIL = 'grua_movil',
-  GRUA_PUENTE = 'grua_puente',
-  MONTACARGAS = 'montacargas',
-  OTRO = 'otro',
+  GRUA_TORRE = 'GRUA_TORRE',
+  GRUA_MOVIL = 'GRUA_MOVIL',
+  PLUMA = 'PLUMA',
+  EQUIPO_APOYO = 'EQUIPO_APOYO',
+  OTRO = 'OTRO',
 }
 
 export enum EstadoEquipo {
-  ACTIVO = 'activo',
-  INACTIVO = 'inactivo',
+  OPERATIVA = 'OPERATIVA',
+  MANTENCION = 'MANTENCION',
+  FUERA_SERVICIO = 'FUERA_SERVICIO',
+  BAJA = 'BAJA',
 }
 
 export interface Equipo {
@@ -41,7 +43,7 @@ export interface CreateEquipoRequest {
   estado?: EstadoEquipo;
 }
 
-export interface UpdateEquipoRequest extends Partial<CreateEquipoRequest> {}
+export interface UpdateEquipoRequest extends Partial<CreateEquipoRequest> { }
 
 export interface EquiposResponse {
   data: Equipo[];
@@ -54,7 +56,7 @@ export interface EquiposResponse {
 export class EquiposService {
   private readonly apiUrl = `${environment.apiUrl}/equipos`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   findAll(page: number = 1, limit: number = 10, search?: string, tipo?: string, estado?: string): Observable<EquiposResponse> {
     let params = new HttpParams()
@@ -83,4 +85,63 @@ export class EquiposService {
   changeStatus(id: number, estado: EstadoEquipo): Observable<Equipo> {
     return this.http.patch<Equipo>(`${this.apiUrl}/${id}/status`, { estado });
   }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  // --- Configuraciones Técnicas ---
+
+  createConfiguracion(equipoId: number, data: CreateConfiguracionRequest): Observable<EquipoConfiguracion> {
+    return this.http.post<EquipoConfiguracion>(`${this.apiUrl}/${equipoId}/configuracion`, data);
+  }
+
+  getConfiguracion(equipoId: number): Observable<EquipoConfiguracion> {
+    return this.http.get<EquipoConfiguracion>(`${this.apiUrl}/${equipoId}/configuracion`);
+  }
+
+  updateConfiguracion(equipoId: number, data: UpdateConfiguracionRequest): Observable<EquipoConfiguracion> {
+    return this.http.patch<EquipoConfiguracion>(`${this.apiUrl}/${equipoId}/configuracion`, data);
+  }
+
+  deleteConfiguracion(equipoId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${equipoId}/configuracion`);
+  }
 }
+
+export interface EquipoConfiguracion {
+  id: number;
+  equipoId: number;
+  tipoPluma: string;
+  alturaTotal: number;
+  base: string;
+  contrapeso: number;
+  seccionesTorre: any[];
+
+  // Pluma
+  largoPluma?: number;
+  anguloMin?: number;
+  anguloMax?: number;
+  pesoPluma?: number;
+  capacidadPunta?: number;
+  seccionesPluma?: any[];
+
+  // Contrapluma
+  contraplumaLargo?: number;
+  contraplumaPeso?: number;
+  capacidadMaxContrapesos?: number;
+
+  resumen: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateConfiguracionRequest {
+  tipoPluma: string;
+  alturaTotal: number;
+  base: string;
+  contrapeso: number;
+  seccionesTorre?: any[];
+}
+
+export interface UpdateConfiguracionRequest extends Partial<CreateConfiguracionRequest> { }

@@ -64,6 +64,24 @@ export const routes: Routes = [
         data: { roles: ['administrador', 'comercial'] }
     },
     {
+        path: 'equipos',
+        loadComponent: () => import('./features/equipos/components/equipo-list/equipo-list.component').then(m => m.EquipoListComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial', 'tecnico'] }
+    },
+    {
+        path: 'equipos/crear',
+        loadComponent: () => import('./features/equipos/components/equipo-form/equipo-form.component').then(m => m.EquipoFormComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial'] }
+    },
+    {
+        path: 'equipos/editar/:id',
+        loadComponent: () => import('./features/equipos/components/equipo-form/equipo-form.component').then(m => m.EquipoFormComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial'] }
+    },
+    {
         path: '**',
         redirectTo: 'auth'
     }

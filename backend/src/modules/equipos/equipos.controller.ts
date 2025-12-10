@@ -2,6 +2,8 @@ import { Controller, Get, Post, Body, Put, Param, Patch, Query, ParseIntPipe, Us
 import { EquiposService } from './equipos.service';
 import { CreateEquipoDto } from './dtos/create-equipo.dto';
 import { UpdateEquipoDto } from './dtos/update-equipo.dto';
+import { CreateConfiguracionEquipoDto } from './dtos/create-configuracion-equipo.dto';
+import { UpdateConfiguracionEquipoDto } from './dtos/update-configuracion-equipo.dto';
 import { EstadoEquipo } from './entities/equipo.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../auth/decorators/get-user.decorator';
@@ -10,7 +12,7 @@ import { User } from '../users/user.entity';
 @Controller('equipos')
 @UseGuards(JwtAuthGuard)
 export class EquiposController {
-  constructor(private readonly equiposService: EquiposService) {}
+  constructor(private readonly equiposService: EquiposService) { }
 
   @Post()
   create(@Body() createEquipoDto: CreateEquipoDto, @GetUser() user: User) {
@@ -54,5 +56,33 @@ export class EquiposController {
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number, @GetUser() user: User) {
     return this.equiposService.remove(id, user);
+  }
+
+  // --- Endpoints de Configuración Técnica ---
+
+  @Post(':id/configuracion')
+  createConfiguracion(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateConfiguracionEquipoDto
+  ) {
+    return this.equiposService.createConfiguracion(id, dto);
+  }
+
+  @Get(':id/configuracion')
+  getConfiguracion(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.getConfiguracion(id);
+  }
+
+  @Patch(':id/configuracion')
+  updateConfiguracion(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateConfiguracionEquipoDto
+  ) {
+    return this.equiposService.updateConfiguracion(id, dto);
+  }
+
+  @Delete(':id/configuracion')
+  deleteConfiguracion(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.deleteConfiguracion(id);
   }
 }

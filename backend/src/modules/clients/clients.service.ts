@@ -14,7 +14,7 @@ export class ClientsService {
     private readonly clientRepository: Repository<Client>,
   ) { }
 
-  async create(createClientDto: CreateClientDto, user: User): Promise<Client> {
+  async create(createClientDto: CreateClientDto, user: any): Promise<Client> {
     // 1) Validar RUT
     if (!isValidRut(createClientDto.rut)) {
       throw new BadRequestException('El RUT ingresado no es válido');
@@ -29,12 +29,13 @@ export class ClientsService {
       throw new ConflictException('Ya existe un cliente registrado con este RUT');
     }
 
-    // 4) Crear cliente, asignando las relaciones
+    // 4) Crear cliente, asignando las relaciones por ID
+    // El objeto user del JWT solo contiene { userId, id, email, rol, nombre_usuario }
     const client = this.clientRepository.create({
       ...createClientDto,
       rut: cleanRut,
-      creadoPor: user,
-      actualizadoPor: user,
+      creadoPor: { id: user.id } as User,
+      actualizadoPor: { id: user.id } as User,
     });
 
     const saved = await this.clientRepository.save(client);
@@ -95,7 +96,7 @@ export class ClientsService {
     });
   }
 
-  async update(id: number, updateClientDto: UpdateClientDto, user: User): Promise<Client> {
+  async update(id: number, updateClientDto: UpdateClientDto, user: any): Promise<Client> {
     const client = await this.findOne(id);
 
     // Regla: comercial solo puede editar los que creó
@@ -103,27 +104,27 @@ export class ClientsService {
       throw new ForbiddenException('No tienes permisos para editar este cliente (solo puedes editar los que creaste)');
     }
 
-    if (updateClientDto.rut) {
-      if (!isValidRut(updateClientDto.rut)) {
+    if ((updateClientDto as any).rut) {
+      if (!isValidRut((updateClientDto as any).rut)) {
         throw new BadRequestException('El RUT ingresado no es válido');
       }
-      const cleanRut = updateClientDto.rut.replace(/\./g, '').toLowerCase();
+      const cleanRut = (updateClientDto as any).rut.replace(/\./g, '').toLowerCase();
 
       const existing = await this.clientRepository.findOne({ where: { rut: cleanRut } });
       if (existing && existing.id !== id) {
         throw new ConflictException('Ya existe otro cliente con este RUT');
       }
-      updateClientDto.rut = cleanRut;
+      (updateClientDto as any).rut = cleanRut;
     }
 
     Object.assign(client, updateClientDto);
-    client.actualizadoPor = user;
+    client.actualizadoPor = { id: user.id } as User;
 
     await this.clientRepository.save(client);
     return this.findOne(id);
   }
 
-  async changeStatus(id: number, estado: string, user: User): Promise<Client> {
+  async changeStatus(id: number, estado: string, user: any): Promise<Client> {
     const client = await this.findOne(id);
 
     if (user.rol === 'comercial' && client.creadoPorId !== user.id) {
@@ -131,13 +132,13 @@ export class ClientsService {
     }
 
     client.estado = estado;
-    client.actualizadoPor = user;
+    client.actualizadoPor = { id: user.id } as User;
 
     await this.clientRepository.save(client);
     return this.findOne(id);
   }
 
-  async remove(id: number, user: User): Promise<void> {
+  async remove(id: number, user: any): Promise<void> {
     const client = await this.findOne(id);
 
     if (user.rol === 'comercial' && client.creadoPorId !== user.id) {

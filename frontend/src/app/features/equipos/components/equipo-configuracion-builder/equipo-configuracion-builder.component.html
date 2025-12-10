@@ -1,0 +1,331 @@
+<div class="dialog-layout">
+    <div class="dialog-header compact">
+        <div class="header-left">
+            <h2 mat-dialog-title>Configurador Técnico</h2>
+            <form [formGroup]="form" class="inline-controls">
+                <div class="control-item">
+                    <span class="label">Pluma:</span>
+                    <select formControlName="tipoPluma" (change)="recalcularFisica()">
+                        <option value="Estandar">Estándar</option>
+                        <option value="Renforzada">Reforzada</option>
+                        <option value="Larga">Larga Distancia</option>
+                        <option value="Flat-Top">Flat-Top</option>
+                        <option value="Luffing">Luffing</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <span class="label">Base:</span>
+                    <select formControlName="base" (change)="recalcularFisica()">
+                        <option value="Fija">Fija (Empotrada)</option>
+                        <option value="Movil">Móvil (Rieles)</option>
+                        <option value="Lastre">Con Lastre</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <button mat-icon-button mat-dialog-close class="close-btn"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <mat-dialog-content class="content-area">
+        <mat-tab-group animationDuration="0ms" class="blueprint-tabs" [(selectedIndex)]="mainTabIndex">
+
+            <!-- TAB 1: TORRE -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <div class="custom-tab-label"><mat-icon>domain</mat-icon><span>Estructura Torre</span></div>
+                </ng-template>
+                <div class="tab-content">
+                    <div class="summary-strip">
+                        <div class="stat"><span class="l">Altura Total</span> <span class="v">{{
+                                form.get('alturaTotal')?.value }}m</span></div>
+                        <div class="stat"><span class="l">Secciones</span> <span class="v">{{ seccionesTorre.length
+                                }}</span></div>
+                    </div>
+
+                    <div class="blueprint-workspace vertical-layout">
+                        <div class="tower-scroll-area">
+                            <div class="tower-stack-container">
+                                <!-- STACK AL REVES: Primer elemento visualmente abajo -->
+                                <div class="tower-column" cdkDropList (cdkDropListDropped)="dropTorre($event)">
+                                    <div class="top-hint" *ngIf="seccionesTorre.length > 0">Punta de Torre <mat-icon
+                                            style="font-size: 14px; height: 14px; width: 14px;">arrow_downward</mat-icon>
+                                    </div>
+
+                                    <div class="truss-section" *ngFor="let seccion of seccionesTorre; let i = index"
+                                        cdkDrag [style.border-left-color]="getSeccionColor(seccion.tipo)"
+                                        [style.height.px]="seccion.largo * 25">
+                                        <div class="truss-pattern"></div>
+                                        <!-- CENTER LABEL MEASURE -->
+                                        <div class="section-center-label">{{seccion.largo}}m</div>
+                                        <div class="section-meta">
+                                            <span class="type">{{seccion.tipo}}</span>
+                                        </div>
+                                        <button class="btn-delete"
+                                            (click)="removeSectionTorre(i)"><mat-icon>close</mat-icon></button>
+                                    </div>
+
+                                    <div class="empty-state-tower" *ngIf="seccionesTorre.length === 0">
+                                        <mat-icon
+                                            style="font-size: 48px; width: 48px; height: 48px; margin-bottom: 10px;">add_circle_outline</mat-icon>
+                                        <br>Agregue secciones del catálogo<br>para construir la torre
+                                    </div>
+                                </div>
+
+                                <!-- BASE DENTRO DEL SCROLL - SE MUEVE CON LA TORRE -->
+                                <div class="ground-base-scrollable">
+                                    <div class="base-legend">NIVEL 0.0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="parts-catalog-flat">
+                        <div class="cat-header">Catálogo de Torre</div>
+                        <div class="cat-items">
+                            <div class="part-category" *ngFor="let key of towerKeys">
+                                <span class="cat-title">{{catalogoTorre[key].label}}</span>
+                                <div class="part-buttons">
+                                    <button *ngFor="let size of catalogoTorre[key].valores"
+                                        (click)="addSectionTorre(catalogoTorre[key].label, size)" class="part-btn"
+                                        [style.--part-color]="catalogoTorre[key].color">{{size}}m</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- TAB 2: PLUMA -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <div class="custom-tab-label"><mat-icon>construction</mat-icon><span>Pluma y Alcance</span></div>
+                </ng-template>
+                <div class="tab-content">
+                    <div class="summary-strip dual">
+                        <div class="stat"><span class="l">Contrapluma</span> <span class="v">{{
+                                form.get('contraplumaLargo')?.value }}m</span></div>
+                        <mat-icon class="sep">sync_alt</mat-icon>
+                        <div class="stat"><span class="l">Alcance</span> <span class="v">{{
+                                form.get('largoPluma')?.value }}m</span></div>
+                    </div>
+                    <div class="blueprint-workspace horizontal-layout">
+                        <div class="crane-assembly">
+                            <div class="jib-arm counter" cdkDropList cdkDropListOrientation="horizontal"
+                                [cdkDropListData]="seccionesContrapluma"
+                                (cdkDropListDropped)="dropPlumaGeneral($event)">
+                                <div class="counter-weight-box">Lastres</div>
+                                <div class="truss-section horizontal cj"
+                                    *ngFor="let seccion of seccionesContrapluma; let i = index" cdkDrag>
+                                    <div class="truss-pattern horizontal"></div>
+                                    <span class="len-badge">{{seccion.largo}}m</span>
+                                    <button class="btn-delete-sm" (click)="removeContrapluma(i)">×</button>
+                                </div>
+                                <div class="empty-slot" *ngIf="seccionesContrapluma.length === 0">CP Vacía</div>
+                            </div>
+                            <div class="tower-center-visual"><mat-icon>domain</mat-icon></div>
+                            <div class="jib-arm main" cdkDropList cdkDropListOrientation="horizontal"
+                                [cdkDropListData]="seccionesPluma" (cdkDropListDropped)="dropPlumaGeneral($event)">
+                                <div class="truss-section horizontal"
+                                    *ngFor="let seccion of seccionesPluma; let i = index" cdkDrag>
+                                    <div class="truss-pattern horizontal"></div>
+                                    <span class="len-badge">{{seccion.largo}}m</span>
+                                    <div class="section-label-sm">{{seccion.tipo}}</div>
+                                    <button class="btn-delete-sm" (click)="removePluma(i)">×</button>
+                                </div>
+                                <div class="load-hook" *ngIf="seccionesPluma.length > 0">⚓</div>
+                                <div class="empty-slot" *ngIf="seccionesPluma.length === 0">Pluma Vacía</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="parts-catalog-flat">
+                        <mat-tab-group animationDuration="0ms" class="sub-tabs-catalog">
+                            <mat-tab label="Tramos Pluma">
+                                <div class="catalog-scroll row-layout">
+                                    <div class="part-group"><label>Tramos</label>
+                                        <div class="part-buttons"><button
+                                                *ngFor="let size of catalogoPluma['tramo_pluma'].valores"
+                                                (click)="addPluma('Tramo', size)"
+                                                class="part-btn blue">{{size}}m</button></div>
+                                    </div>
+                                    <div class="part-group"><label>Finales</label>
+                                        <div class="part-buttons"><button (click)="addPluma('Punta', 0.5)"
+                                                class="part-btn spec">Punta</button><button
+                                                (click)="addPluma('Carro', 0)" class="part-btn spec">Carro</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </mat-tab>
+                            <mat-tab label="Contrapluma">
+                                <div class="catalog-scroll row-layout">
+                                    <div class="part-group"><label>Estructura</label>
+                                        <div class="part-buttons"><button
+                                                *ngFor="let size of catalogoContrapluma['estructura'].valores"
+                                                (click)="addContrapluma('Tramo CP', size)"
+                                                class="part-btn orange">{{size}}m</button></div>
+                                    </div>
+                                </div>
+                            </mat-tab>
+                            <mat-tab label="Especificaciones">
+                                <div class="specs-form-grid" [formGroup]="form">
+                                    <div class="specs-header">
+                                        <mat-icon class="calc-icon">calculate</mat-icon>
+                                        <span>Valores calculados automáticamente según la configuración</span>
+                                    </div>
+                                    <div class="spec-field">
+                                        <mat-form-field appearance="outline" class="compact-field calculated">
+                                            <mat-label>Ángulo Mín (°)</mat-label>
+                                            <input matInput type="number" formControlName="anguloMin" readonly>
+                                            <mat-icon matSuffix class="auto-icon">auto_fix_high</mat-icon>
+                                            <mat-hint>Ángulo mínimo seguro de operación</mat-hint>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="spec-field">
+                                        <mat-form-field appearance="outline" class="compact-field calculated">
+                                            <mat-label>Ángulo Máx (°)</mat-label>
+                                            <input matInput type="number" formControlName="anguloMax" readonly>
+                                            <mat-icon matSuffix class="auto-icon">auto_fix_high</mat-icon>
+                                            <mat-hint>Límite mecánico de elevación</mat-hint>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="spec-field">
+                                        <mat-form-field appearance="outline" class="compact-field calculated">
+                                            <mat-label>Capacidad Punta (t)</mat-label>
+                                            <input matInput type="number" formControlName="capacidadPunta" readonly>
+                                            <mat-icon matSuffix class="auto-icon">auto_fix_high</mat-icon>
+                                            <mat-hint>Carga máxima en punta W_tip</mat-hint>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="spec-field">
+                                        <mat-form-field appearance="outline" class="compact-field calculated">
+                                            <mat-label>Peso Pluma (t)</mat-label>
+                                            <input matInput type="number" formControlName="pesoPluma" readonly>
+                                            <mat-icon matSuffix class="auto-icon">auto_fix_high</mat-icon>
+                                            <mat-hint>L × densidad según tipo</mat-hint>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="spec-field">
+                                        <mat-form-field appearance="outline" class="compact-field calculated">
+                                            <mat-label>Peso Contrapluma (t)</mat-label>
+                                            <input matInput type="number" formControlName="contraplumaPeso" readonly>
+                                            <mat-icon matSuffix class="auto-icon">auto_fix_high</mat-icon>
+                                            <mat-hint>L × (dens. pluma × 0.6)</mat-hint>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="spec-field">
+                                        <mat-form-field appearance="outline" class="compact-field calculated">
+                                            <mat-label>Cap. Máx Contrapesos (t)</mat-label>
+                                            <input matInput type="number" formControlName="capacidadMaxContrapesos"
+                                                readonly>
+                                            <mat-icon matSuffix class="auto-icon">auto_fix_high</mat-icon>
+                                            <mat-hint>1.8 × (W_cp + 0.5×W_b)</mat-hint>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                            </mat-tab>
+                        </mat-tab-group>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- TAB 3: SIMULACIÓN FINAL -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <div class="custom-tab-label"><mat-icon>landscape</mat-icon><span>Simulación Realista</span></div>
+                </ng-template>
+                <div class="blueprint-workspace simulation-mode landscape-bg">
+                    <div class="simulation-scene">
+                        <div class="sky-gradient"></div>
+                        <!-- VISUALIZACION 3D FIXED -->
+                        <div class="crane-visual-container">
+                            <!-- EJE DE PIVOTE EN SUELO -->
+                            <div class="crane-pivot">
+                                <!-- TORRE ESCALABLE -->
+                                <div class="vis-tower-shaft" [style.height.px]="getScaledHeight()">
+                                    <div class="lattice-structure"></div>
+
+                                    <!-- COTA ALTURA (IZQUIERDA) FIXED -->
+                                    <div class="dim-line-vertical">
+                                        <div class="dim-tick top"></div>
+                                        <!-- CORRECT ROTATION: Bottom-to-Top text -->
+                                        <div class="dim-label-vert">{{ form.get('alturaTotal')?.value }}m</div>
+                                        <div class="dim-tick bottom"></div>
+                                    </div>
+
+                                    <!-- TOP ASSEMBLY (Relative to top of tower) -->
+                                    <div class="top-assembly">
+                                        <div class="vis-cabin"></div>
+                                        <div class="vis-mast-head"></div>
+
+                                        <!-- CONTRAPLUMA LEFT -->
+                                        <div class="vis-counterjib" [style.width.px]="getScaledCJ()">
+                                            <div class="vis-ballast-block" *ngIf="calculoFisica.wcDesign > 0">
+                                                <div class="ballast-label">{{calculoFisica.wcDesign}}t</div>
+                                            </div>
+                                            <!-- COTA CONTRAPLUMA -->
+                                            <div class="dim-line-horizontal cj">
+                                                <div class="dim-tick left"></div>
+                                                <div class="dim-label">{{ form.get('contraplumaLargo')?.value }}m</div>
+                                                <div class="dim-tick right"></div>
+                                            </div>
+                                        </div>
+
+                                        <!-- PLUMA RIGHT -->
+                                        <div class="vis-jib-arm" [style.width.px]="getScaledJib()">
+                                            <!-- COTA PLUMA -->
+                                            <div class="dim-line-horizontal">
+                                                <div class="dim-tick left"></div>
+                                                <div class="dim-label">{{ form.get('largoPluma')?.value }}m</div>
+                                                <div class="dim-tick right"></div>
+                                            </div>
+
+                                            <div class="vis-trolley-hook">
+                                                <div class="vis-cable"></div>
+                                                <div class="vis-hook-icon">⚓</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ground-rect"></div>
+                    </div>
+                    <!-- PANEL FLOTANTE - FORM GROUP HERE IS CRITICAL -->
+                    <div class="glass-panel-overlay" [formGroup]="form">
+                        <div class="panel-header"><mat-icon>settings_input_component</mat-icon><span>Ingeniería</span>
+                        </div>
+                        <div class="fs-control">
+                            <label>Factor Seguridad</label>
+                            <mat-button-toggle-group formControlName="factorSeguridad" (change)="recalcularFisica()"
+                                class="compact-toggles">
+                                <mat-button-toggle [value]="1.25">1.25</mat-button-toggle>
+                                <mat-button-toggle [value]="1.35">1.35</mat-button-toggle>
+                                <mat-button-toggle [value]="1.50">1.5</mat-button-toggle>
+                            </mat-button-toggle-group>
+                        </div>
+                        <div class="data-readout">
+                            <div class="readout-row text-muted">Peso Est.: <strong>{{calculoFisica.pesoEstructura |
+                                    number:'1.0-1'}}t</strong></div>
+                            <div class="readout-row main-val"><span>Sugerido:</span><strong>{{calculoFisica.wcDesign |
+                                    number:'1.2-2'}} t</strong></div>
+                        </div>
+                        <!-- type="button" prevents form submit -->
+                        <button type="button" mat-flat-button color="accent" class="action-btn"
+                            (click)="aplicarSugerido()" *ngIf="calculoFisica.wcDesign > 0">
+                            <mat-icon class="icon-sm">arrow_downward</mat-icon> USAR SUGERIDO
+                        </button>
+                        <div class="manual-input">
+                            <mat-form-field appearance="outline" density="compact" class="white-bg-field">
+                                <mat-label>Contrapeso Final (t)</mat-label>
+                                <input matInput type="number" formControlName="contrapeso">
+                            </mat-form-field>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </mat-dialog-content>
+    <div class="dialog-footer">
+        <button mat-button mat-dialog-close>Cancelar</button>
+        <button mat-flat-button color="primary" [disabled]="form.invalid" (click)="save()">Guardar</button>
+    </div>
+</div>

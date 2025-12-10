@@ -2,16 +2,18 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateCol
 import { User } from '../../users/user.entity';
 
 export enum TipoEquipo {
-  GRUA_TORRE = 'grua_torre',
-  GRUA_MOVIL = 'grua_movil',
-  GRUA_PUENTE = 'grua_puente',
-  MONTACARGAS = 'montacargas',
-  OTRO = 'otro',
+  GRUA_TORRE = 'GRUA_TORRE',
+  GRUA_MOVIL = 'GRUA_MOVIL',
+  PLUMA = 'PLUMA',
+  EQUIPO_APOYO = 'EQUIPO_APOYO',
+  OTRO = 'OTRO',
 }
 
 export enum EstadoEquipo {
-  ACTIVO = 'activo',
-  INACTIVO = 'inactivo',
+  OPERATIVA = 'OPERATIVA',
+  MANTENCION = 'MANTENCION',
+  FUERA_SERVICIO = 'FUERA_SERVICIO',
+  BAJA = 'BAJA',
 }
 
 @Entity('equipos')
@@ -43,7 +45,7 @@ export class Equipo {
   @Column({
     type: 'enum',
     enum: EstadoEquipo,
-    default: EstadoEquipo.ACTIVO,
+    default: EstadoEquipo.OPERATIVA,
   })
   estado: EstadoEquipo;
 
