@@ -7,6 +7,9 @@ import { CreateEquipoDto } from './dtos/create-equipo.dto';
 import { UpdateEquipoDto } from './dtos/update-equipo.dto';
 import { CreateConfiguracionEquipoDto } from './dtos/create-configuracion-equipo.dto';
 import { UpdateConfiguracionEquipoDto } from './dtos/update-configuracion-equipo.dto';
+import { EquipoMantenimiento } from './entities/equipo-mantenimiento.entity';
+import { CreateMantenimientoDto } from './dtos/create-mantenimiento.dto';
+import { UpdateMantenimientoDto } from './dtos/update-mantenimiento.dto';
 import { User } from '../users/user.entity';
 
 @Injectable()
@@ -16,6 +19,8 @@ export class EquiposService {
     private readonly equipoRepository: Repository<Equipo>,
     @InjectRepository(EquipoConfiguracion)
     private readonly configuracionRepository: Repository<EquipoConfiguracion>,
+    @InjectRepository(EquipoMantenimiento)
+    private readonly mantenimientoRepository: Repository<EquipoMantenimiento>,
   ) { }
 
   // ... métodos existentes ...
@@ -177,5 +182,40 @@ export class EquiposService {
     }
 
     await this.equipoRepository.remove(equipo);
+  }
+
+  // --- Mantenimientos y Certificaciones ---
+
+  async createMantenimiento(equipoId: number, dto: CreateMantenimientoDto): Promise<EquipoMantenimiento> {
+    const equipo = await this.findOne(equipoId);
+    const mantenimiento = this.mantenimientoRepository.create({
+      ...dto,
+      equipoId: equipo.id
+    });
+    return this.mantenimientoRepository.save(mantenimiento);
+  }
+
+  async getMantenimientos(equipoId: number): Promise<EquipoMantenimiento[]> {
+    return this.mantenimientoRepository.find({
+      where: { equipoId },
+      order: { fechaProgramada: 'ASC', createdAt: 'DESC' }
+    });
+  }
+
+  async updateMantenimiento(id: number, dto: UpdateMantenimientoDto): Promise<EquipoMantenimiento> {
+    const mantenimiento = await this.mantenimientoRepository.findOne({ where: { id } });
+    if (!mantenimiento) {
+      throw new NotFoundException('Registro de mantenimiento no encontrado');
+    }
+    Object.assign(mantenimiento, dto);
+    return this.mantenimientoRepository.save(mantenimiento);
+  }
+
+  async removeMantenimiento(id: number): Promise<void> {
+    const mantenimiento = await this.mantenimientoRepository.findOne({ where: { id } });
+    if (!mantenimiento) {
+      throw new NotFoundException('Registro de mantenimiento no encontrado');
+    }
+    await this.mantenimientoRepository.remove(mantenimiento);
   }
 }

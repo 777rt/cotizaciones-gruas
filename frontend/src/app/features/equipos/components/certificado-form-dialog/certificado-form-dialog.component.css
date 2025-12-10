@@ -1,0 +1,244 @@
+/* Premium Dialog Styles for Maintenance Registration */
+
+/* Header with gradient and icon */
+h2[mat-dialog-title] {
+    margin: 0;
+    padding: 24px 32px;
+    background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 50px;
+}
+
+h2[mat-dialog-title]::before {
+    content: 'build_circle';
+    font-family: 'Material Icons';
+    font-size: 28px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    opacity: 0.95;
+}
+
+/* Dialog content area */
+mat-dialog-content {
+    padding: 32px !important;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Form layout */
+.premium-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-row {
+    display: flex;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.form-row.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.full-width {
+    width: 100%;
+}
+
+mat-form-field {
+    width: 100%;
+}
+
+/* Material field enhancements */
+::ng-deep .mat-mdc-form-field {
+    width: 100%;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper {
+    width: 100%;
+    background-color: white !important;
+}
+
+::ng-deep .mat-mdc-form-field-flex {
+    background-color: white !important;
+    border-radius: 8px !important;
+    padding: 4px 8px;
+    border: 1px solid #e5e7eb !important;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex {
+    background-color: white !important;
+}
+
+::ng-deep .mat-mdc-form-field-infix {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+    min-height: 56px;
+    background-color: white !important;
+}
+
+::ng-deep .mat-mdc-form-field-label {
+    color: var(--text-muted) !important;
+    font-weight: 500;
+}
+
+::ng-deep .mat-mdc-select-arrow {
+    color: var(--text-muted);
+}
+
+::ng-deep .mat-select-arrow {
+    color: var(--text-muted);
+}
+
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    margin-top: 4px;
+}
+
+/* Add spacing to select values and inputs */
+::ng-deep .mat-mdc-select-value {
+    padding-left: 8px !important;
+}
+
+::ng-deep .mat-mdc-select-value-text {
+    padding-left: 8px !important;
+}
+
+::ng-deep input.mat-mdc-input-element {
+    padding-left: 8px !important;
+}
+
+::ng-deep input[matInput] {
+    padding-left: 8px !important;
+}
+
+::ng-deep .mat-datepicker-input {
+    padding-left: 8px !important;
+}
+
+textarea {
+    resize: none;
+    line-height: 1.5;
+    font-family: inherit;
+}
+
+/* Status dots used in the select options */
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.status-dot.pending {
+    background: #3b82f6;
+}
+
+.status-dot.process {
+    background: #f97316;
+}
+
+.status-dot.completed {
+    background: #22c55e;
+}
+
+.status-dot.overdue {
+    background: #ef4444;
+}
+
+/* Dialog actions */
+mat-dialog-actions {
+    padding: 20px 32px !important;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    gap: 12px;
+    justify-content: flex-end;
+    margin: 0 !important;
+}
+
+button[mat-flat-button] {
+    padding: 12px 32px !important;
+    border-radius: 8px !important;
+    font-weight: 600;
+    min-width: 120px;
+    height: 42px;
+}
+
+button[mat-button] {
+    color: #64748b;
+    font-weight: 500;
+    height: 42px;
+}
+
+/* Ensure dialog width is comfortable */
+::ng-deep .mat-mdc-dialog-container {
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+    padding: 0 !important;
+}
+
+::ng-deep .mat-mdc-dialog-surface {
+    border-radius: 12px !important;
+}
+
+/* Select panel (dropdown) styles */
+::ng-deep .mat-mdc-select-panel {
+    background: white !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 8px !important;
+}
+
+::ng-deep .mat-mdc-option {
+    background: white !important;
+}
+
+::ng-deep .mat-mdc-option:hover {
+    background: #f3f4f6 !important;
+}
+
+::ng-deep .mat-mdc-option.mat-mdc-option-active {
+    background: #f3f4f6 !important;
+}
+
+::ng-deep .mat-mdc-option.mdc-list-item--selected {
+    background: #e5e7eb !important;
+}
+
+/* Fecha selectors custom styles */
+.fecha-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fecha-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 4px;
+}
+
+.fecha-selectors {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+}
+
+.selector-mes {
+    flex: 2;
+}
+
+.selector-anio {
+    flex: 1;
+}

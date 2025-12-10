@@ -4,6 +4,8 @@ import { CreateEquipoDto } from './dtos/create-equipo.dto';
 import { UpdateEquipoDto } from './dtos/update-equipo.dto';
 import { CreateConfiguracionEquipoDto } from './dtos/create-configuracion-equipo.dto';
 import { UpdateConfiguracionEquipoDto } from './dtos/update-configuracion-equipo.dto';
+import { CreateMantenimientoDto } from './dtos/create-mantenimiento.dto';
+import { UpdateMantenimientoDto } from './dtos/update-mantenimiento.dto';
 import { EstadoEquipo } from './entities/equipo.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../auth/decorators/get-user.decorator';
@@ -84,5 +86,33 @@ export class EquiposController {
   @Delete(':id/configuracion')
   deleteConfiguracion(@Param('id', ParseIntPipe) id: number) {
     return this.equiposService.deleteConfiguracion(id);
+  }
+
+  // --- Endpoints de Mantenimiento ---
+
+  @Post(':id/mantenimientos')
+  createMantenimiento(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateMantenimientoDto
+  ) {
+    return this.equiposService.createMantenimiento(id, dto);
+  }
+
+  @Get(':id/mantenimientos')
+  getMantenimientos(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.getMantenimientos(id);
+  }
+
+  @Patch('mantenimientos/:id')
+  updateMantenimiento(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateMantenimientoDto
+  ) {
+    return this.equiposService.updateMantenimiento(id, dto);
+  }
+
+  @Delete('mantenimientos/:id')
+  deleteMantenimiento(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.removeMantenimiento(id);
   }
 }

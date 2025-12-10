@@ -18,6 +18,20 @@ export enum EstadoEquipo {
   BAJA = 'BAJA',
 }
 
+export enum TipoMantenimiento {
+  PREVENTIVO = 'PREVENTIVO',
+  CORRECTIVO = 'CORRECTIVO',
+  PREDICTIVO = 'PREDICTIVO',
+  INSPECCION = 'INSPECCION'
+}
+
+export enum EstadoMantenimiento {
+  PENDIENTE = 'PENDIENTE',
+  EN_CURSO = 'EN_CURSO',
+  COMPLETADO = 'COMPLETADO',
+  VENCIDO = 'VENCIDO'
+}
+
 export interface Equipo {
   id: number;
   nombre: string;
@@ -107,6 +121,24 @@ export class EquiposService {
   deleteConfiguracion(equipoId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${equipoId}/configuracion`);
   }
+
+  // --- Mantenimientos y Certificaciones ---
+
+  createMantenimiento(equipoId: number, data: CreateMantenimientoRequest): Observable<EquipoMantenimiento> {
+    return this.http.post<EquipoMantenimiento>(`${this.apiUrl}/${equipoId}/mantenimientos`, data);
+  }
+
+  getMantenimientos(equipoId: number): Observable<EquipoMantenimiento[]> {
+    return this.http.get<EquipoMantenimiento[]>(`${this.apiUrl}/${equipoId}/mantenimientos`);
+  }
+
+  updateMantenimiento(id: number, data: UpdateMantenimientoRequest): Observable<EquipoMantenimiento> {
+    return this.http.patch<EquipoMantenimiento>(`${this.apiUrl}/mantenimientos/${id}`, data);
+  }
+
+  deleteMantenimiento(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/mantenimientos/${id}`);
+  }
 }
 
 export interface EquipoConfiguracion {
@@ -145,3 +177,30 @@ export interface CreateConfiguracionRequest {
 }
 
 export interface UpdateConfiguracionRequest extends Partial<CreateConfiguracionRequest> { }
+
+export interface EquipoMantenimiento {
+  id: number;
+  equipoId: number;
+  titulo: string;
+  descripcion?: string;
+  tipo: TipoMantenimiento;
+  estado: EstadoMantenimiento;
+  observaciones?: string;
+  fechaProgramada?: string;
+  fechaRealizada?: string;
+  adjunto?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateMantenimientoRequest {
+  titulo: string;
+  descripcion?: string;
+  tipo: TipoMantenimiento;
+  observaciones?: string;
+  fechaProgramada?: string;
+  fechaRealizada?: string;
+  estado?: EstadoMantenimiento;
+}
+
+export interface UpdateMantenimientoRequest extends Partial<CreateMantenimientoRequest> { }

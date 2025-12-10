@@ -112,7 +112,7 @@ import { EquipoConfiguracionBuilderComponent } from '../equipo-configuracion-bui
             </div>
           </div>
 
-          <div class="sections-detail" *ngIf="configuracion.seccionesTorre?.length">
+          <div class="sections-detail" *ngIf="configuracion.seccionesTorre.length">
               <h4>Detalle de Tramos</h4>
               <mat-chip-set>
                   <mat-chip *ngFor="let sec of configuracion.seccionesTorre">

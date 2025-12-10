@@ -3,15 +3,19 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { EquiposService, Equipo, TipoEquipo, EstadoEquipo } from '../../services/equipos.service';
 import { AuthService } from '../../../../auth/services/auth.service';
 
 import { EquipoConfiguracionViewComponent } from '../equipo-configuracion-view/equipo-configuracion-view.component';
+import { MatDialog } from '@angular/material/dialog';
+import { CertificadoFormDialogComponent } from '../certificado-form-dialog/certificado-form-dialog.component';
+import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '../../services/equipos.service';
 
 @Component({
   selector: 'app-equipo-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, EquipoConfiguracionViewComponent],
+  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, EquipoConfiguracionViewComponent, DragDropModule],
   template: `
     <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
@@ -131,6 +135,9 @@ import { EquipoConfiguracionViewComponent } from '../equipo-configuracion-view/e
                                     <button class="btn-icon btn-view" (click)="viewEquipo(equipo)" title="Ver Detalles">
                                         <mat-icon>visibility</mat-icon>
                                     </button>
+                                    <button class="btn-icon btn-maintenance" (click)="openMaintenanceModal(equipo)" title="Mantenimientos">
+                                        <mat-icon>build</mat-icon>
+                                    </button>
                                     <button class="btn-icon btn-edit" (click)="editEquipo(equipo.id)" title="Editar">
                                         <mat-icon>edit</mat-icon>
                                     </button>
@@ -176,8 +183,137 @@ import { EquipoConfiguracionViewComponent } from '../equipo-configuracion-view/e
         </section>
     </main>
 
-    <!-- Modal de Confirmación de Eliminación -->
-    <div class="modal-backdrop" *ngIf="showDeleteModal" (click)="cancelDelete()"></div>
+    <!-- Modal de Mantenimientos (Kanban) -->
+    <div class="modal-backdrop" *ngIf="showMaintenanceModal" (click)="closeMaintenanceModal()"></div>
+    <div class="modal modal-xl" *ngIf="showMaintenanceModal && selectedEquipo">
+        <div class="modal-header maintenance-header">
+            <div class="header-content">
+                <mat-icon class="header-icon">build_circle</mat-icon>
+                <div>
+                    <h3>Gestión de Mantenimientos</h3>
+                    <span class="subtitle">{{ selectedEquipo.nombre }} | {{ getTipoLabel(selectedEquipo.tipo) }}</span>
+                </div>
+            </div>
+            <button class="modal-close" (click)="closeMaintenanceModal()">×</button>
+        </div>
+        <div class="modal-body maintenance-body">
+             <div class="kanban-section">
+                <div class="kanban-actions">
+                     <div class="stats-summary">
+                        <div class="stat-pill pending">
+                            <span class="dot"></span> {{ getMantenimientosByEstado('PENDIENTE').length }} Pendientes
+                        </div>
+                        <div class="stat-pill process">
+                            <span class="dot"></span> {{ getMantenimientosByEstado('EN_CURSO').length }} En Proceso
+                        </div>
+                     </div>
+                    <button class="btn-primary" (click)="addMantenimiento()">
+                        <mat-icon>add_circle</mat-icon> Nuevo Mantenimiento
+                    </button>
+                </div>
+                
+                <div class="kanban-board premium-board" cdkDropListGroup>
+                    <!-- Column: Pendiente -->
+                    <div class="kanban-column">
+                        <div class="column-header-card status-pendiente">
+                            <div class="col-title">Pendiente</div>
+                            <div class="col-count">{{ getMantenimientosByEstado('PENDIENTE').length }}</div>
+                        </div>
+                        <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('PENDIENTE')" (cdkDropListDropped)="onDrop($event, 'PENDIENTE')">
+                            <div class="kanban-card premium-card" *ngFor="let item of getMantenimientosByEstado('PENDIENTE')" cdkDrag [cdkDragData]="item">
+                                <div class="card-status-line pending"></div>
+                                <div class="card-content">
+                                    <div class="card-top">
+                                        <div class="card-type-badge">{{ item.tipo }}</div>
+                                        <div class="card-id">#{{ item.id }}</div>
+                                    </div>
+                                    <div class="card-desc">{{ item.titulo || item.observaciones }}</div>
+                                    <div class="card-footer">
+                                        <div class="date-tag" [class.warning]="isOverdue(item.fechaProgramada)">
+                                            <mat-icon>event</mat-icon> {{ item.fechaProgramada | date:'dd/MM/yyyy' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="empty-column-state" *ngIf="getMantenimientosByEstado('PENDIENTE').length === 0">
+                                No hay mantenimientos pendientes
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column: En Proceso -->
+                    <div class="kanban-column">
+                        <div class="column-header-card status-proceso">
+                            <div class="col-title">En Proceso</div>
+                            <div class="col-count">{{ getMantenimientosByEstado('EN_CURSO').length }}</div>
+                        </div>
+                        <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('EN_CURSO')" (cdkDropListDropped)="onDrop($event, 'EN_CURSO')">
+                            <div class="kanban-card premium-card" *ngFor="let item of getMantenimientosByEstado('EN_CURSO')" cdkDrag [cdkDragData]="item">
+                                <div class="card-status-line process"></div>
+                                <div class="card-content">
+                                    <div class="card-top">
+                                        <span class="card-type-badge">{{ item.tipo }}</span>
+                                        <span class="card-id">#{{ item.id }}</span>
+                                    </div>
+                                    <div class="card-desc" *ngIf="item.observaciones">{{ item.observaciones }}</div>
+                                    <div class="card-footer">
+                                        <div class="date-tag">
+                                            <mat-icon>calendar_today</mat-icon>
+                                            {{ item.fechaProgramada | date:'dd MMM yyyy' }}
+                                        </div>
+                                    </div>
+                            </div>
+                            </div>
+                            <div class="empty-column-state" *ngIf="getMantenimientosByEstado('EN_CURSO').length === 0">
+                                Nada en proceso
+                            </div>
+                         </div>
+                    </div>
+
+                    <!-- Columna Completado -->
+                    <div class="kanban-column">
+                        <div class="column-header-card status-completado">
+                            <div class="col-title">Completado</div>
+                            <div class="col-count">{{ getMantenimientosByEstado('COMPLETADO').length }}</div>
+                        </div>
+                         <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('COMPLETADO')" (cdkDropListDropped)="onDrop($event, 'COMPLETADO')">
+                            <div class="kanban-card premium-card completed" *ngFor="let item of getMantenimientosByEstado('COMPLETADO')" cdkDrag [cdkDragData]="item">
+                                <div class="card-status-line completed"></div>
+                                <div class="card-content">
+                                    <div class="card-top">
+                                        <span class="card-type-badge">{{ item.tipo }}</span>
+                                        <mat-icon class="check-icon">check_circle</mat-icon>
+                                    </div>
+                                    <div class="card-footer">
+                                        <div class="date-tag">
+                                            <mat-icon>event_available</mat-icon>
+                                            {{ item.fechaRealizada | date:'dd MMM yyyy' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="kanban-card premium-card overdue" *ngFor="let item of getMantenimientosByEstado('VENCIDO')" cdkDrag [cdkDragData]="item">
+                                <div class="card-status-line overdue"></div>
+                                <div class="card-content">
+                                    <div class="card-top">
+                                        <span class="card-type-badge warning">VENCIDO</span>
+                                        <mat-icon class="warning-icon">warning</mat-icon>
+                                    </div>
+                                    <div class="card-desc">{{ item.tipo }}</div>
+                                    <div class="card-footer">
+                                        <div class="date-tag warning">
+                                            <mat-icon>event_busy</mat-icon>
+                                            {{ item.fechaProgramada | date:'dd MMM yyyy' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal" *ngIf="showDeleteModal">
         <div class="modal-header">
             <h3>Confirmar Eliminación</h3>
@@ -255,11 +391,55 @@ import { EquipoConfiguracionViewComponent } from '../equipo-configuracion-view/e
                 <h3>Configuración Técnica</h3>
                 <app-equipo-configuracion-view [equipoId]="selectedEquipo.id"></app-equipo-configuracion-view>
             </div>
+
+            <!-- Kanban de Mantenimiento -->
+            <div class="kanban-section">
+                <div class="kanban-header">
+                    <h3>Mantenimientos y Certificaciones</h3>
+                    <button class="btn-primary btn-sm" (click)="addMantenimiento()">
+                        <mat-icon>add</mat-icon> Nuevo
+                    </button>
+                </div>
+                <div class="kanban-board">
+                    <div class="kanban-column">
+                        <div class="column-header status-pendiente">Pendiente</div>
+                        <div class="kanban-items">
+                            <div class="kanban-card" *ngFor="let item of getMantenimientosByEstado('PENDIENTE')" (click)="editMantenimiento(item)">
+                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
+                                <div class="card-date" *ngIf="item.fechaProgramada">Prog: {{ item.fechaProgramada | date:'dd/MM' }}</div>
+                                <div class="card-obs" *ngIf="item.observaciones">{{ item.observaciones }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="column-header status-proceso">En Proceso</div>
+                         <div class="kanban-items">
+                            <div class="kanban-card" *ngFor="let item of getMantenimientosByEstado('EN_CURSO')" (click)="editMantenimiento(item)">
+                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
+                                <div class="card-date" *ngIf="item.fechaProgramada">Prog: {{ item.fechaProgramada | date:'dd/MM' }}</div>
+                            </div>
+                         </div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="column-header status-completado">Completado/Vencido</div>
+                         <div class="kanban-items">
+                            <div class="kanban-card" *ngFor="let item of getMantenimientosByEstado('COMPLETADO')" (click)="editMantenimiento(item)">
+                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
+                                <div class="card-date" *ngIf="item.fechaRealizada">Real: {{ item.fechaRealizada | date:'dd/MM' }}</div>
+                            </div>
+                             <div class="kanban-card overdue" *ngFor="let item of getMantenimientosByEstado('VENCIDO')" (click)="editMantenimiento(item)">
+                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
+                                <div class="card-date">Vencido: {{ item.fechaProgramada | date:'dd/MM' }}</div>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="modal-footer">
             <button class="btn-secondary" (click)="closeDetailModal()">Cerrar</button>
             <button class="btn-primary" (click)="editEquipo(selectedEquipo.id); closeDetailModal()">
-                <mat-icon>edit</mat-icon> Editar
+                <mat-icon>edit</mat-icon> Editar Equipo
             </button>
         </div>
     </div>
@@ -289,9 +469,15 @@ export class EquipoListComponent implements OnInit {
   equipoToDelete: Equipo | null = null;
   deleting = false;
 
+  // Kanban
+  mantenimientos: EquipoMantenimiento[] = [];
+
   // Modal de detalles
   showDetailModal = false;
   selectedEquipo: Equipo | null = null;
+
+  // Modal de Mantenimiento
+  showMaintenanceModal = false;
 
   // Exponer Math para el template
   Math = Math;
@@ -314,7 +500,8 @@ export class EquipoListComponent implements OnInit {
   constructor(
     private equiposService: EquiposService,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private dialog: MatDialog
   ) { }
 
   ngOnInit(): void {
@@ -409,6 +596,102 @@ export class EquipoListComponent implements OnInit {
   viewEquipo(equipo: Equipo): void {
     this.selectedEquipo = equipo;
     this.showDetailModal = true;
+    this.loadMantenimientos(equipo.id);
+  }
+
+  loadMantenimientos(equipoId: number) {
+    this.equiposService.getMantenimientos(equipoId).subscribe({
+      next: data => this.mantenimientos = data,
+      error: err => console.error(err)
+    });
+  }
+
+  getMantenimientosByEstado(status: string): EquipoMantenimiento[] {
+    if (status === 'COMPLETADO') {
+      // Return both completed and others if needed, but here filtering exact
+      return this.mantenimientos.filter(m => m.estado === 'COMPLETADO');
+    }
+    return this.mantenimientos.filter(m => m.estado === status);
+  }
+
+  isOverdue(fecha: string | undefined): boolean {
+    if (!fecha) return false;
+    const today = new Date();
+    const programmedDate = new Date(fecha);
+    return programmedDate < today;
+  }
+
+  onDrop(event: CdkDragDrop<EquipoMantenimiento[]>, newStatus: string) {
+    const item = event.item.data as EquipoMantenimiento;
+
+    // Si el estado no cambió, no hacer nada
+    if (item.estado === newStatus) {
+      return;
+    }
+
+    // Actualizar el estado del mantenimiento
+    const updateData = { estado: newStatus as any };
+
+    this.equiposService.updateMantenimiento(item.id, updateData).subscribe({
+      next: () => {
+        // Recargar los mantenimientos para reflejar el cambio
+        if (this.selectedEquipo) {
+          this.loadMantenimientos(this.selectedEquipo.id);
+        }
+        this.showAlert(`Mantenimiento movido a ${this.getMantenimientoEstadoLabel(newStatus)}`, 'success');
+      },
+      error: (error) => {
+        console.error('Error al actualizar mantenimiento:', error);
+        this.showAlert('Error al mover el mantenimiento', 'error');
+      }
+    });
+  }
+
+  getMantenimientoEstadoLabel(estado: string): string {
+    const labels: { [key: string]: string } = {
+      'PENDIENTE': 'Pendiente',
+      'EN_CURSO': 'En Curso',
+      'COMPLETADO': 'Completado',
+      'VENCIDO': 'Vencido'
+    };
+    return labels[estado] || estado;
+  }
+
+  addMantenimiento() {
+    if (!this.selectedEquipo) return;
+    const dialogRef = this.dialog.open(CertificadoFormDialogComponent, {
+      width: '500px',
+      data: { equipoId: this.selectedEquipo.id }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && this.selectedEquipo) {
+        this.equiposService.createMantenimiento(this.selectedEquipo.id, result).subscribe({
+          next: () => {
+            this.loadMantenimientos(this.selectedEquipo!.id);
+            this.showAlert('Mantenimiento creado exitosamente', 'success');
+          },
+          error: (error) => {
+            console.error('Error al crear mantenimiento:', error);
+            this.showAlert('Error al crear el mantenimiento', 'error');
+          }
+        });
+      }
+    });
+  }
+
+  editMantenimiento(item: EquipoMantenimiento) {
+    if (!this.selectedEquipo) return;
+    const dialogRef = this.dialog.open(CertificadoFormDialogComponent, {
+      width: '500px',
+      data: { equipoId: this.selectedEquipo.id, mantenimiento: item }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && this.selectedEquipo) {
+        this.equiposService.updateMantenimiento(item.id, result).subscribe(() => this.loadMantenimientos(this.selectedEquipo!.id));
+      }
+    });
   }
 
   closeDetailModal(): void {
@@ -418,6 +701,17 @@ export class EquipoListComponent implements OnInit {
 
   editEquipo(id: number): void {
     this.router.navigate(['/equipos/editar', id]);
+  }
+
+  openMaintenanceModal(equipo: Equipo): void {
+    this.selectedEquipo = equipo;
+    this.showMaintenanceModal = true;
+    this.loadMantenimientos(equipo.id);
+  }
+
+  closeMaintenanceModal(): void {
+    this.showMaintenanceModal = false;
+    this.selectedEquipo = null;
   }
 
   toggleStatus(equipo: Equipo): void {

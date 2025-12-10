@@ -1,4 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
+@import './app/shared/styles/component-common.css';
+@import './app/shared/styles/crane-simulation.css';
 
 /* ============================
    VARIABLES CORPORATIVAS
@@ -185,4 +187,184 @@ a:hover {
 
 .bg-success {
     background: var(--success);
+}
+
+/* ============================================
+   Material Datepicker - Black & White Theme
+   ============================================ */
+
+/* Datepicker popup container */
+.mat-datepicker-content {
+    background: white !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+    border: 2px solid #e5e7eb !important;
+}
+
+/* Calendar container */
+.mat-calendar {
+    background: white !important;
+    border-radius: 12px !important;
+}
+
+/* Calendar header - already styled by custom component */
+.mat-calendar-header {
+    background: white !important;
+    border-bottom: 2px solid #e5e7eb !important;
+    padding: 16px !important;
+    /* Adjusted padding for a cleaner look */
+    border-radius: 12px 12px 0 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    /* Changed to row for standard layout */
+    justify-content: space-between !important;
+    /* Space out controls */
+    align-items: center !important;
+    gap: 0 !important;
+    /* Remove gap */
+}
+
+.mat-calendar-controls {
+    margin: 0 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-grow: 1;
+    /* Allow controls to take available space */
+}
+
+/* Hide the default period button text, keep only navigation */
+.mat-calendar-period-button {
+    min-width: auto !important;
+    /* Allow width to adjust */
+    padding: 0 !important;
+    /* Remove padding */
+    font-size: 16px !important;
+    /* Restore font size */
+    color: #1f2937 !important;
+    /* Dark text color */
+    font-weight: 600 !important;
+    background: transparent !important;
+    /* Transparent background */
+    border-radius: 8px !important;
+    transition: background 0.2s ease !important;
+}
+
+/* Show only the dropdown arrow */
+.mat-calendar-period-button .mat-button-wrapper::after {
+    content: none !important;
+    /* Remove custom arrow */
+}
+
+/* Style for custom month/year selectors in header */
+.mat-calendar-header::after {
+    content: none !important;
+    /* Remove extra content */
+}
+
+/* Make period button interactive for month/year selection */
+.mat-calendar-period-button:hover {
+    background: #f3f4f6 !important;
+    /* Light hover background */
+}
+
+.mat-calendar-arrow {
+    color: #1f2937 !important;
+    /* Dark arrow color */
+}
+
+/* Calendar body */
+.mat-calendar-content {
+    padding: 16px !important;
+    background: white !important;
+}
+
+/* Day cells */
+.mat-calendar-body-cell {
+    border-radius: 8px !important;
+}
+
+.mat-calendar-body-cell-content {
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    transition: all 0.2s ease !important;
+    color: #1f2937 !important;
+}
+
+.mat-calendar-body-cell:hover .mat-calendar-body-cell-content {
+    background: #f3f4f6 !important;
+    border-color: #9ca3af !important;
+}
+
+/* Selected date */
+.mat-calendar-body-selected {
+    background: #1f2937 !important;
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+/* Today's date */
+.mat-calendar-body-today:not(.mat-calendar-body-selected) {
+    border: 2px solid #1f2937 !important;
+    background: #f9fafb !important;
+    font-weight: 600 !important;
+}
+
+/* Disabled dates */
+.mat-calendar-body-disabled {
+    opacity: 0.3 !important;
+    color: #9ca3af !important;
+}
+
+/* Month/Year view */
+.mat-calendar-table-header th {
+    color: #6b7280 !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    padding: 8px 0 !important;
+    text-transform: uppercase !important;
+}
+
+/* Datepicker actions (if any) */
+.mat-datepicker-actions {
+    padding: 12px 16px !important;
+    border-top: 2px solid #e5e7eb !important;
+    background: #f9fafb !important;
+}
+
+/* Month and Year view styles */
+.mat-calendar-body-label {
+    color: #6b7280 !important;
+    font-weight: 600 !important;
+}
+
+/* Month/Year cells in selection view */
+.mat-calendar-body-cell.mat-calendar-body-active .mat-calendar-body-cell-content {
+    background: #1f2937 !important;
+    color: white !important;
+}
+
+/* Period button (month/year selector) */
+.mat-calendar-period-button {
+    font-weight: 600 !important;
+    font-size: 16px !important;
+}
+
+.mat-calendar-period-button:hover {
+    background: #f3f4f6 !important;
+}
+
+/* Navigation arrows */
+.mat-calendar-previous-button,
+.mat-calendar-next-button {
+    color: #1f2937 !important;
+    /* Dark arrow color */
+    background: transparent !important;
+    border-radius: 8px !important;
+    transition: background 0.2s ease !important;
+}
+
+.mat-calendar-previous-button:hover,
+.mat-calendar-next-button:hover {
+    background: #f3f4f6 !important;
 }

@@ -1,0 +1,89 @@
+<h2 mat-dialog-title>
+    {{ data.mantenimiento ? 'Editar' : 'Registrar' }} Mantenimiento
+</h2>
+
+<mat-dialog-content>
+    <form [formGroup]="form" class="premium-form">
+        <!-- Título del Mantenimiento -->
+        <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Título</mat-label>
+                <input matInput formControlName="titulo" placeholder="Ej: Cambio de Aceite Motor" required>
+                <mat-error *ngIf="form.get('titulo')?.hasError('required')">El título es obligatorio</mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- Tipo y Estado -->
+        <div class="form-row two-col">
+            <mat-form-field appearance="outline">
+                <mat-label>Tipo</mat-label>
+                <mat-select formControlName="tipo">
+                    <mat-option value="PREVENTIVO">M. Preventivo</mat-option>
+                    <mat-option value="CORRECTIVO">M. Correctivo</mat-option>
+                    <mat-option value="PREDICTIVO">M. Predictivo</mat-option>
+                    <mat-option value="INSPECCION">Inspección</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Estado</mat-label>
+                <mat-select formControlName="estado">
+                    <mat-option value="PENDIENTE">
+                        <span class="status-dot pending"></span> Pendiente
+                    </mat-option>
+                    <mat-option value="EN_CURSO">
+                        <span class="status-dot process"></span> En Curso
+                    </mat-option>
+                    <mat-option value="COMPLETADO">
+                        <span class="status-dot completed"></span> Completado
+                    </mat-option>
+                    <mat-option value="VENCIDO">
+                        <span class="status-dot overdue"></span> Vencido
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+
+        <!-- Fechas -->
+        <div class="form-row two-col">
+            <mat-form-field appearance="outline">
+                <mat-label>Fecha Programada</mat-label>
+                <input matInput [matDatepicker]="pickerProg" formControlName="fechaProgramada">
+                <mat-datepicker-toggle matSuffix [for]="pickerProg"></mat-datepicker-toggle>
+                <mat-datepicker #pickerProg [calendarHeaderComponent]="customHeader"></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Fecha Realizada</mat-label>
+                <input matInput [matDatepicker]="pickerReal" formControlName="fechaRealizada">
+                <mat-datepicker-toggle matSuffix [for]="pickerReal"></mat-datepicker-toggle>
+                <mat-datepicker #pickerReal [calendarHeaderComponent]="customHeader"></mat-datepicker>
+            </mat-form-field>
+        </div>
+
+        <!-- Descripción -->
+        <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Descripción</mat-label>
+                <textarea matInput formControlName="descripcion" rows="3"
+                    placeholder="Descripción detallada del mantenimiento..."></textarea>
+            </mat-form-field>
+        </div>
+
+        <!-- Observaciones -->
+        <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Observaciones Adicionales</mat-label>
+                <textarea matInput formControlName="observaciones" rows="2"
+                    placeholder="Notas adicionales..."></textarea>
+            </mat-form-field>
+        </div>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="cancel()">Cancelar</button>
+    <button mat-flat-button color="primary" [disabled]="form.invalid || loading" (click)="save()">
+        {{ loading ? 'Guardando...' : 'Guardar' }}
+    </button>
+</mat-dialog-actions>
