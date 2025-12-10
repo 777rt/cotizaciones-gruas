@@ -4,9 +4,10 @@ import { RouterModule, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { EquiposService, EquipoUbicacion, EquipoEvento } from '../../services/equipos.service';
+import { EquiposService, EquipoUbicacion, EquipoEvento, Equipo } from '../../services/equipos.service';
 import { AuthService } from '../../../../auth/services/auth.service';
 import { UbicacionMapaComponent } from '../ubicacion-mapa/ubicacion-mapa.component';
+import { AsignarEquipoDialogComponent } from '../asignar-equipo-dialog/asignar-equipo-dialog.component';
 
 @Component({
   selector: 'app-disponibilidad',
@@ -92,9 +93,82 @@ export class DisponibilidadComponent implements OnInit {
     this.router.navigate(['/auth/login']);
   }
 
-  openReasignarWizard(): void {
-    // TODO: Implementar wizard de reasignación
-    console.log('Abrir wizard de reasignación');
+  openAsignarEquipo(): void {
+    // Cargar lista de equipos (usando límite alto para obtener todos)
+    this.equiposService.findAll(1, 1000).subscribe({
+      next: (response) => {
+        const dialogRef = this.dialog.open(AsignarEquipoDialogComponent, {
+          width: '600px',
+          data: { equipos: response.data }
+        });
+
+        dialogRef.afterClosed().subscribe(result => {
+          if (result) {
+            this.asignarUbicacionEquipo(result);
+          }
+        });
+      },
+      error: (error: any) => {
+        console.error('Error al cargar equipos:', error);
+        alert('Error al cargar la lista de equipos');
+      }
+    });
+  }
+
+  asignarUbicacionEquipo(data: any): void {
+    // Generar un ID temporal para la obra (en producción esto vendría del backend)
+    const obraId = data.tipoUbicacion === 'OBRA' ? Date.now() : undefined;
+
+    const ubicacionDto = {
+      tipoUbicacion: data.tipoUbicacion,
+      lat: data.lat,
+      lng: data.lng,
+      obraId: obraId,
+      fechaInicio: new Date().toISOString(),
+      direccion: data.direccion,
+      nombreObra: data.nombreObra
+    };
+
+    this.equiposService.createUbicacion(data.equipoId, ubicacionDto).subscribe({
+      next: (ubicacion: EquipoUbicacion) => {
+        console.log('Ubicación asignada:', ubicacion);
+
+        alert(`✅ Ubicación asignada exitosamente\n${data.tipoUbicacion === 'OBRA' ? `Obra: ${data.nombreObra}\nID: ${obraId}` : 'Patio Central'}\nDirección: ${data.direccion}`);
+
+        // Recargar ubicaciones activas
+        this.loadUbicacionesActivas();
+      },
+      error: (error: any) => {
+        console.error('Error al asignar ubicación:', error);
+        alert('❌ Error al asignar ubicación: ' + (error.error?.message || 'Error desconocido'));
+      }
+    });
+  }
+
+  onCerrarUbicacion(equipoId: number): void {
+    this.equiposService.cerrarUbicacion(equipoId).subscribe({
+      next: () => {
+        // alert('✅ Ubicación finalizada exitosamente');
+        this.loadUbicacionesActivas(); // Recargar mapa
+      },
+      error: (err) => {
+        console.error('Error al cerrar ubicación:', err);
+        alert('❌ Error al finalizar ubicación');
+      }
+    });
+  }
+
+  onVerDetalles(equipoId: number): void {
+    // Navegar a la vista de detalle del equipo (si existe)
+    // this.router.navigate(['/equipos', equipoId]);
+    alert(`Ver detalles del equipo #${equipoId} (Ir a página de detalle)`);
+  }
+
+  onReasignar(equipoId: number): void {
+    // Abrir el diálogo de asignación preseleccionando este equipo
+    // Esto requiere lógica extra en openAsignarEquipo para preseleccionar
+    // Por ahora solo abrimos el dialogo simple
+    this.openAsignarEquipo();
   }
 
   getTipoEventoLabel(tipo: string): string {

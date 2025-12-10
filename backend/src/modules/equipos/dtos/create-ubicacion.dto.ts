@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsDateString, IsLatitude, IsLongitude } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsDateString, IsLatitude, IsLongitude, IsString } from 'class-validator';
 import { TipoUbicacion } from '../entities/equipo-ubicacion.entity';
 
 export class CreateUbicacionDto {
@@ -21,4 +21,12 @@ export class CreateUbicacionDto {
     @IsDateString()
     @IsNotEmpty()
     fechaInicio: string;
+
+    @IsOptional()
+    @IsString()
+    direccion?: string;
+
+    @IsOptional()
+    @IsString()
+    nombreObra?: string;
 }

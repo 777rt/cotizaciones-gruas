@@ -122,6 +122,12 @@ export class EquiposController {
 
   // --- Endpoints de Ubicaciones ---
 
+  // Rutas estáticas PRIMERO (antes de las rutas con parámetros)
+  @Get('ubicaciones/activas')
+  getAllUbicacionesActivas() {
+    return this.equiposService.getAllUbicacionesActivas();
+  }
+
   @Get(':id/ubicacion')
   getUbicacionActiva(@Param('id', ParseIntPipe) id: number) {
     return this.equiposService.getUbicacionActiva(id);
@@ -130,11 +136,6 @@ export class EquiposController {
   @Get(':id/ubicaciones')
   getUbicaciones(@Param('id', ParseIntPipe) id: number) {
     return this.equiposService.getUbicaciones(id);
-  }
-
-  @Get('ubicaciones/activas')
-  getAllUbicacionesActivas() {
-    return this.equiposService.getAllUbicacionesActivas();
   }
 
   @Post(':id/ubicacion')
@@ -152,6 +153,12 @@ export class EquiposController {
 
   // --- Endpoints de Eventos ---
 
+  // Rutas estáticas PRIMERO
+  @Get('eventos/proximos')
+  getEventosProximos(@Query('limite') limite?: number) {
+    return this.equiposService.getEventosProximos(limite);
+  }
+
   @Get(':id/eventos')
   getEventos(
     @Param('id', ParseIntPipe) id: number,
@@ -161,11 +168,6 @@ export class EquiposController {
     const desde = fechaDesde ? new Date(fechaDesde) : undefined;
     const hasta = fechaHasta ? new Date(fechaHasta) : undefined;
     return this.equiposService.getEventos(id, desde, hasta);
-  }
-
-  @Get('eventos/proximos')
-  getEventosProximos(@Query('limite') limite?: number) {
-    return this.equiposService.getEventosProximos(limite);
   }
 
   // --- Endpoints de Movimientos ---

@@ -47,6 +47,13 @@ export class EquipoUbicacion {
     @Column({ type: 'decimal', precision: 11, scale: 8 })
     lng: number;
 
+    // Información adicional
+    @Column({ type: 'text', nullable: true })
+    direccion?: string;
+
+    @Column({ name: 'nombre_obra', type: 'varchar', length: 255, nullable: true })
+    nombreObra?: string;
+
     @Column({ name: 'fecha_inicio', type: 'datetime' })
     @Index()
     fechaInicio: Date;

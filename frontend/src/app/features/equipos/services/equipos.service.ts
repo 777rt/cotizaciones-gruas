@@ -97,6 +97,8 @@ export interface EquipoUbicacion {
   obraId?: number;
   lat: number;
   lng: number;
+  direccion?: string;
+  nombreObra?: string;
   fechaInicio: string;
   fechaFin?: string;
   equipo?: Equipo;
@@ -110,6 +112,8 @@ export interface CreateUbicacionRequest {
   lat: number;
   lng: number;
   fechaInicio: string;
+  direccion?: string;
+  nombreObra?: string;
 }
 
 // --- Interfaces para Eventos ---

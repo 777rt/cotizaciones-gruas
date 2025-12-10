@@ -42,8 +42,8 @@
             <button class="btn-secondary" (click)="navigateTo('/equipos')">
                 <mat-icon>arrow_back</mat-icon> Volver a Equipos
             </button>
-            <button class="btn-primary" (click)="openReasignarWizard()">
-                <mat-icon>swap_horiz</mat-icon> Reasignar Equipo
+            <button class="btn-primary" (click)="openAsignarEquipo()">
+                <mat-icon>add_location</mat-icon> Asignar Equipo
             </button>
         </div>
     </header>
@@ -95,7 +95,9 @@
             </div>
             <div class="map-content" *ngIf="!loading">
                 <!-- Mapa Interactivo con Leaflet -->
-                <app-ubicacion-mapa [ubicaciones]="ubicacionesActivas"></app-ubicacion-mapa>
+                <app-ubicacion-mapa [ubicaciones]="ubicacionesActivas" (cerrarUbicacion)="onCerrarUbicacion($event)"
+                    (verDetalles)="onVerDetalles($event)" (reasignar)="onReasignar($event)">
+                </app-ubicacion-mapa>
             </div>
         </div>
     </section>
