@@ -70,6 +70,12 @@ export const routes: Routes = [
         data: { roles: ['administrador', 'comercial', 'tecnico'] }
     },
     {
+        path: 'equipos/disponibilidad',
+        loadComponent: () => import('./features/equipos/components/disponibilidad/disponibilidad.component').then(m => m.DisponibilidadComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial', 'tecnico'] }
+    },
+    {
         path: 'equipos/crear',
         loadComponent: () => import('./features/equipos/components/equipo-form/equipo-form.component').then(m => m.EquipoFormComponent),
         canActivate: [AuthGuard],

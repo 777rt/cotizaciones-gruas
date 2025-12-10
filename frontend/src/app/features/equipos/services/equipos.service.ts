@@ -32,6 +32,30 @@ export enum EstadoMantenimiento {
   VENCIDO = 'VENCIDO'
 }
 
+export enum TipoUbicacion {
+  PATIO = 'PATIO',
+  OBRA = 'OBRA'
+}
+
+export enum TipoEvento {
+  TRASLADO = 'TRASLADO',
+  INICIO_OBRA = 'INICIO_OBRA',
+  FIN_OBRA = 'FIN_OBRA',
+  RESERVA = 'RESERVA'
+}
+
+export enum EstadoMovimiento {
+  PENDIENTE = 'PENDIENTE',
+  EN_CURSO = 'EN_CURSO',
+  COMPLETADO = 'COMPLETADO'
+}
+
+export enum EstadoReserva {
+  ACTIVA = 'ACTIVA',
+  PROGRAMADA = 'PROGRAMADA',
+  CANCELADA = 'CANCELADA'
+}
+
 export interface Equipo {
   id: number;
   nombre: string;
@@ -62,6 +86,95 @@ export interface UpdateEquipoRequest extends Partial<CreateEquipoRequest> { }
 export interface EquiposResponse {
   data: Equipo[];
   total: number;
+}
+
+// --- Interfaces para Ubicaciones ---
+
+export interface EquipoUbicacion {
+  id: number;
+  equipoId: number;
+  tipoUbicacion: TipoUbicacion;
+  obraId?: number;
+  lat: number;
+  lng: number;
+  fechaInicio: string;
+  fechaFin?: string;
+  equipo?: Equipo;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateUbicacionRequest {
+  tipoUbicacion: TipoUbicacion;
+  obraId?: number;
+  lat: number;
+  lng: number;
+  fechaInicio: string;
+}
+
+// --- Interfaces para Eventos ---
+
+export interface EquipoEvento {
+  id: number;
+  equipoId: number;
+  tipoEvento: TipoEvento;
+  fecha: string;
+  datos?: Record<string, any>;
+  equipo?: Equipo;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Interfaces para Movimientos ---
+
+export interface MovimientoEquipo {
+  id: number;
+  equipoId: number;
+  obraOrigenId?: number;
+  obraDestinoId: number;
+  fechaSalida: string;
+  fechaLlegadaEstimada: string;
+  estado: EstadoMovimiento;
+  equipo?: Equipo;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateMovimientoRequest {
+  obraOrigenId?: number;
+  obraDestinoId: number;
+  fechaSalida: string;
+  fechaLlegadaEstimada: string;
+}
+
+export interface UpdateMovimientoEstadoRequest {
+  nuevoEstado: EstadoMovimiento;
+}
+
+export interface CreateMovimientoResponse {
+  movimiento: MovimientoEquipo;
+  reserva: EquipoReserva;
+  eventos: EquipoEvento[];
+}
+
+// --- Interfaces para Reservas ---
+
+export interface EquipoReserva {
+  id: number;
+  equipoId: number;
+  obraId: number;
+  fechaInicio: string;
+  fechaFin: string;
+  estado: EstadoReserva;
+  equipo?: Equipo;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateReservaRequest {
+  obraId: number;
+  fechaInicio: string;
+  fechaFin: string;
 }
 
 @Injectable({
@@ -139,6 +252,67 @@ export class EquiposService {
   deleteMantenimiento(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/mantenimientos/${id}`);
   }
+
+  // --- Ubicaciones ---
+
+  getUbicacionActiva(equipoId: number): Observable<EquipoUbicacion | null> {
+    return this.http.get<EquipoUbicacion | null>(`${this.apiUrl}/${equipoId}/ubicacion`);
+  }
+
+  getUbicaciones(equipoId: number): Observable<EquipoUbicacion[]> {
+    return this.http.get<EquipoUbicacion[]>(`${this.apiUrl}/${equipoId}/ubicaciones`);
+  }
+
+  getAllUbicacionesActivas(): Observable<EquipoUbicacion[]> {
+    return this.http.get<EquipoUbicacion[]>(`${this.apiUrl}/ubicaciones/activas`);
+  }
+
+  createUbicacion(equipoId: number, data: CreateUbicacionRequest): Observable<EquipoUbicacion> {
+    return this.http.post<EquipoUbicacion>(`${this.apiUrl}/${equipoId}/ubicacion`, data);
+  }
+
+  cerrarUbicacion(equipoId: number): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/${equipoId}/ubicacion/cerrar`, {});
+  }
+
+  // --- Eventos ---
+
+  getEventos(equipoId: number, fechaDesde?: string, fechaHasta?: string): Observable<EquipoEvento[]> {
+    let params = new HttpParams();
+    if (fechaDesde) params = params.set('fechaDesde', fechaDesde);
+    if (fechaHasta) params = params.set('fechaHasta', fechaHasta);
+
+    return this.http.get<EquipoEvento[]>(`${this.apiUrl}/${equipoId}/eventos`, { params });
+  }
+
+  getEventosProximos(limite: number = 50): Observable<EquipoEvento[]> {
+    const params = new HttpParams().set('limite', limite.toString());
+    return this.http.get<EquipoEvento[]>(`${this.apiUrl}/eventos/proximos`, { params });
+  }
+
+  // --- Movimientos ---
+
+  getMovimientos(equipoId: number): Observable<MovimientoEquipo[]> {
+    return this.http.get<MovimientoEquipo[]>(`${this.apiUrl}/${equipoId}/movimientos`);
+  }
+
+  createMovimiento(equipoId: number, data: CreateMovimientoRequest): Observable<CreateMovimientoResponse> {
+    return this.http.post<CreateMovimientoResponse>(`${this.apiUrl}/${equipoId}/movimientos`, data);
+  }
+
+  updateMovimientoEstado(movimientoId: number, data: UpdateMovimientoEstadoRequest): Observable<MovimientoEquipo> {
+    return this.http.patch<MovimientoEquipo>(`${this.apiUrl}/movimientos/${movimientoId}/estado`, data);
+  }
+
+  // --- Reservas ---
+
+  getReservas(equipoId: number): Observable<EquipoReserva[]> {
+    return this.http.get<EquipoReserva[]>(`${this.apiUrl}/${equipoId}/reservas`);
+  }
+
+  createReserva(equipoId: number, data: CreateReservaRequest): Observable<EquipoReserva> {
+    return this.http.post<EquipoReserva>(`${this.apiUrl}/${equipoId}/reservas`, data);
+  }
 }
 
 export interface EquipoConfiguracion {
@@ -204,3 +378,4 @@ export interface CreateMantenimientoRequest {
 }
 
 export interface UpdateMantenimientoRequest extends Partial<CreateMantenimientoRequest> { }
+

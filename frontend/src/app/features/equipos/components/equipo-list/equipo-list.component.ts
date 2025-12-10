@@ -55,6 +55,9 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
             <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
             <h1>Equipos</h1>
             <div class="header-actions">
+                <button class="btn-secondary" (click)="navigateTo('/equipos/disponibilidad')">
+                    <mat-icon>map</mat-icon> Disponibilidad y Ubicación
+                </button>
                 <button class="btn-primary" (click)="navigateTo('/equipos/crear')">
                     <mat-icon>add</mat-icon> Nuevo Equipo
                 </button>

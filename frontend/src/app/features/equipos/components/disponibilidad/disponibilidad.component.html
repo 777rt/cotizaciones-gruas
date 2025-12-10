@@ -1,0 +1,146 @@
+<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+<!-- Sidebar Menu -->
+<aside class="sidebar-menu" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+        <h2>Menú Admin</h2>
+        <button class="close-btn" (click)="toggleSidebar()">×</button>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a (click)="navigateTo('/admin/home')"><span class="icon">🏠</span> Dashboard</a></li>
+            <li><a (click)="navigateTo('/usuarios')"><span class="icon">👥</span> Usuarios</a></li>
+            <li><a (click)="navigateTo('/clientes')"><span class="icon">🏢</span> Clientes</a></li>
+            <li><a (click)="navigateTo('/equipos')" class="active"><span class="icon">🏗️</span> Equipos</a></li>
+            <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
+            <li class="divider"></li>
+            <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
+            <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar">{{ userName.charAt(0) }}</div>
+            <div class="details">
+                <span class="name">{{ userName }}</span>
+                <span class="role">{{ userRole }}</span>
+            </div>
+        </div>
+        <button class="logout-btn" (click)="logout()">Cerrar sesión</button>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content" [class.sidebar-open]="sidebarOpen">
+    <header class="top-header">
+        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+        <div class="header-title">
+            <h1><mat-icon>map</mat-icon> Disponibilidad y Ubicación</h1>
+            <p class="subtitle">Gestión de ubicaciones y eventos de equipos</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-secondary" (click)="navigateTo('/equipos')">
+                <mat-icon>arrow_back</mat-icon> Volver a Equipos
+            </button>
+            <button class="btn-primary" (click)="openReasignarWizard()">
+                <mat-icon>swap_horiz</mat-icon> Reasignar Equipo
+            </button>
+        </div>
+    </header>
+
+    <!-- Statistics Cards -->
+    <section class="stats-section">
+        <div class="stat-card patio">
+            <div class="stat-icon">
+                <mat-icon>warehouse</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ equiposEnPatio }}</h3>
+                <p>Equipos en Patio</p>
+            </div>
+        </div>
+        <div class="stat-card obra">
+            <div class="stat-icon">
+                <mat-icon>construction</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ equiposEnObra }}</h3>
+                <p>Equipos en Obra</p>
+            </div>
+        </div>
+        <div class="stat-card eventos">
+            <div class="stat-icon">
+                <mat-icon>event</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ proximosEventos }}</h3>
+                <p>Próximos Eventos</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="map-section">
+        <div class="section-header">
+            <h2><mat-icon>location_on</mat-icon> Mapa de Ubicaciones</h2>
+            <div class="map-legend">
+                <span class="legend-item patio"><span class="dot"></span> Patio</span>
+                <span class="legend-item obra"><span class="dot"></span> Obra</span>
+            </div>
+        </div>
+        <div class="map-container">
+            <div class="map-placeholder" *ngIf="loading">
+                <mat-icon>hourglass_empty</mat-icon>
+                <p>Cargando mapa...</p>
+            </div>
+            <div class="map-content" *ngIf="!loading">
+                <!-- Mapa Interactivo con Leaflet -->
+                <app-ubicacion-mapa [ubicaciones]="ubicacionesActivas"></app-ubicacion-mapa>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="timeline-section">
+        <div class="section-header">
+            <h2><mat-icon>timeline</mat-icon> Próximos Eventos</h2>
+            <button class="btn-text" (click)="loadEventosProximos()">
+                <mat-icon>refresh</mat-icon> Actualizar
+            </button>
+        </div>
+        <div class="timeline-container">
+            <div class="timeline-placeholder" *ngIf="loading">
+                <mat-icon>hourglass_empty</mat-icon>
+                <p>Cargando eventos...</p>
+            </div>
+            <div class="timeline-content" *ngIf="!loading">
+                <!-- TODO: Integrar vis-timeline aquí -->
+                <div class="eventos-list">
+                    <div class="evento-item" *ngFor="let evento of eventosProximos">
+                        <div class="evento-icon" [class]="evento.tipoEvento.toLowerCase()">
+                            <mat-icon>{{ getTipoEventoIcon(evento.tipoEvento) }}</mat-icon>
+                        </div>
+                        <div class="evento-content">
+                            <div class="evento-header">
+                                <h4>{{ getTipoEventoLabel(evento.tipoEvento) }}</h4>
+                                <span class="evento-date">{{ evento.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+                            </div>
+                            <p class="evento-equipo">
+                                <mat-icon>build</mat-icon> {{ evento.equipo?.nombre || 'Equipo #' + evento.equipoId }}
+                            </p>
+                            <div class="evento-datos" *ngIf="evento.datos">
+                                <span *ngIf="evento.datos['obraId']">Obra #{{ evento.datos['obraId'] }}</span>
+                                <span *ngIf="evento.datos['movimientoId']">Movimiento #{{ evento.datos['movimientoId']
+                                    }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="no-eventos" *ngIf="eventosProximos.length === 0">
+                        <mat-icon>event_busy</mat-icon>
+                        <p>No hay eventos próximos programados</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

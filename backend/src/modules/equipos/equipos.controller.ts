@@ -10,6 +10,10 @@ import { EstadoEquipo } from './entities/equipo.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../auth/decorators/get-user.decorator';
 import { User } from '../users/user.entity';
+import { CreateUbicacionDto } from './dtos/create-ubicacion.dto';
+import { CreateMovimientoDto } from './dtos/create-movimiento.dto';
+import { UpdateMovimientoEstadoDto } from './dtos/update-movimiento-estado.dto';
+import { CreateReservaDto } from './dtos/create-reserva.dto';
 
 @Controller('equipos')
 @UseGuards(JwtAuthGuard)
@@ -115,4 +119,91 @@ export class EquiposController {
   deleteMantenimiento(@Param('id', ParseIntPipe) id: number) {
     return this.equiposService.removeMantenimiento(id);
   }
+
+  // --- Endpoints de Ubicaciones ---
+
+  @Get(':id/ubicacion')
+  getUbicacionActiva(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.getUbicacionActiva(id);
+  }
+
+  @Get(':id/ubicaciones')
+  getUbicaciones(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.getUbicaciones(id);
+  }
+
+  @Get('ubicaciones/activas')
+  getAllUbicacionesActivas() {
+    return this.equiposService.getAllUbicacionesActivas();
+  }
+
+  @Post(':id/ubicacion')
+  createUbicacion(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateUbicacionDto
+  ) {
+    return this.equiposService.createUbicacion(id, dto);
+  }
+
+  @Patch(':id/ubicacion/cerrar')
+  cerrarUbicacion(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.cerrarUbicacion(id);
+  }
+
+  // --- Endpoints de Eventos ---
+
+  @Get(':id/eventos')
+  getEventos(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('fechaDesde') fechaDesde?: string,
+    @Query('fechaHasta') fechaHasta?: string
+  ) {
+    const desde = fechaDesde ? new Date(fechaDesde) : undefined;
+    const hasta = fechaHasta ? new Date(fechaHasta) : undefined;
+    return this.equiposService.getEventos(id, desde, hasta);
+  }
+
+  @Get('eventos/proximos')
+  getEventosProximos(@Query('limite') limite?: number) {
+    return this.equiposService.getEventosProximos(limite);
+  }
+
+  // --- Endpoints de Movimientos ---
+
+  @Get(':id/movimientos')
+  getMovimientos(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.getMovimientos(id);
+  }
+
+  @Post(':id/movimientos')
+  createMovimiento(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateMovimientoDto
+  ) {
+    return this.equiposService.createMovimiento(id, dto);
+  }
+
+  @Patch('movimientos/:movimientoId/estado')
+  updateMovimientoEstado(
+    @Param('movimientoId', ParseIntPipe) movimientoId: number,
+    @Body() dto: UpdateMovimientoEstadoDto
+  ) {
+    return this.equiposService.updateMovimientoEstado(movimientoId, dto);
+  }
+
+  // --- Endpoints de Reservas ---
+
+  @Get(':id/reservas')
+  getReservas(@Param('id', ParseIntPipe) id: number) {
+    return this.equiposService.getReservas(id);
+  }
+
+  @Post(':id/reservas')
+  createReserva(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateReservaDto
+  ) {
+    return this.equiposService.createReserva(id, dto);
+  }
 }
+

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, DataSource, IsNull, LessThanOrEqual, MoreThanOrEqual, Between } from 'typeorm';
 import { Equipo, EstadoEquipo } from './entities/equipo.entity';
 import { EquipoConfiguracion } from './entities/equipo-configuracion.entity';
 import { CreateEquipoDto } from './dtos/create-equipo.dto';
@@ -11,6 +11,14 @@ import { EquipoMantenimiento } from './entities/equipo-mantenimiento.entity';
 import { CreateMantenimientoDto } from './dtos/create-mantenimiento.dto';
 import { UpdateMantenimientoDto } from './dtos/update-mantenimiento.dto';
 import { User } from '../users/user.entity';
+import { EquipoUbicacion, TipoUbicacion } from './entities/equipo-ubicacion.entity';
+import { EquipoEvento, TipoEvento } from './entities/equipo-evento.entity';
+import { MovimientoEquipo, EstadoMovimiento } from './entities/movimiento-equipo.entity';
+import { EquipoReserva, EstadoReserva } from './entities/equipo-reserva.entity';
+import { CreateUbicacionDto } from './dtos/create-ubicacion.dto';
+import { CreateMovimientoDto } from './dtos/create-movimiento.dto';
+import { UpdateMovimientoEstadoDto } from './dtos/update-movimiento-estado.dto';
+import { CreateReservaDto } from './dtos/create-reserva.dto';
 
 @Injectable()
 export class EquiposService {
@@ -21,6 +29,15 @@ export class EquiposService {
     private readonly configuracionRepository: Repository<EquipoConfiguracion>,
     @InjectRepository(EquipoMantenimiento)
     private readonly mantenimientoRepository: Repository<EquipoMantenimiento>,
+    @InjectRepository(EquipoUbicacion)
+    private readonly ubicacionRepository: Repository<EquipoUbicacion>,
+    @InjectRepository(EquipoEvento)
+    private readonly eventoRepository: Repository<EquipoEvento>,
+    @InjectRepository(MovimientoEquipo)
+    private readonly movimientoRepository: Repository<MovimientoEquipo>,
+    @InjectRepository(EquipoReserva)
+    private readonly reservaRepository: Repository<EquipoReserva>,
+    private readonly dataSource: DataSource,
   ) { }
 
   // ... métodos existentes ...
@@ -217,5 +234,350 @@ export class EquiposService {
       throw new NotFoundException('Registro de mantenimiento no encontrado');
     }
     await this.mantenimientoRepository.remove(mantenimiento);
+  }
+
+  // --- Ubicaciones ---
+
+  async getUbicacionActiva(equipoId: number): Promise<EquipoUbicacion | null> {
+    await this.findOne(equipoId); // Verificar que existe
+    return this.ubicacionRepository.findOne({
+      where: { equipoId, fechaFin: IsNull() },
+      order: { fechaInicio: 'DESC' }
+    });
+  }
+
+  async getUbicaciones(equipoId: number): Promise<EquipoUbicacion[]> {
+    await this.findOne(equipoId);
+    return this.ubicacionRepository.find({
+      where: { equipoId },
+      order: { fechaInicio: 'DESC' }
+    });
+  }
+
+  async getAllUbicacionesActivas(): Promise<EquipoUbicacion[]> {
+    return this.ubicacionRepository.find({
+      where: { fechaFin: IsNull() },
+      relations: ['equipo'],
+      order: { fechaInicio: 'DESC' }
+    });
+  }
+
+  async createUbicacion(equipoId: number, dto: CreateUbicacionDto): Promise<EquipoUbicacion> {
+    await this.findOne(equipoId);
+
+    // Cerrar ubicación activa si existe
+    const ubicacionActiva = await this.getUbicacionActiva(equipoId);
+    if (ubicacionActiva) {
+      ubicacionActiva.fechaFin = new Date();
+      await this.ubicacionRepository.save(ubicacionActiva);
+    }
+
+    const ubicacion = this.ubicacionRepository.create({
+      ...dto,
+      equipoId,
+      fechaInicio: new Date(dto.fechaInicio),
+    });
+
+    return this.ubicacionRepository.save(ubicacion);
+  }
+
+  async cerrarUbicacion(equipoId: number): Promise<void> {
+    const ubicacionActiva = await this.getUbicacionActiva(equipoId);
+    if (ubicacionActiva) {
+      ubicacionActiva.fechaFin = new Date();
+      await this.ubicacionRepository.save(ubicacionActiva);
+    }
+  }
+
+  // --- Eventos ---
+
+  async getEventos(equipoId: number, fechaDesde?: Date, fechaHasta?: Date): Promise<EquipoEvento[]> {
+    await this.findOne(equipoId);
+
+    const where: any = { equipoId };
+
+    if (fechaDesde && fechaHasta) {
+      where.fecha = Between(fechaDesde, fechaHasta);
+    } else if (fechaDesde) {
+      where.fecha = MoreThanOrEqual(fechaDesde);
+    } else if (fechaHasta) {
+      where.fecha = LessThanOrEqual(fechaHasta);
+    }
+
+    return this.eventoRepository.find({
+      where,
+      order: { fecha: 'ASC' }
+    });
+  }
+
+  async getEventosProximos(limite: number = 50): Promise<EquipoEvento[]> {
+    const ahora = new Date();
+    return this.eventoRepository.find({
+      where: { fecha: MoreThanOrEqual(ahora) },
+      relations: ['equipo'],
+      order: { fecha: 'ASC' },
+      take: limite
+    });
+  }
+
+  async createEvento(equipoId: number, tipoEvento: TipoEvento, fecha: Date, datos?: Record<string, any>): Promise<EquipoEvento> {
+    await this.findOne(equipoId);
+
+    const evento = this.eventoRepository.create({
+      equipoId,
+      tipoEvento,
+      fecha,
+      datos
+    });
+
+    return this.eventoRepository.save(evento);
+  }
+
+  // --- Movimientos ---
+
+  async getMovimientos(equipoId: number): Promise<MovimientoEquipo[]> {
+    await this.findOne(equipoId);
+    return this.movimientoRepository.find({
+      where: { equipoId },
+      order: { fechaSalida: 'DESC' }
+    });
+  }
+
+  async getMovimiento(movimientoId: number): Promise<MovimientoEquipo> {
+    const movimiento = await this.movimientoRepository.findOne({
+      where: { id: movimientoId },
+      relations: ['equipo']
+    });
+
+    if (!movimiento) {
+      throw new NotFoundException('Movimiento no encontrado');
+    }
+
+    return movimiento;
+  }
+
+  /**
+   * Wizard: Crear movimiento con lógica transaccional
+   * Crea movimiento, reserva y eventos en una sola transacción
+   */
+  async createMovimiento(equipoId: number, dto: CreateMovimientoDto): Promise<{
+    movimiento: MovimientoEquipo;
+    reserva: EquipoReserva;
+    eventos: EquipoEvento[];
+  }> {
+    const equipo = await this.findOne(equipoId);
+
+    // Validar fechas
+    const fechaSalida = new Date(dto.fechaSalida);
+    const fechaLlegada = new Date(dto.fechaLlegadaEstimada);
+
+    if (fechaLlegada <= fechaSalida) {
+      throw new BadRequestException('La fecha de llegada debe ser posterior a la fecha de salida');
+    }
+
+    // Verificar disponibilidad (no debe tener reservas activas en ese rango)
+    const reservasConflicto = await this.reservaRepository.find({
+      where: {
+        equipoId,
+        estado: EstadoReserva.ACTIVA,
+        fechaInicio: LessThanOrEqual(fechaLlegada),
+        fechaFin: MoreThanOrEqual(fechaSalida)
+      }
+    });
+
+    if (reservasConflicto.length > 0) {
+      throw new ConflictException('El equipo ya tiene reservas activas en ese rango de fechas');
+    }
+
+    // Transacción
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1. Crear movimiento
+      const movimiento = queryRunner.manager.create(MovimientoEquipo, {
+        equipoId,
+        obraOrigenId: dto.obraOrigenId,
+        obraDestinoId: dto.obraDestinoId,
+        fechaSalida,
+        fechaLlegadaEstimada: fechaLlegada,
+        estado: EstadoMovimiento.PENDIENTE
+      });
+      const movimientoGuardado = await queryRunner.manager.save(movimiento);
+
+      // 2. Crear reserva
+      const reserva = queryRunner.manager.create(EquipoReserva, {
+        equipoId,
+        obraId: dto.obraDestinoId,
+        fechaInicio: fechaLlegada,
+        fechaFin: new Date(fechaLlegada.getTime() + 30 * 24 * 60 * 60 * 1000), // +30 días por defecto
+        estado: EstadoReserva.PROGRAMADA
+      });
+      const reservaGuardada = await queryRunner.manager.save(reserva);
+
+      // 3. Crear eventos
+      const eventos: EquipoEvento[] = [];
+
+      // Evento de traslado
+      const eventoTraslado = queryRunner.manager.create(EquipoEvento, {
+        equipoId,
+        tipoEvento: TipoEvento.TRASLADO,
+        fecha: fechaSalida,
+        datos: {
+          movimientoId: movimientoGuardado.id,
+          obraOrigenId: dto.obraOrigenId,
+          obraDestinoId: dto.obraDestinoId
+        }
+      });
+      eventos.push(await queryRunner.manager.save(eventoTraslado));
+
+      // Evento de inicio de obra
+      const eventoInicio = queryRunner.manager.create(EquipoEvento, {
+        equipoId,
+        tipoEvento: TipoEvento.INICIO_OBRA,
+        fecha: fechaLlegada,
+        datos: {
+          obraId: dto.obraDestinoId,
+          reservaId: reservaGuardada.id
+        }
+      });
+      eventos.push(await queryRunner.manager.save(eventoInicio));
+
+      await queryRunner.commitTransaction();
+
+      return {
+        movimiento: movimientoGuardado,
+        reserva: reservaGuardada,
+        eventos
+      };
+
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  /**
+   * Actualizar estado de movimiento
+   * Cuando pasa a COMPLETADO, actualiza la ubicación del equipo
+   */
+  async updateMovimientoEstado(movimientoId: number, dto: UpdateMovimientoEstadoDto): Promise<MovimientoEquipo> {
+    const movimiento = await this.getMovimiento(movimientoId);
+
+    // Validar transición de estado
+    if (movimiento.estado === EstadoMovimiento.COMPLETADO) {
+      throw new BadRequestException('No se puede cambiar el estado de un movimiento completado');
+    }
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      movimiento.estado = dto.nuevoEstado;
+      const movimientoActualizado = await queryRunner.manager.save(movimiento);
+
+      // Si pasa a COMPLETADO, actualizar ubicación
+      if (dto.nuevoEstado === EstadoMovimiento.COMPLETADO) {
+        // Cerrar ubicación anterior
+        const ubicacionActiva = await this.ubicacionRepository.findOne({
+          where: { equipoId: movimiento.equipoId, fechaFin: IsNull() }
+        });
+
+        if (ubicacionActiva) {
+          ubicacionActiva.fechaFin = new Date();
+          await queryRunner.manager.save(ubicacionActiva);
+        }
+
+        // Crear nueva ubicación en OBRA
+        // Nota: Las coordenadas deberían venir de la tabla obras, aquí usamos valores por defecto
+        const nuevaUbicacion = queryRunner.manager.create(EquipoUbicacion, {
+          equipoId: movimiento.equipoId,
+          tipoUbicacion: TipoUbicacion.OBRA,
+          obraId: movimiento.obraDestinoId,
+          lat: -33.4489, // Santiago por defecto
+          lng: -70.6693,
+          fechaInicio: new Date()
+        });
+        await queryRunner.manager.save(nuevaUbicacion);
+
+        // Activar reserva
+        const reserva = await queryRunner.manager.findOne(EquipoReserva, {
+          where: {
+            equipoId: movimiento.equipoId,
+            obraId: movimiento.obraDestinoId,
+            estado: EstadoReserva.PROGRAMADA
+          }
+        });
+
+        if (reserva) {
+          reserva.estado = EstadoReserva.ACTIVA;
+          await queryRunner.manager.save(reserva);
+        }
+      }
+
+      await queryRunner.commitTransaction();
+      return movimientoActualizado;
+
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  // --- Reservas ---
+
+  async getReservas(equipoId: number): Promise<EquipoReserva[]> {
+    await this.findOne(equipoId);
+    return this.reservaRepository.find({
+      where: { equipoId },
+      order: { fechaInicio: 'DESC' }
+    });
+  }
+
+  async createReserva(equipoId: number, dto: CreateReservaDto): Promise<EquipoReserva> {
+    await this.findOne(equipoId);
+
+    const fechaInicio = new Date(dto.fechaInicio);
+    const fechaFin = new Date(dto.fechaFin);
+
+    if (fechaFin <= fechaInicio) {
+      throw new BadRequestException('La fecha de fin debe ser posterior a la fecha de inicio');
+    }
+
+    // Verificar conflictos
+    const reservasConflicto = await this.reservaRepository.find({
+      where: {
+        equipoId,
+        estado: EstadoReserva.ACTIVA,
+        fechaInicio: LessThanOrEqual(fechaFin),
+        fechaFin: MoreThanOrEqual(fechaInicio)
+      }
+    });
+
+    if (reservasConflicto.length > 0) {
+      throw new ConflictException('Ya existe una reserva activa en ese rango de fechas');
+    }
+
+    const reserva = this.reservaRepository.create({
+      equipoId,
+      obraId: dto.obraId,
+      fechaInicio,
+      fechaFin,
+      estado: fechaInicio > new Date() ? EstadoReserva.PROGRAMADA : EstadoReserva.ACTIVA
+    });
+
+    // Crear evento de reserva
+    await this.createEvento(equipoId, TipoEvento.RESERVA, fechaInicio, {
+      obraId: dto.obraId,
+      reservaId: reserva.id
+    });
+
+    return this.reservaRepository.save(reserva);
   }
 }
