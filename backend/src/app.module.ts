@@ -4,6 +4,7 @@ import { UsersModule } from './modules/users/users.module';
 import { DatabaseModule } from './config/database.config';
 import { ClientsModule } from './modules/clients/clients.module';
 import { EquiposModule } from './modules/equipos/equipos.module';
+import { IndicadoresModule } from './modules/indicadores/indicadores.module';
 
 @Module({
     imports: [
@@ -11,7 +12,8 @@ import { EquiposModule } from './modules/equipos/equipos.module';
         AuthModule,
         UsersModule,
         ClientsModule,
-        EquiposModule
+        EquiposModule,
+        IndicadoresModule
     ],
     controllers: [],
     providers: [],

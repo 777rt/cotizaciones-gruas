@@ -32,8 +32,7 @@ export interface CertificadoDialogData {
         MatSelectModule,
         MatDatepickerModule,
         MatNativeDateModule,
-        MatIconModule,
-        CustomCalendarHeaderComponent
+        MatIconModule
     ],
     providers: [
         { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }

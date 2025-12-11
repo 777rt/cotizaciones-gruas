@@ -165,7 +165,7 @@ interface DireccionSugerencia {
   `,
   styles: [`
     :host {
-      --primary-color: #3f51b5;
+      --primary-color: #1e293b; /* Corporate Navy */
       --bg-color: #f8fafc;
       --text-color: #1e293b;
     }

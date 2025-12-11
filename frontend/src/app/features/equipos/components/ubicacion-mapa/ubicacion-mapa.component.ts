@@ -325,7 +325,7 @@ export class UbicacionMapaComponent implements OnInit, AfterViewInit, OnDestroy 
     this.addLayerToggleControl();
     this.addAddressSearchControl(); // Buscador de direcciones (existente)
     this.addEquipmentSearchControl(); // Nuevo buscador de equipos
-    this.addPatioListControl(); // Nuevo control de lista de patio
+    // Eliminado: this.addPatioListControl();
   }
 
   // --- CONTROL: Toggle Capas (Satélite / Mapa) ---
@@ -451,55 +451,6 @@ export class UbicacionMapaComponent implements OnInit, AfterViewInit, OnDestroy 
     new EquipmentSearchControl().addTo(this.map);
   }
 
-  // --- CONTROL: Lista de Equipos en Patio ---
-  private addPatioListControl(): void {
-    const PatioListControl = L.Control.extend({
-      options: { position: 'bottomleft' },
-      onAdd: () => {
-        const container = L.DomUtil.create('div', 'leaflet-control-patio');
-
-        const header = L.DomUtil.create('div', 'patio-header', container);
-        header.innerHTML = '📋 Equipos en Patio';
-        header.style.cursor = 'pointer';
-
-        const listContainer = L.DomUtil.create('div', 'patio-list-container', container);
-        listContainer.style.display = 'none'; // Oculto por defecto
-
-        header.onclick = () => {
-          const isVisible = listContainer.style.display === 'block';
-          listContainer.style.display = isVisible ? 'none' : 'block';
-          if (!isVisible) this.renderPatioList(listContainer);
-        };
-
-        L.DomEvent.disableClickPropagation(container);
-        return container;
-      }
-    });
-    new PatioListControl().addTo(this.map);
-  }
-
-  private renderPatioList(container: HTMLElement): void {
-    container.innerHTML = '';
-    const equiposPatio = this.ubicaciones.filter(u => u.tipoUbicacion === TipoUbicacion.PATIO);
-
-    if (equiposPatio.length === 0) {
-      container.innerHTML = '<div style="padding:8px">No hay equipos en patio</div>';
-      return;
-    }
-
-    equiposPatio.forEach(u => {
-      const item = L.DomUtil.create('div', 'patio-item', container);
-      item.innerHTML = `
-        <span>${u.equipo?.nombre}</span>
-        <small>${u.equipo?.tipo}</small>
-      `;
-      item.onclick = () => {
-        this.zoomToLocation(u.lat, u.lng);
-        // Opcional: Cerrar lista al seleccionar
-        // container.style.display = 'none'; 
-      };
-    });
-  }
 
   private searchAddress(query: string, resultsDiv: HTMLElement): void {
     const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cl&limit=5`;

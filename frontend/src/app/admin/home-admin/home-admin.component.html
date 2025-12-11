@@ -167,21 +167,8 @@
         </ul>
       </section>
 
-      <!-- SECCIÓN 4: Alertas del Sistema -->
-      <section class="panel">
-        <div class="panel-header">
-          <h3>🚨 Alertas del Sistema</h3>
-        </div>
-        <div class="alerts-list">
-          <div *ngFor="let alert of data.systemAlerts" [class]="'alert-item ' + alert.level">
-            <span class="alert-icon">{{ alert.level === 'critical' ? '🔴' : '🟡' }}</span>
-            <div class="alert-content">
-              <div class="msg">{{ alert.message }}</div>
-              <div class="time">{{ alert.timestamp }}</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <!-- SECCIÓN 4: Indicadores Económicos -->
+      <app-indicadores></app-indicadores>
     </div>
 
     <!-- SECCIÓN 5: Administración Rápida -->

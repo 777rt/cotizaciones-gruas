@@ -3,11 +3,12 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService, User } from '../../auth/services/auth.service';
 import { AdminDashboardService, DashboardData } from '../services/admin-dashboard.service';
+import { IndicadoresComponent } from '../../shared/components/indicadores/indicadores.component';
 
 @Component({
   selector: 'app-home-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, IndicadoresComponent],
   templateUrl: './home-admin.component.html',
   styleUrls: ['./home-admin.component.css']
 })

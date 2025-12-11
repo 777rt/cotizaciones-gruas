@@ -1,0 +1,50 @@
+<div class="indicadores-card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="icon">📈</span> Indicadores Económicos
+        </h3>
+        <button class="refresh-btn" (click)="loadData()" title="Actualizar datos">
+            <span class="material-icons-outlined" *ngIf="!isLoading">refresh</span>
+            <span class="spinner-sm" *ngIf="isLoading"></span>
+        </button>
+    </div>
+
+    <div class="content-area">
+
+        <!-- Scorecards -->
+        <div class="scorecards" *ngIf="!isLoading && !error && currentValues">
+            <div class="scorecard uf">
+                <div class="scorecard-label">UF {{ currentValues.ufDate | date:'dd/MM' }}</div>
+                <div class="scorecard-value">{{ currentValues.uf | currency:'CLP':'symbol':'1.2-2' }}</div>
+            </div>
+            <div class="scorecard dollar">
+                <div class="scorecard-label">Dólar Observado</div>
+                <div class="scorecard-value">{{ currentValues.dollar | currency:'CLP':'symbol':'1.2-2' }}</div>
+            </div>
+            <div class="scorecard euro">
+                <div class="scorecard-label">Euro</div>
+                <div class="scorecard-value">{{ currentValues.euro | currency:'CLP':'symbol':'1.2-2' }}</div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-state" *ngIf="isLoading && !chartData">
+            <div class="spinner"></div>
+            <p>Consultando API de mercado...</p>
+        </div>
+
+        <!-- Error State -->
+        <div class="error-state" *ngIf="error">
+            <span class="error-icon">⚠️</span>
+            <p>{{ error }}</p>
+            <button class="retry-btn" (click)="loadData()">Reintentar</button>
+        </div>
+
+        <!-- Chart State -->
+        <div class="chart-container" *ngIf="!isLoading && !error && chartData">
+            <canvas baseChart [data]="chartData" [options]="chartOptions" [type]="'line'">
+            </canvas>
+        </div>
+
+    </div>
+</div>

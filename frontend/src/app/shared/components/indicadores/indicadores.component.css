@@ -1,0 +1,187 @@
+:host {
+    display: block;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+    /* Slate 800 */
+}
+
+.indicadores-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    padding: 1.5rem;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    /* Slate 200 */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.indicadores-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 1.125rem;
+    /* 18px */
+    font-weight: 600;
+    color: #0f172a;
+    /* Slate 900 */
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-title .icon {
+    font-size: 1.25rem;
+}
+
+.refresh-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #64748b;
+    /* Slate 500 */
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.refresh-btn:hover {
+    background-color: #f1f5f9;
+    /* Slate 100 */
+    color: #3b82f6;
+    /* Blue 500 */
+}
+
+.chart-container {
+    flex: 1;
+    position: relative;
+    min-height: 300px;
+    width: 100%;
+}
+
+.loading-state,
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: #64748b;
+    text-align: center;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.error-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: #ef4444;
+    /* Red 500 */
+}
+
+.retry-btn {
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.retry-btn:hover {
+    background-color: #2563eb;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .indicadores-card {
+        padding: 1rem;
+    }
+}
+
+.scorecards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.scorecard {
+    padding: 1rem;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.scorecard.uf {
+    background-color: rgba(59, 130, 246, 0.05);
+    /* Blue */
+    border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.scorecard.dollar {
+    background-color: rgba(16, 185, 129, 0.05);
+    /* Emerald */
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.scorecard.euro {
+    background-color: rgba(99, 102, 241, 0.05);
+    /* Indigo */
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.scorecard-label {
+    font-size: 0.875rem;
+    color: #64748b;
+    /* Slate 500 */
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.scorecard-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    /* Slate 800 */
+}
+
+@media (max-width: 640px) {
+    .scorecards {
+        grid-template-columns: 1fr;
+    }
+}

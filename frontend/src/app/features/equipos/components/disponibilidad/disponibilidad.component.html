@@ -68,15 +68,6 @@
                 <p>Equipos en Obra</p>
             </div>
         </div>
-        <div class="stat-card eventos">
-            <div class="stat-icon">
-                <mat-icon>event</mat-icon>
-            </div>
-            <div class="stat-content">
-                <h3>{{ proximosEventos }}</h3>
-                <p>Próximos Eventos</p>
-            </div>
-        </div>
     </section>
 
     <!-- Map Section -->
@@ -102,47 +93,4 @@
         </div>
     </section>
 
-    <!-- Timeline Section -->
-    <section class="timeline-section">
-        <div class="section-header">
-            <h2><mat-icon>timeline</mat-icon> Próximos Eventos</h2>
-            <button class="btn-text" (click)="loadEventosProximos()">
-                <mat-icon>refresh</mat-icon> Actualizar
-            </button>
-        </div>
-        <div class="timeline-container">
-            <div class="timeline-placeholder" *ngIf="loading">
-                <mat-icon>hourglass_empty</mat-icon>
-                <p>Cargando eventos...</p>
-            </div>
-            <div class="timeline-content" *ngIf="!loading">
-                <!-- TODO: Integrar vis-timeline aquí -->
-                <div class="eventos-list">
-                    <div class="evento-item" *ngFor="let evento of eventosProximos">
-                        <div class="evento-icon" [class]="evento.tipoEvento.toLowerCase()">
-                            <mat-icon>{{ getTipoEventoIcon(evento.tipoEvento) }}</mat-icon>
-                        </div>
-                        <div class="evento-content">
-                            <div class="evento-header">
-                                <h4>{{ getTipoEventoLabel(evento.tipoEvento) }}</h4>
-                                <span class="evento-date">{{ evento.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
-                            </div>
-                            <p class="evento-equipo">
-                                <mat-icon>build</mat-icon> {{ evento.equipo?.nombre || 'Equipo #' + evento.equipoId }}
-                            </p>
-                            <div class="evento-datos" *ngIf="evento.datos">
-                                <span *ngIf="evento.datos['obraId']">Obra #{{ evento.datos['obraId'] }}</span>
-                                <span *ngIf="evento.datos['movimientoId']">Movimiento #{{ evento.datos['movimientoId']
-                                    }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="no-eventos" *ngIf="eventosProximos.length === 0">
-                        <mat-icon>event_busy</mat-icon>
-                        <p>No hay eventos próximos programados</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 </main>
