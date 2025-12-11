@@ -3,55 +3,46 @@
     display: block;
     background-color: #f3f4f6;
     min-height: 100vh;
+    width: 100%;
 }
 
 .admin-dashboard {
-    max-width: 1600px;
-    /* Wider for more data */
-    margin: 0 auto;
-    padding: 24px;
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color: #1f2937;
+    background-color: #f3f4f6;
     position: relative;
 }
 
-/* Sidebar Styles (Preserved) */
+/* Sidebar Styles - Siempre visible y fijo */
 .sidebar-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 998;
-    backdrop-filter: blur(2px);
-    animation: fadeIn 0.2s ease-out;
+    display: none;
+    /* Ya no se necesita el backdrop */
 }
 
 .sidebar-menu {
     position: fixed;
     top: 0;
-    right: -300px;
+    left: 0;
     width: 280px;
-    height: 100%;
+    height: 100vh;
     background: white;
     z-index: 1000;
-    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
-    transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
-    visibility: visible;
+    overflow-y: auto;
 }
 
-.sidebar-menu.open {
-    right: 0 !important;
-}
 
 .sidebar-header {
     padding: 20px;
     border-bottom: 1px solid #f3f4f6;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    /* Centrar el título */
     align-items: center;
 }
 
@@ -63,11 +54,8 @@
 }
 
 .close-btn {
-    background: none;
-    border: none;
-    font-size: 24px;
-    color: #6b7280;
-    cursor: pointer;
+    display: none;
+    /* Ocultar botón de cerrar ya que está siempre visible */
 }
 
 .sidebar-nav {
@@ -190,6 +178,19 @@
     }
 }
 
+/* Main Content Area - Ajustado para sidebar fijo */
+.main-content-wrapper {
+    margin-left: 280px;
+    /* Ancho del sidebar */
+    flex: 1;
+    width: calc(100% - 280px);
+    min-height: 100vh;
+    padding: 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
 /* Header */
 .dashboard-header {
     display: flex;
@@ -237,6 +238,11 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
+/* Ocultar botón de menú ya que sidebar está siempre visible */
+.btn-icon[title="Menú"] {
+    display: none;
+}
+
 /* Loading State */
 .loading-state {
     display: flex;
@@ -272,6 +278,7 @@
     display: flex;
     flex-direction: column;
     gap: 32px;
+    width: 100%;
 }
 
 /* SECTION 1: KPIs */
@@ -461,7 +468,7 @@
     background: #ef4444;
 }
 
-/* SECTION 3 & 4: Activity & Alerts */
+/* SECTION 3 & 4: Activity & Indicadores */
 .grid-2-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -757,4 +764,220 @@
     border-color: #2563eb;
     color: #2563eb;
     font-weight: 500;
+}
+
+.filter-btn.active {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #2563eb;
+    font-weight: 500;
+}
+
+/* ============================================ */
+/* AJUSTES ADICIONALES PARA LAYOUT FIJO */
+/* ============================================ */
+
+/* Asegurar que todo use box-sizing correcto */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Prevenir desbordamiento horizontal */
+.main-content-wrapper,
+.dashboard-content,
+.section-kpis,
+.section-charts,
+.grid-2-col,
+.panel,
+.chart-panel {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Asegurar que las imágenes no se desborden */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Mejorar el comportamiento de las tablas */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+    width: 100%;
+    min-width: 600px;
+}
+
+/* Ajustes para gráficos */
+.chart-container,
+.donut-chart-placeholder {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ============================================ */
+/* MEDIA QUERIES RESPONSIVE */
+/* ============================================ */
+
+/* Pantallas grandes (escritorio) */
+@media (min-width: 1600px) {
+    .main-content-wrapper {
+        padding: 32px 40px;
+    }
+
+    .dashboard-content {
+        gap: 40px;
+    }
+
+    .section-kpis {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+/* Pantallas medianas (laptop) */
+@media (max-width: 1400px) {
+    .section-kpis {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Tablets grandes */
+@media (max-width: 1200px) {
+    .section-kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-actions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Tablets */
+@media (max-width: 1024px) {
+    .grid-2-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Móviles grandes y tablets pequeñas */
+@media (max-width: 768px) {
+
+    /* Ocultar sidebar por defecto en móvil */
+    .sidebar-menu {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 2000;
+    }
+
+    /* Mostrar sidebar cuando tenga clase mobile-open */
+    .sidebar-menu.mobile-open {
+        transform: translateX(0);
+    }
+
+    /* Ajustar contenido para móvil */
+    .main-content-wrapper {
+        margin-left: 0;
+        width: 100%;
+        padding: 16px;
+    }
+
+    /* Mostrar botón de menú en móvil */
+    .btn-icon[title="Menú"] {
+        display: flex !important;
+    }
+
+    /* Ajustar KPIs para móvil */
+    .section-kpis {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* Ajustar header */
+    .dashboard-header h1 {
+        font-size: 22px;
+    }
+
+    .dashboard-header p {
+        font-size: 13px;
+    }
+
+    /* Ajustar acciones admin */
+    .admin-actions {
+        grid-template-columns: 1fr;
+    }
+
+    /* Ajustar paneles */
+    .panel,
+    .chart-panel {
+        padding: 16px;
+    }
+}
+
+/* Móviles pequeños */
+@media (max-width: 480px) {
+    .main-content-wrapper {
+        padding: 12px;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 20px;
+    }
+
+    .kpi-card {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .kpi-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+
+    .kpi-info .value {
+        font-size: 24px;
+    }
+
+    .kpi-info h3 {
+        font-size: 11px;
+    }
+
+    .chart-panel h3 {
+        font-size: 14px;
+    }
+
+    .bar-chart-row {
+        font-size: 12px;
+    }
+
+    .bar-chart-row .label {
+        width: 80px;
+        font-size: 11px;
+    }
+}
+
+/* Fix para scroll horizontal no deseado */
+body {
+    overflow-x: hidden;
+}
+
+.admin-dashboard {
+    overflow-x: hidden;
 }

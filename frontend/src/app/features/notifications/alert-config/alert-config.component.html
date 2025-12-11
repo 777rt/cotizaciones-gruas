@@ -1,0 +1,47 @@
+<div class="config-container">
+    <div class="header-row">
+        <button mat-icon-button routerLink="/admin/home">
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+        <h1>Configuración de Alertas</h1>
+    </div>
+
+    <div class="config-grid">
+        <mat-card *ngFor="let config of configs" class="config-card">
+            <mat-card-header>
+                <mat-card-title>
+                    <mat-icon color="primary">tune</mat-icon>
+                    {{ config.triggerSource }}
+                </mat-card-title>
+                <mat-card-subtitle>Configure cómo recibir alertas de este tipo</mat-card-subtitle>
+            </mat-card-header>
+
+            <mat-card-content class="card-content-grid">
+                <div class="toggles-column">
+                    <mat-slide-toggle [(ngModel)]="config.inAppEnabled" (change)="saveConfig(config)" color="primary">
+                        Notificaciones en App
+                    </mat-slide-toggle>
+
+                    <mat-slide-toggle [(ngModel)]="config.emailEnabled" (change)="saveConfig(config)" color="primary">
+                        Notificaciones por Email
+                    </mat-slide-toggle>
+
+                    <mat-slide-toggle [(ngModel)]="config.smsEnabled" (change)="saveConfig(config)" color="warn">
+                        Alertas SMS (Solo Crítico)
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="settings-column">
+                    <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>Frecuencia de Email</mat-label>
+                        <mat-select [(ngModel)]="config.frequency" (selectionChange)="saveConfig(config)">
+                            <mat-option value="immediate">Inmediata</mat-option>
+                            <mat-option value="daily">Resumen Diario</mat-option>
+                            <mat-option value="weekly">Resumen Semanal</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+</div>

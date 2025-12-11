@@ -5,11 +5,15 @@ import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/cor
 import { AuthInterceptor } from './auth/interceptors/auth.interceptor';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
+import { Chart, registerables } from 'chart.js';
 
 import { routes } from './app.routes';
 
 // Register Spanish locale
 registerLocaleData(localeEs);
+
+// Register Chart.js components
+Chart.register(...registerables);
 
 export const appConfig: ApplicationConfig = {
     providers: [

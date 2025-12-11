@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener, ElementRef, Renderer2 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -12,13 +12,10 @@ import { AuthService } from '../../../../auth/services/auth.service';
     standalone: true,
     imports: [CommonModule, RouterModule, FormsModule, RutFormatPipe, MatIconModule],
     template: `
-    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
-
-    <!-- Sidebar Menu -->
+    <!-- Sidebar Menu - Fijo y siempre visible -->
     <aside class="sidebar-menu" [class.open]="sidebarOpen">
         <div class="sidebar-header">
             <h2>Menú Admin</h2>
-            <button class="close-btn" (click)="toggleSidebar()">×</button>
         </div>
         <nav class="sidebar-nav">
             <ul>
@@ -41,16 +38,18 @@ import { AuthService } from '../../../../auth/services/auth.service';
                 </div>
             </div>
             <button class="logout-btn" (click)="logout()">
-                <span class="icon">🚪</span> Cerrar Sesión
+                <mat-icon>logout</mat-icon> Cerrar Sesión
             </button>
         </div>
     </aside>
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-    <div class="clients-container">
+    <div class="main-content-wrapper">
+        <div class="clients-container">
         <header class="page-header">
             <div class="header-left">
                 <button class="menu-toggle-btn" (click)="toggleSidebar()" title="Menú">
-                    <span class="icon">☰</span>
+                    <mat-icon>menu</mat-icon>
                 </button>
                 <div class="header-content">
                     <h1>🏢 Gestión de Clientes</h1>
@@ -124,27 +123,57 @@ import { AuthService } from '../../../../auth/services/auth.service';
                                 </span>
                             </td>
                             <td>
-                                <div class="actions">
-                                    <button class="btn-icon" [routerLink]="['/clientes/editar', client.id]" title="Editar" *ngIf="canEdit">
-                                        ✏️
-                                    </button>
-                                    
-                                    <!-- Botón Desactivar (Soft Delete) -->
-                                    <button class="btn-icon warning" (click)="deactivateClient(client)" title="Desactivar" 
-                                            *ngIf="canEdit && client.estado === 'activo'">
-                                        ⚠️
-                                    </button>
-                                    
-                                    <!-- Botón Activar (si está inactivo) -->
-                                    <button class="btn-icon success" (click)="activateClient(client)" title="Activar" 
-                                            *ngIf="canEdit && client.estado !== 'activo'">
-                                        ✅
-                                    </button>
-
-                                    <!-- Botón Eliminar (Hard Delete) -->
-                                    <button class="btn-icon danger" (click)="deleteClient(client)" title="Eliminar Permanentemente" *ngIf="canDelete">
-                                        🗑️
-                                    </button>
+                                <div class="actions-wrapper">
+                                    <!-- Quick Actions Dropdown -->
+                                    <div class="quick-actions-dropdown">
+                                        <button class="btn-actions" (click)="toggleActionsMenu(client.id, $event)" title="Acciones Rápidas">
+                                            <mat-icon>more_vert</mat-icon>
+                                        </button>
+                                        
+                                        <div class="actions-menu" *ngIf="activeMenuId === client.id">
+                                            <button class="action-item" (click)="viewProfile(client)" title="Ver Perfil">
+                                                <mat-icon>person</mat-icon>
+                                                <span>Ver Perfil</span>
+                                            </button>
+                                            
+                                            <button class="action-item" (click)="contactClient(client)" 
+                                                    [disabled]="!client.contactoEmail && !client.email" 
+                                                    title="Contactar por Email">
+                                                <mat-icon>email</mat-icon>
+                                                <span>Contactar</span>
+                                            </button>
+                                            
+                                            <button class="action-item" (click)="viewTransactions(client)" title="Ver Transacciones">
+                                                <mat-icon>receipt_long</mat-icon>
+                                                <span>Ver Transacciones</span>
+                                            </button>
+                                            
+                                            <div class="divider"></div>
+                                            
+                                            <button class="action-item warning" 
+                                                    (click)="toggleAccountStatus(client)" 
+                                                    *ngIf="canEdit"
+                                                    [title]="client.estado === 'activo' ? 'Suspender Cuenta' : 'Activar Cuenta'">
+                                                <mat-icon>{{ client.estado === 'activo' ? 'block' : 'check_circle' }}</mat-icon>
+                                                <span>{{ client.estado === 'activo' ? 'Suspender' : 'Activar' }}</span>
+                                            </button>
+                                            
+                                            <button class="action-item" (click)="exportClientInfo(client)" title="Exportar Información">
+                                                <mat-icon>download</mat-icon>
+                                                <span>Exportar Info</span>
+                                            </button>
+                                            
+                                            <div class="divider" *ngIf="canDelete"></div>
+                                            
+                                            <button class="action-item danger" 
+                                                    (click)="deleteClient(client)" 
+                                                    *ngIf="canDelete"
+                                                    title="Eliminar Permanentemente">
+                                                <mat-icon>delete_forever</mat-icon>
+                                                <span>Eliminar</span>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
@@ -160,38 +189,64 @@ import { AuthService } from '../../../../auth/services/auth.service';
             </div>
         </section>
     </div>
+</div>
     `,
     styles: [`
-        :host { display: block; background: var(--bg-light); min-height: 100vh; padding: 24px; }
+        :host { display: block; background: var(--bg-light); min-height: 100vh; padding: 0; }
 
-        /* Sidebar Styles */
-        .sidebar-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 998;
-            animation: fadeIn 0.3s ease;
+        /* Main Wrapper */
+        .main-content-wrapper {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            min-height: 100vh;
+            padding: 24px;
+            box-sizing: border-box;
+            background: var(--bg-light);
         }
 
+        /* Sidebar Styles - Fijo */
         .sidebar-menu {
             position: fixed;
             top: 0;
-            left: -300px;
+            left: 0;
             width: 280px;
             height: 100vh;
             background: var(--bg-white);
             box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
             z-index: 999;
-            transition: left var(--transition-normal, 0.3s ease);
             display: flex;
             flex-direction: column;
             overflow-y: auto;
         }
 
-        .sidebar-menu.open { left: 0; }
+        .sidebar-backdrop { display: none; }
+        
+        .menu-toggle-btn {
+            display: none;
+            background: #3b82f6; 
+            color: white; 
+            border: none;
+            width: 44px; 
+            height: 44px; 
+            border-radius: 8px; 
+            cursor: pointer;
+            align-items: center; 
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content-wrapper { margin-left: 0; width: 100%; padding: 16px; }
+            /* Sidebar hidden by default on mobile */
+             .sidebar-menu { transform: translateX(-100%); transition: transform 0.3s ease; }
+             .sidebar-menu.open { transform: translateX(0); }
+             .sidebar-backdrop {
+                display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0, 0, 0, 0.5); z-index: 998;
+             }
+             .menu-toggle-btn { display: flex !important; }
+        }
 
         .sidebar-header {
             padding: 2rem 1.5rem;
@@ -291,18 +346,23 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .logout-btn:hover { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
 
         /* Menu Toggle Button */
+        /* Menu Toggle Button */
+        /* Menu Toggle Button */
         .menu-toggle-btn {
+            display: none !important; /* Hidden by default */
             background: var(--primary);
             color: var(--text-light);
             border: none;
             padding: 0.75rem 1rem;
             border-radius: var(--radius-md, 8px);
             cursor: pointer;
-            display: flex;
             align-items: center;
             justify-content: center;
             transition: all var(--transition-fast, 0.2s);
             margin-right: 1rem;
+        }
+        @media (max-width: 768px) {
+            .menu-toggle-btn { display: flex !important; }
         }
 
         .menu-toggle-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 12px rgba(61, 130, 219, 0.3)); }
@@ -344,12 +404,12 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(61, 130, 219, 0.15); }
 
         /* Table */
-        .clients-table { background: var(--bg-white); border-radius: var(--radius-lg, 12px); box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)); overflow: hidden; }
-        .table-responsive { overflow-x: auto; }
+        .clients-table { background: var(--bg-white); border-radius: var(--radius-lg, 12px); box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)); overflow: visible; }
+        .table-responsive { overflow-x: auto; overflow-y: visible; }
         table { width: 100%; border-collapse: collapse; }
         thead { background: var(--bg-light); }
         th { text-align: left; padding: 12px 24px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
-        td { padding: 16px 24px; border-top: 1px solid var(--border-light); font-size: 14px; color: var(--text-secondary, #374151); vertical-align: middle; }
+        td { padding: 16px 24px; border-top: 1px solid var(--border-light); font-size: 14px; color: var(--text-secondary, #374151); vertical-align: middle; position: relative; }
 
         .client-name { display: flex; flex-direction: column; }
         .client-name strong { color: var(--text-dark); font-weight: 600; }
@@ -363,13 +423,138 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .status-badge.inactivo { background: var(--danger-light); color: var(--danger); }
         .status-badge.bloqueado { background: var(--bg-light); color: var(--text-muted); }
 
-        /* Actions */
-        .actions { display: flex; gap: 8px; }
-        .btn-icon { background: var(--bg-white); border: 1px solid var(--border-light); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition-fast, 0.2s); font-size: 14px; }
-        .btn-icon:hover { background: var(--bg-light); border-color: var(--border-color); transform: translateY(-1px); }
-        .btn-icon.warning:hover { background: var(--warning-light); border-color: var(--warning); color: #d97706; }
-        .btn-icon.danger:hover { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
-        .btn-icon.success:hover { background: var(--success-light); border-color: var(--success); color: var(--success); }
+        /* Quick Actions Dropdown */
+        .actions-wrapper { 
+            position: relative; 
+            z-index: 1;
+        }
+        
+        .quick-actions-dropdown { 
+            position: relative; 
+            display: inline-block; 
+        }
+        
+        .btn-actions {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast, 0.2s);
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-actions:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(61, 130, 219, 0.2);
+        }
+        
+        .btn-actions mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+        }
+        
+        /* Menu positioned to show upwards */
+        .actions-menu {
+            position: fixed;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
+            min-width: 220px;
+            max-width: 280px;
+            z-index: 10000;
+            animation: slideUpFade 0.2s ease-out;
+            transform-origin: bottom right;
+        }
+        
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .action-item {
+            width: 100%;
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast, 0.2s);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            text-align: left;
+        }
+        
+        .action-item mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: var(--text-muted);
+            transition: color var(--transition-fast, 0.2s);
+        }
+        
+        .action-item:hover {
+            background: var(--bg-light);
+            color: var(--primary);
+        }
+        
+        .action-item:hover mat-icon {
+            color: var(--primary);
+        }
+        
+        .action-item.warning:hover {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+        
+        .action-item.warning:hover mat-icon {
+            color: var(--warning);
+        }
+        
+        .action-item.danger:hover {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+        
+        .action-item.danger:hover mat-icon {
+            color: var(--danger);
+        }
+        
+        .action-item:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .action-item:disabled:hover {
+            background: none;
+            color: var(--text-secondary);
+        }
+        
+        .actions-menu .divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 4px 0;
+        }
 
         /* Pagination */
         .pagination { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 20px; border-top: 1px solid var(--border-light); }
@@ -396,12 +581,15 @@ export class ClientListComponent implements OnInit {
     sidebarOpen = false;
     userName = '';
     userRole = '';
+    activeMenuId: number | null = null;
 
     constructor(
         private clientsService: ClientsService,
         private authService: AuthService,
         private cdr: ChangeDetectorRef,
-        private router: Router
+        private router: Router,
+        private elementRef: ElementRef,
+        private renderer: Renderer2
     ) { }
 
     ngOnInit() {
@@ -411,6 +599,14 @@ export class ClientListComponent implements OnInit {
         this.canDelete = ['administrador', 'comercial'].includes(user?.rol || '');
         this.userName = user?.nombre_usuario || 'Usuario';
         this.userRole = user?.rol || '';
+    }
+
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent) {
+        const target = event.target as HTMLElement;
+        if (!target.closest('.quick-actions-dropdown')) {
+            this.activeMenuId = null;
+        }
     }
 
     toggleSidebar() {
@@ -500,6 +696,7 @@ export class ClientListComponent implements OnInit {
             this.clientsService.deleteClient(client.id).subscribe({
                 next: () => {
                     this.loadClients();
+                    this.activeMenuId = null;
                 },
                 error: (err) => {
                     console.error('Error deleting client', err);
@@ -509,6 +706,113 @@ export class ClientListComponent implements OnInit {
                 }
             });
         }
+    }
+
+    // Quick Actions Methods
+    toggleActionsMenu(clientId: number, event?: MouseEvent) {
+        if (this.activeMenuId === clientId) {
+            this.activeMenuId = null;
+            return;
+        }
+
+        this.activeMenuId = clientId;
+
+        // Wait for the menu to be rendered
+        setTimeout(() => {
+            const button = event?.target as HTMLElement;
+            const buttonElement = button?.closest('.btn-actions') as HTMLElement;
+            const menu = this.elementRef.nativeElement.querySelector('.actions-menu') as HTMLElement;
+
+            if (buttonElement && menu) {
+                const buttonRect = buttonElement.getBoundingClientRect();
+
+                // Position menu above the button, aligned to the right
+                const menuTop = buttonRect.top - menu.offsetHeight - 8;
+                const menuLeft = buttonRect.right - menu.offsetWidth;
+
+                this.renderer.setStyle(menu, 'top', `${menuTop}px`);
+                this.renderer.setStyle(menu, 'left', `${menuLeft}px`);
+            }
+        }, 0);
+    }
+
+    viewProfile(client: Client) {
+        this.activeMenuId = null;
+        this.router.navigate(['/clientes/editar', client.id]);
+    }
+
+    contactClient(client: Client) {
+        this.activeMenuId = null;
+        const email = client.contactoEmail || client.email;
+        if (email) {
+            const subject = encodeURIComponent(`Contacto - ${client.nombreFantasia}`);
+            const body = encodeURIComponent(`Estimado/a ${client.contactoNombre || 'Cliente'},\n\n`);
+            window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+        } else {
+            alert('Este cliente no tiene un email registrado.');
+        }
+    }
+
+    viewTransactions(client: Client) {
+        this.activeMenuId = null;
+        // TODO: Implementar navegación a transacciones/cotizaciones del cliente
+        alert(`Función "Ver Transacciones" para ${client.nombreFantasia} estará disponible próximamente.\n\nAquí podrás ver:\n- Cotizaciones\n- Proyectos\n- Historial de servicios`);
+    }
+
+    toggleAccountStatus(client: Client) {
+        this.activeMenuId = null;
+        if (client.estado === 'activo') {
+            this.deactivateClient(client);
+        } else {
+            this.activateClient(client);
+        }
+    }
+
+    exportClientInfo(client: Client) {
+        this.activeMenuId = null;
+
+        // Prepare client data for export
+        const exportData = {
+            informacionBasica: {
+                rut: client.rut,
+                nombreFantasia: client.nombreFantasia,
+                razonSocial: client.razonSocial,
+                giro: client.giro || 'N/A',
+                estado: client.estado
+            },
+            contacto: {
+                email: client.email || 'N/A',
+                telefono: client.telefono || 'N/A',
+                nombreContacto: client.contactoNombre || 'N/A',
+                emailContacto: client.contactoEmail || 'N/A',
+                telefonoContacto: client.contactoTelefono || 'N/A'
+            },
+            ubicacion: {
+                direccion: client.direccion || 'N/A',
+                comuna: client.comuna || 'N/A',
+                ciudad: client.ciudad || 'N/A',
+                region: client.region || 'N/A'
+            },
+            auditoria: {
+                creadoPor: client.creadoPor ? `${client.creadoPor.nombre} ${client.creadoPor.apellido}` : 'N/A',
+                fechaCreacion: client.createdAt,
+                ultimaActualizacion: client.updatedAt
+            },
+            exportadoEl: new Date().toISOString(),
+            exportadoPor: this.userName
+        };
+
+        // Create and download JSON file
+        const dataStr = JSON.stringify(exportData, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = window.URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `cliente_${client.rut}_${new Date().toISOString().split('T')[0]}.json`;
+        link.click();
+        window.URL.revokeObjectURL(url);
+
+        alert(`Información de ${client.nombreFantasia} exportada exitosamente.`);
     }
 
     get totalPages(): number {

@@ -1,0 +1,163 @@
+.filter-btn.active {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #2563eb;
+    font-weight: 500;
+}
+
+/* ============================================ */
+/* RESPONSIVE DESIGN & MEDIA QUERIES */
+/* ============================================ */
+
+/* Tablets y pantallas medianas */
+@media (max-width: 1200px) {
+    .section-kpis {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    .section-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-actions {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+}
+
+/* Tablets */
+@media (max-width: 1024px) {
+    .grid-2-col {
+        grid-template-columns: 1fr;
+    }
+
+    .section-kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Móviles grandes */
+@media (max-width: 768px) {
+    .main-content-wrapper {
+        margin-left: 0;
+        width: 100%;
+        padding: 16px;
+    }
+
+    .sidebar-menu {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 2000;
+    }
+
+    .sidebar-menu.mobile-open {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop-mobile {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1999;
+        display: none;
+    }
+
+    .sidebar-backdrop-mobile.show {
+        display: block;
+    }
+
+    .btn-icon[title="Menú"] {
+        display: flex !important;
+    }
+
+    .section-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 22px;
+    }
+
+    .admin-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Móviles pequeños */
+@media (max-width: 480px) {
+    .main-content-wrapper {
+        padding: 12px;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .kpi-card {
+        padding: 16px;
+    }
+
+    .kpi-info .value {
+        font-size: 24px;
+    }
+
+    .chart-panel {
+        padding: 16px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+
+/* Asegurar que las tablas sean responsive */
+@media (max-width: 768px) {
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .data-table {
+        min-width: 600px;
+    }
+}
+
+/* Fix para componentes que puedan desbordarse */
+* {
+    box-sizing: border-box;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Asegurar que los gráficos no se desborden */
+.chart-container,
+.donut-chart-placeholder {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+/* Ajustes para grid-2-col en pantallas pequeñas */
+@media (max-width: 1024px) {
+    .grid-2-col {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+/* Mejorar el espaciado en pantallas grandes */
+@media (min-width: 1600px) {
+    .main-content-wrapper {
+        padding: 32px;
+    }
+
+    .dashboard-content {
+        gap: 40px;
+    }
+}

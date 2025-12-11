@@ -1,0 +1,28 @@
+.refresh-btn:hover {
+    background-color: #f1f5f9;
+    color: #3b82f6;
+}
+
+/* Content Area - Asegurar que ocupe todo el espacio */
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chart-container {
+    flex: 1;
+    position: relative;
+    min-height: 450px;
+    /* Aumentado aún más */
+    max-height: 600px;
+    /* Límite máximo */
+    width: 100%;
+    padding-top: 1rem;
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}

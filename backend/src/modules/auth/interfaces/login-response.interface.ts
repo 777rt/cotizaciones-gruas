@@ -10,4 +10,6 @@ export interface LoginResponse {
         rol: string;
         foto_perfil: string | null;
     };
+    mustChangePassword?: boolean;
+    passwordChangeReason?: string;
 }

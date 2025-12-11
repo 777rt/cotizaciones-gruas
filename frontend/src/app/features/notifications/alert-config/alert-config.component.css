@@ -1,0 +1,78 @@
+.config-container {
+    padding: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.header-row h1 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #1f2937;
+    /* gray-800 */
+    margin: 0;
+}
+
+.config-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.config-card {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.85);
+    /* Slightly more opaque */
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease;
+}
+
+.config-card:hover {
+    transform: translateY(-2px);
+}
+
+mat-card-title {
+    text-transform: capitalize;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    /* Adjustment */
+}
+
+.card-content-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+@media (min-width: 768px) {
+    .card-content-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.toggles-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.w-full {
+    width: 100%;
+}

@@ -1,8 +1,12 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, Inject, forwardRef } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { LoginResponse } from './interfaces/login-response.interface';
+import { NotificationsService } from '../notifications/notifications.service';
+import { AlertType, TriggerSource } from '../notifications/entities/system-alert.entity';
+import { ActivityLogsService } from '../activity-logs/activity-logs.service';
+import { PasswordResetService } from '../users/password-reset.service';
 
 /*
   Mejoras aplicadas para resolver 401 en /auth/login y robustecer la autenticación
@@ -29,9 +33,14 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-  ) {}
+    private readonly notificationsService: NotificationsService,
+    @Inject(forwardRef(() => ActivityLogsService))
+    private readonly activityLogsService: ActivityLogsService,
+    @Inject(forwardRef(() => PasswordResetService))
+    private readonly passwordResetService: PasswordResetService
+  ) { }
 
-  async login(email: string, password: string): Promise<LoginResponse> {
+  async login(email: string, password: string, ipAddress?: string, userAgent?: string): Promise<LoginResponse> {
     // 1) Normalizar entradas para evitar falsos negativos en comparación
     const normEmail = (email ?? '').toString().trim().toLowerCase();
     let normPwd = (password ?? '').toString();
@@ -39,7 +48,7 @@ export class AuthService {
       // Algunos runtimes podrían no exponer String.prototype.normalize
       // @ts-ignore
       normPwd = (normPwd as any).normalize();
-    } catch {}
+    } catch { }
     normPwd = normPwd.trim();
 
     console.log(`[AUTH] Login intento: email=${normEmail}`);
@@ -49,12 +58,39 @@ export class AuthService {
 
     if (!user) {
       console.warn('[AUTH] Usuario no encontrado');
+
+      // Registrar intento fallido en logs de auditoría
+      await this.activityLogsService.logFailedLogin(normEmail, ipAddress, 'Usuario no encontrado');
+
+      // Crear alerta de intento de login con email inexistente
+      await this.notificationsService.createAlert({
+        type: AlertType.WARNING,
+        title: '⚠️ Intento de Login con Email Inexistente',
+        message: `Se intentó acceder con el email "${normEmail}" que no existe en el sistema. Posible intento de acceso no autorizado.`,
+        triggerSource: TriggerSource.LOGIN
+      });
       throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    // 2.5) Verificar si la cuenta está bloqueada
+    const isLocked = await this.passwordResetService.isUserLocked(user.id);
+    if (isLocked) {
+      console.warn(`[AUTH] Cuenta bloqueada: userId=${user.id}`);
+      await this.activityLogsService.logFailedLogin(normEmail, ipAddress, 'Cuenta bloqueada por múltiples intentos fallidos');
+
+      const minutosRestantes = user.bloqueadoHasta
+        ? Math.ceil((user.bloqueadoHasta.getTime() - Date.now()) / 60000)
+        : 30;
+
+      throw new UnauthorizedException(
+        `Cuenta temporalmente bloqueada por seguridad. Intenta nuevamente en ${minutosRestantes} minutos`
+      );
     }
 
     // 3) Validar que exista password en DB
     if (!user.password) {
       console.warn('[AUTH] Usuario sin contraseña configurada');
+      await this.activityLogsService.logFailedLogin(normEmail, ipAddress, 'Usuario sin contraseña configurada');
       throw new UnauthorizedException('Usuario sin contraseña configurada');
     }
 
@@ -71,16 +107,49 @@ export class AuthService {
     const isValid = storedHash && normPwd ? bcrypt.compareSync(normPwd, storedHash) : false;
     if (!isValid) {
       console.warn('[AUTH] Contraseña inválida');
+
+      // Registrar intento fallido
+      await this.passwordResetService.registerFailedAttempt(user.id);
+
+      // Registrar intento fallido en logs de auditoría
+      await this.activityLogsService.logFailedLogin(normEmail, ipAddress, 'Contraseña incorrecta');
+
+      // Crear alerta de contraseña incorrecta
+      await this.notificationsService.createAlert({
+        type: AlertType.CRITICAL,
+        title: '🚨 Intento de Login Fallido - Contraseña Incorrecta',
+        message: `El usuario "${user.nombre_usuario}" (${user.email}) intentó iniciar sesión con una contraseña incorrecta. Si no fuiste tú, tu cuenta podría estar comprometida.`,
+        triggerSource: TriggerSource.LOGIN
+      });
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
     // 6) Validar estado del usuario
     if (user.estado !== 'activo') {
       console.warn(`[AUTH] Usuario inactivo: estado=${user.estado}`);
+
+      // Registrar intento fallido en logs de auditoría
+      await this.activityLogsService.logFailedLogin(normEmail, ipAddress, `Usuario en estado: ${user.estado}`);
+
+      // Crear alerta de intento de acceso con cuenta inactiva
+      await this.notificationsService.createAlert({
+        type: AlertType.WARNING,
+        title: '⚠️ Intento de Acceso con Cuenta Inactiva',
+        message: `El usuario "${user.nombre_usuario}" (${user.email}) intentó acceder pero su cuenta está en estado "${user.estado}". Verifica si necesita ser reactivada.`,
+        triggerSource: TriggerSource.LOGIN
+      });
       throw new UnauthorizedException('Usuario inactivo');
     }
 
-    // 7) Generar y devolver token JWT
+    // 7) Generar y devolver token JWT and update last login
+    await this.usersService.updateLastLogin(user.id);
+
+    // Resetear intentos fallidos después de login exitoso
+    await this.passwordResetService.resetFailedAttempts(user.id);
+
+    // Registrar login exitoso en logs de auditoría
+    await this.activityLogsService.logLogin(user.id, ipAddress, userAgent);
+
     const payload = {
       sub: user.id,
       email: user.email,
@@ -90,6 +159,9 @@ export class AuthService {
 
     const token = this.jwtService.sign(payload);
     console.log(`[AUTH] Login OK: userId=${user.id}`);
+
+    // Verificar si debe cambiar contraseña
+    const mustChangePassword = user.debeCambiarPassword || user.esPasswordTemporal;
 
     return {
       access_token: token,
@@ -103,6 +175,17 @@ export class AuthService {
         rol: user.rol,
         foto_perfil: user.foto_perfil,
       },
+      mustChangePassword, // Indicar al frontend si debe cambiar contraseña
+      passwordChangeReason: mustChangePassword
+        ? (user.esPasswordTemporal ? 'Contraseña temporal' : 'Cambio obligatorio')
+        : undefined
     };
+  }
+
+  /**
+   * Registrar logout de usuario
+   */
+  async logout(usuarioId: number, ipAddress?: string): Promise<void> {
+    await this.activityLogsService.logLogout(usuarioId, ipAddress);
   }
 }

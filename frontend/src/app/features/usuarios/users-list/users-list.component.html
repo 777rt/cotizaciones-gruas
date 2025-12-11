@@ -1,11 +1,7 @@
-<!-- Sidebar Overlay -->
-<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
-
-<!-- Sidebar Menu -->
+<!-- Sidebar Menu - Siempre visible y fijo -->
 <aside class="sidebar-menu" [class.open]="sidebarOpen">
     <div class="sidebar-header">
         <h2>Menú Admin</h2>
-        <button class="close-btn" (click)="toggleSidebar()">×</button>
     </div>
     <nav class="sidebar-nav">
         <ul>
@@ -32,178 +28,252 @@
         </button>
     </div>
 </aside>
+<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-<div class="users-container">
-    <header class="page-header">
-        <div class="header-left">
-            <button class="menu-toggle-btn" (click)="toggleSidebar()" title="Menú">
-                <span class="icon">☰</span>
-            </button>
-            <div class="header-content">
-                <h1>👥 Gestión de Usuarios</h1>
-                <p>Administra los usuarios del sistema</p>
-            </div>
-        </div>
-        <button class="btn-primary" (click)="createUser()">
-            <mat-icon>person_add</mat-icon> Crear Usuario
-        </button>
-    </header>
-
-    <!-- Stats Section -->
-    <section class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon blue">👥</div>
-            <div class="stat-info">
-                <h3>Total Usuarios</h3>
-                <div class="value">{{ stats.total }}</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon green">✅</div>
-            <div class="stat-info">
-                <h3>Activos</h3>
-                <div class="value">{{ stats.active }}</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon red">🚫</div>
-            <div class="stat-info">
-                <h3>Inactivos</h3>
-                <div class="value">{{ stats.inactive }}</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon purple">🛡️</div>
-            <div class="stat-info">
-                <h3>Administradores</h3>
-                <div class="value">{{ stats.admins }}</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Filters -->
-    <section class="filters-section">
-        <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" placeholder="Buscar por nombre, email, rut..." (input)="onSearchChange($event)"
-                [value]="searchTerm" />
-        </div>
-
-        <div class="filter-group">
-            <select class="filter-select" (change)="onRoleChange($event)" [value]="selectedRole">
-                <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
-            </select>
-
-            <select class="filter-select" (change)="onStatusChange($event)" [value]="selectedStatus">
-                <option value="all">Todos los Estados</option>
-                <option value="activo">Activo</option>
-                <option value="inactivo">Inactivo</option>
-            </select>
-
-            <div class="date-range">
-                <input type="date" [value]="dateRangeStart" (change)="onDateStartChange($event)" title="Desde">
-                <span>-</span>
-                <input type="date" [value]="dateRangeEnd" (change)="onDateEndChange($event)" title="Hasta">
+<!-- Main Wrapper -->
+<div class="main-content-wrapper">
+    <div class="users-container">
+        <header class="page-header">
+            <div class="header-left">
+                <button class="menu-toggle-btn" (click)="toggleSidebar()">
+                    <mat-icon>menu</mat-icon>
+                </button>
+                <div class="header-content">
+                    <h1>👥 Gestión de Usuarios</h1>
+                    <p>Administra los usuarios del sistema</p>
+                </div>
             </div>
 
-            <button class="btn-secondary" (click)="clearFilters()" title="Limpiar filtros">
-                🧹
-            </button>
-        </div>
-    </section>
-
-    <!-- Loading State -->
-    <div *ngIf="loading" class="loading-state">
-        <div class="spinner"></div>
-        <p>Cargando usuarios...</p>
-    </div>
-
-    <!-- Users Table -->
-    <section class="users-table" *ngIf="!loading">
-        <div class="table-header">
-            <span class="count">{{ totalItems }} usuarios encontrados</span>
-        </div>
-
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Usuario</th>
-                        <th>RUT</th>
-                        <th>Rol</th>
-                        <th>Estado</th>
-                        <th>Fecha Creación</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let user of paginatedUsers">
-                        <td>
-                            <div class="user-cell">
-                                <div class="avatar">{{ user.nombre.charAt(0) }}{{ user.apellido.charAt(0) }}</div>
-                                <div class="user-info">
-                                    <strong>{{ user.nombre }} {{ user.apellido }}</strong>
-                                    <span class="user-email">{{ user.email }}</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>{{ user.rut | rutFormat }}</td>
-                        <td>
-                            <span [class]="'badge ' + getRoleBadgeClass(user.rol)">{{ user.rol }}</span>
-                        </td>
-                        <td>
-                            <span [class]="'status-badge ' + getStatusBadgeClass(user.estado)">
-                                {{ user.estado | titlecase }}
-                            </span>
-                        </td>
-                        <td>{{ user.creadoEn | date:'dd/MM/yyyy' }}</td>
-                        <td>
-                            <div class="actions">
-                                <button class="btn-icon" title="Editar" (click)="editUser(user.id)">
-                                    ✏️
-                                </button>
-                                <button class="btn-icon" [title]="user.estado === 'activo' ? 'Desactivar' : 'Activar'"
-                                    [class.danger]="user.estado === 'activo'" [class.success]="user.estado !== 'activo'"
-                                    (click)="toggleUserStatus(user)">
-                                    {{ user.estado === 'activo' ? '🚫' : '✅' }}
-                                </button>
-                                <button class="btn-icon warning" title="Resetear Contraseña"
-                                    (click)="resetPassword(user)">
-                                    🔑
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="pagination" *ngIf="totalPages > 1">
-            <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
-                Anterior
-            </button>
-            <div class="page-numbers">
-                <button *ngFor="let page of pagesArray" class="page-number" [class.active]="page === currentPage"
-                    (click)="changePage(page)">
-                    {{ page }}
+            <!-- View Filters/Tabs -->
+            <div class="view-toggles">
+                <button class="view-btn" [class.active]="currentView === 'stats'" (click)="switchView('stats')">
+                    <mat-icon>dashboard</mat-icon> Panel
+                </button>
+                <button class="view-btn" [class.active]="currentView === 'list'" (click)="switchView('list')">
+                    <mat-icon>list</mat-icon> Lista
                 </button>
             </div>
-            <button class="page-btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
-                Siguiente
+
+            <button class="btn-primary" (click)="createUser()">
+                <mat-icon>person_add</mat-icon> Crear Usuario
             </button>
+        </header>
+
+        <!-- STATS VIEW -->
+        <div *ngIf="currentView === 'stats'" class="dashboard-view fade-in">
+            <!-- Main Stats Grid -->
+            <section class="stats-grid">
+                <!-- Total Users -->
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <mat-icon>group</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Usuarios</h3>
+                        <p class="stat-value">{{ dashboardStats?.totalUsers || 0 | number }}</p>
+                        <span class="stat-sub">Registrados</span>
+                    </div>
+                </div>
+
+                <!-- Active Users (Daily) -->
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <mat-icon>verified_user</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Activos (Hoy)</h3>
+                        <p class="stat-value">{{ dashboardStats?.activeUsers?.daily || 0 | number }}</p>
+                        <span class="stat-sub">
+                            {{ dashboardStats?.activeUsers?.weekly || 0 | number }} (Semana)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Growth Rate -->
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <mat-icon>trending_up</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Crecimiento</h3>
+                        <p class="stat-value">{{ dashboardStats?.growthRate || 0 | number:'1.1-1' }}%</p>
+                        <span class="stat-sub">Último mes</span>
+                    </div>
+                </div>
+
+                <!-- New vs Recurring -->
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <mat-icon>sync_alt</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Nuevos vs Recur.</h3>
+                        <p class="stat-value">{{ dashboardStats?.newVsRecurring?.new || 0 | number }} <span
+                                style="font-size: 14px; color: #9ca3af; font-weight: normal;">/</span> {{
+                            dashboardStats?.newVsRecurring?.recurring || 0 | number }}</p>
+                        <span class="stat-sub">Fidelidad</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-card trend-chart">
+                    <h3>Tendencia de Adopción (6 Meses)</h3>
+                    <div class="chart-wrapper">
+                        <canvas baseChart [data]="trendChartData" [options]="trendChartOptions" [type]="'line'">
+                        </canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card distribution-chart">
+                    <h3>Nuevos vs Recurrentes</h3>
+                    <div class="chart-wrapper">
+                        <canvas baseChart [data]="distributionChartData" [options]="distributionChartOptions"
+                            [type]="'doughnut'">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Empty State -->
-        <div *ngIf="paginatedUsers.length === 0" class="empty-state">
-            <div class="empty-icon">👤</div>
-            <h3>No se encontraron usuarios</h3>
-            <p>Intenta ajustar los filtros de búsqueda</p>
-        </div>
-    </section>
+        <!-- LIST VIEW is wrapped below -->
+        <div [style.display]="currentView === 'list' ? 'block' : 'none'" class="list-view fade-in">
+            <!-- Old explicit stats removed to avoid duplication, or can keep simplified -->
 
-    <!-- Toast Notification -->
-    <div class="toast" *ngIf="toast.show" [class]="toast.type">
-        {{ toast.message }}
+
+            <!-- Filters -->
+            <section class="filters-section">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="Buscar por nombre, email, rut..." (input)="onSearchChange($event)"
+                        [value]="searchTerm" />
+                </div>
+
+                <div class="filter-group">
+                    <select class="filter-select" (change)="onRoleChange($event)" [value]="selectedRole">
+                        <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
+                    </select>
+
+                    <select class="filter-select" (change)="onStatusChange($event)" [value]="selectedStatus">
+                        <option value="all">Todos los Estados</option>
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+
+                    <div class="date-range">
+                        <input type="date" [value]="dateRangeStart" (change)="onDateStartChange($event)" title="Desde">
+                        <span>-</span>
+                        <input type="date" [value]="dateRangeEnd" (change)="onDateEndChange($event)" title="Hasta">
+                    </div>
+
+                    <button class="btn-secondary" (click)="clearFilters()" title="Limpiar filtros">
+                        🧹
+                    </button>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div *ngIf="loading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Cargando usuarios...</p>
+            </div>
+
+            <!-- Users Table -->
+            <section class="users-table" *ngIf="!loading">
+                <div class="table-header">
+                    <span class="count">{{ totalItems }} usuarios encontrados</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>RUT</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Fecha Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let user of paginatedUsers">
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="avatar">{{ user.nombre.charAt(0) }}{{ user.apellido.charAt(0) }}
+                                        </div>
+                                        <div class="user-info">
+                                            <strong>{{ user.nombre }} {{ user.apellido }}</strong>
+                                            <span class="user-email">{{ user.email }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ user.rut | rutFormat }}</td>
+                                <td>
+                                    <span [class]="'badge ' + getRoleBadgeClass(user.rol)">{{ user.rol }}</span>
+                                </td>
+                                <td>
+                                    <span [class]="'status-badge ' + getStatusBadgeClass(user.estado)">
+                                        {{ user.estado | titlecase }}
+                                    </span>
+                                </td>
+                                <td>{{ user.creadoEn | date:'dd/MM/yyyy' }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="btn-icon" title="Editar" (click)="editUser(user.id)">
+                                            ✏️
+                                        </button>
+                                        <button class="btn-icon"
+                                            [title]="user.estado === 'activo' ? 'Desactivar' : 'Activar'"
+                                            [class.danger]="user.estado === 'activo'"
+                                            [class.success]="user.estado !== 'activo'" (click)="toggleUserStatus(user)">
+                                            {{ user.estado === 'activo' ? '🚫' : '✅' }}
+                                        </button>
+                                        <button class="btn-icon warning" title="Resetear Contraseña"
+                                            (click)="resetPassword(user)">
+                                            🔑
+                                        </button>
+                                        <button class="btn-icon danger" title="Eliminar Usuario"
+                                            (click)="deleteUser(user)">
+                                            🗑️
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" *ngIf="totalPages > 1">
+                    <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+                        Anterior
+                    </button>
+                    <div class="page-numbers">
+                        <button *ngFor="let page of pagesArray" class="page-number"
+                            [class.active]="page === currentPage" (click)="changePage(page)">
+                            {{ page }}
+                        </button>
+                    </div>
+                    <button class="page-btn" [disabled]="currentPage === totalPages"
+                        (click)="changePage(currentPage + 1)">
+                        Siguiente
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div *ngIf="paginatedUsers.length === 0" class="empty-state">
+                    <div class="empty-icon">👤</div>
+                    <h3>No se encontraron usuarios</h3>
+                    <p>Intenta ajustar los filtros de búsqueda</p>
+                </div>
+            </section>
+
+            <!-- Toast Notification -->
+            <div class="toast" *ngIf="toast.show" [class]="toast.type">
+                {{ toast.message }}
+            </div>
+        </div>
     </div>
-</div>
+</div> <!-- End main-content-wrapper -->

@@ -11,18 +11,54 @@ import { AuthService } from '../../../../auth/services/auth.service';
     standalone: true,
     imports: [CommonModule, RouterModule, FormsModule, ReactiveFormsModule, MatIconModule],
     template: `
-    <div class="form-container">
-        <header class="page-header">
-            <div class="header-left">
-                <button class="btn-back" (click)="goBack()">
-                    <mat-icon>arrow_back</mat-icon>
-                </button>
-                <div class="header-content">
-                    <h1>{{ isEditMode ? 'Editar Equipo' : 'Nuevo Equipo' }}</h1>
-                    <p>{{ isEditMode ? 'Modifica los datos del equipo' : 'Ingresa los datos del nuevo equipo' }}</p>
+    <!-- Sidebar Menu - Fijo y siempre visible -->
+    <aside class="sidebar-menu" [class.open]="sidebarOpen">
+        <div class="sidebar-header">
+            <h2>Menú Admin</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a (click)="navigateTo('/admin/home')"><span class="icon">🏠</span> Dashboard</a></li>
+                <li><a (click)="navigateTo('/usuarios')"><span class="icon">👥</span> Usuarios</a></li>
+                <li><a (click)="navigateTo('/clientes')"><span class="icon">🏢</span> Clientes</a></li>
+                <li><a (click)="navigateTo('/equipos')" class="active"><span class="icon">🏗️</span> Equipos</a></li>
+                <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
+                <li class="divider"></li>
+                <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
+                <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="avatar">{{ userName.charAt(0) }}</div>
+                <div class="details">
+                    <span class="name">{{ userName }}</span>
+                    <span class="role">{{ userRole }}</span>
                 </div>
             </div>
-        </header>
+            <button class="logout-btn" (click)="logout()">
+                <mat-icon>logout</mat-icon> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+    <div class="main-content-wrapper">
+        <div class="form-container">
+            <header class="page-header">
+                <div class="header-left">
+                    <button class="menu-toggle-btn" (click)="toggleSidebar()">
+                        <mat-icon>menu</mat-icon>
+                    </button>
+                    <button class="btn-back" (click)="goBack()">
+                        <mat-icon>arrow_back</mat-icon>
+                    </button>
+                    <div class="header-content">
+                        <h1>{{ isEditMode ? 'Editar Equipo' : 'Nuevo Equipo' }}</h1>
+                        <p>{{ isEditMode ? 'Modifica los datos del equipo' : 'Ingresa los datos del nuevo equipo' }}</p>
+                    </div>
+                </div>
+            </header>
 
         <div class="form-card">
             <form [formGroup]="equipoForm" (ngSubmit)="onSubmit()">
@@ -99,9 +135,86 @@ import { AuthService } from '../../../../auth/services/auth.service';
             </form>
         </div>
     </div>
+</div>
     `,
     styles: [`
-        :host { display: block; background: var(--bg-light); min-height: 100vh; padding: 24px; }
+        :host { display: block; background: var(--bg-light); min-height: 100vh; padding: 0; }
+
+        /* Main Wrapper */
+        .main-content-wrapper {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            min-height: 100vh;
+            padding: 24px;
+            box-sizing: border-box;
+            background: var(--bg-light);
+        }
+
+        /* Sidebar Styles */
+        .sidebar-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: #ffffff;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header { padding: 2rem 1.5rem; border-bottom: 1px solid #e2e8f0; }
+        .sidebar-header h2 { color: #1e293b; margin: 0; font-size: 1.5rem; }
+
+        .sidebar-nav { flex: 1; padding: 1rem 0; }
+        .sidebar-nav ul { list-style: none; padding: 0; margin: 0; }
+        .sidebar-nav a {
+            display: flex; align-items: center; padding: 1rem 1.5rem;
+            color: #64748b; text-decoration: none; transition: all 0.2s;
+            cursor: pointer; border-left: 3px solid transparent;
+        }
+        .sidebar-nav a:hover { background: rgba(61, 130, 219, 0.08); color: #3b82f6; border-left-color: #3b82f6; }
+        .sidebar-nav a.active { background: rgba(61, 130, 219, 0.12); color: #3b82f6; font-weight: 600; border-left-color: #3b82f6; }
+        .sidebar-nav .icon { margin-right: 0.75rem; font-size: 1.2rem; }
+        .sidebar-nav li.divider { height: 1px; background: #e2e8f0; margin: 1rem 0; }
+
+        .sidebar-footer { padding: 1.5rem; border-top: 1px solid #e2e8f0; }
+        .user-info {
+            display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;
+            padding: 0.75rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+        }
+        .user-info .avatar {
+            width: 40px; height: 40px; border-radius: 50%; background: #3b82f6;
+            color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+        .user-info .details { display: flex; flex-direction: column; }
+        .user-info .name { font-weight: 600; font-size: 0.95rem; color: #1e293b; }
+        .user-info .role { font-size: 0.8rem; color: #64748b; }
+
+        .logout-btn {
+            width: 100%; padding: 0.75rem; background: white; border: 1px solid #e2e8f0;
+            color: #64748b; border-radius: 8px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500;
+        }
+        .logout-btn:hover { background: #fee2e2; border-color: #ef4444; color: #ef4444; }
+
+        /* Responsive Sidebar */
+        @media (max-width: 768px) {
+            .main-content-wrapper { margin-left: 0; width: 100%; padding: 16px; }
+            .sidebar-menu { transform: translateX(-100%); transition: transform 0.3s ease; display: flex; }
+            .sidebar-menu.open { transform: translateX(0); }
+            .menu-toggle-btn { display: flex !important; }
+            .sidebar-backdrop { display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 998; }
+        }
+        .sidebar-backdrop { display: none; }
+        .menu-toggle-btn {
+            display: none; background: var(--primary); color: white; border: none;
+            width: 44px; height: 44px; border-radius: var(--radius-md); cursor: pointer;
+            align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .menu-toggle-btn:hover { background: var(--primary-dark); }
 
         .form-container { max-width: 800px; margin: 0 auto; }
 
@@ -210,6 +323,11 @@ export class EquipoFormComponent implements OnInit {
     loading = false;
     errorMessage = '';
 
+    // Sidebar properties
+    userName = '';
+    userRole = '';
+    sidebarOpen = false;
+
     tipoOptions = [
         { value: TipoEquipo.GRUA_TORRE, label: 'Grúa Torre' },
         { value: TipoEquipo.GRUA_MOVIL, label: 'Grúa Móvil' },
@@ -236,12 +354,31 @@ export class EquipoFormComponent implements OnInit {
     }
 
     ngOnInit(): void {
+        const user = this.authService.currentUserValue;
+        if (user) {
+            this.userName = user.nombre || user.email || 'Usuario';
+            this.userRole = user.rol || 'Sin rol';
+        }
+
         const id = this.route.snapshot.paramMap.get('id');
         if (id) {
             this.isEditMode = true;
             this.equipoId = +id;
             this.loadEquipo();
         }
+    }
+
+    logout() {
+        this.authService.logout();
+        this.router.navigate(['/login']);
+    }
+
+    toggleSidebar() {
+        this.sidebarOpen = !this.sidebarOpen;
+    }
+
+    navigateTo(route: string) {
+        this.router.navigate([route]);
     }
 
     loadEquipo(): void {

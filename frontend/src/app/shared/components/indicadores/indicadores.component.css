@@ -2,7 +2,6 @@
     display: block;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: #1e293b;
-    /* Slate 800 */
 }
 
 .indicadores-card {
@@ -10,10 +9,11 @@
     border-radius: 16px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     padding: 1.5rem;
+    /* Ajustado para reducir espacio blanco */
     border: 1px solid rgba(226, 232, 240, 0.8);
-    /* Slate 200 */
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     height: 100%;
+    min-height: 500px;
     display: flex;
     flex-direction: column;
 }
@@ -24,17 +24,16 @@
 
 .card-header {
     margin-bottom: 1.5rem;
+    /* Reducido */
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
 .card-title {
-    font-size: 1.125rem;
-    /* 18px */
+    font-size: 1.25rem;
     font-weight: 600;
     color: #0f172a;
-    /* Slate 900 */
     margin: 0;
     display: flex;
     align-items: center;
@@ -42,7 +41,7 @@
 }
 
 .card-title .icon {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
 }
 
 .refresh-btn {
@@ -50,7 +49,6 @@
     border: none;
     cursor: pointer;
     color: #64748b;
-    /* Slate 500 */
     padding: 0.5rem;
     border-radius: 50%;
     transition: all 0.2s;
@@ -61,16 +59,30 @@
 
 .refresh-btn:hover {
     background-color: #f1f5f9;
-    /* Slate 100 */
     color: #3b82f6;
-    /* Blue 500 */
+}
+
+/* Content Area Fix */
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
 }
 
 .chart-container {
     flex: 1;
     position: relative;
-    min-height: 300px;
+    min-height: 350px;
     width: 100%;
+    padding-top: 1rem;
+    display: flex;
+    /* Flex para el canvas */
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
 }
 
 .loading-state,
@@ -104,7 +116,6 @@
     font-size: 2rem;
     margin-bottom: 0.5rem;
     color: #ef4444;
-    /* Red 500 */
 }
 
 .retry-btn {
@@ -123,64 +134,120 @@
     background-color: #2563eb;
 }
 
-/* Responsive adjustments */
-@media (max-width: 640px) {
-    .indicadores-card {
-        padding: 1rem;
-    }
-}
-
+/* Scorecards */
 .scorecards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
+    /* Reducido de 1.5rem */
     margin-bottom: 1.5rem;
+    /* Reducido */
 }
 
 .scorecard {
     padding: 1rem;
+    /* Reducido */
     border-radius: 12px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+    text-align: left;
+    height: 100%;
+    min-height: 120px;
+    justify-content: space-between;
 }
 
 .scorecard.uf {
     background-color: rgba(59, 130, 246, 0.05);
-    /* Blue */
     border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
 .scorecard.dollar {
     background-color: rgba(16, 185, 129, 0.05);
-    /* Emerald */
     border: 1px solid rgba(16, 185, 129, 0.2);
 }
 
 .scorecard.euro {
     background-color: rgba(99, 102, 241, 0.05);
-    /* Indigo */
     border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.scorecard-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
 }
 
 .scorecard-label {
     font-size: 0.875rem;
     color: #64748b;
-    /* Slate 500 */
     font-weight: 500;
-    margin-bottom: 0.25rem;
+}
+
+.change-badge {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.change-badge.positive {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #059669;
+}
+
+.change-badge.negative {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
 }
 
 .scorecard-value {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 700;
-    color: #1e293b;
-    /* Slate 800 */
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+    width: 100%;
+}
+
+.sparkline-container {
+    width: 100%;
+    height: 40px;
+    margin-top: auto;
+    overflow: hidden;
+    opacity: 0.8;
+}
+
+.sparkline-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.spark-line {
+    fill: none;
+    stroke-width: 2px;
+}
+
+.spark-line.uf-line {
+    stroke: #3b82f6;
+}
+
+.spark-line.dollar-line {
+    stroke: #10b981;
+}
+
+.spark-line.euro-line {
+    stroke: #6366f1;
 }
 
 @media (max-width: 640px) {
+    .indicadores-card {
+        padding: 1rem;
+    }
+
     .scorecards {
         grid-template-columns: 1fr;
     }

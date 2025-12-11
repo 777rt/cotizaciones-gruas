@@ -1,184 +1,228 @@
-<div class="create-user-container">
-    <header class="page-header">
-        <div class="header-content">
-            <h1>{{ isEditMode ? '✏️ Editar Usuario' : '➕ Crear Nuevo Usuario' }}</h1>
-            <p>{{ isEditMode ? 'Modifica la información del usuario seleccionado' : 'Completa el formulario para agregar
-                un usuario al sistema' }}</p>
+<!-- Sidebar Menu - Fijo y siempre visible -->
+<aside class="sidebar-menu" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+        <h2>Menú Admin</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a (click)="navigateTo('/admin/home')"><mat-icon class="icon">home</mat-icon> Dashboard</a></li>
+            <li><a (click)="navigateTo('/usuarios')" class="active"><mat-icon class="icon">people</mat-icon>
+                    Usuarios</a></li>
+            <li><a (click)="navigateTo('/clientes')"><mat-icon class="icon">business</mat-icon> Clientes</a></li>
+            <li><a (click)="navigateTo('/equipos')"><mat-icon class="icon">construction</mat-icon> Equipos</a></li>
+            <li><a (click)="navigateTo('/cotizaciones')"><mat-icon class="icon">receipt_long</mat-icon> Cotizaciones</a>
+            </li>
+            <li class="divider"></li>
+            <li><a (click)="navigateTo('/configuracion')"><mat-icon class="icon">settings</mat-icon> Configuración</a>
+            </li>
+            <li><a (click)="navigateTo('/logs')"><mat-icon class="icon">list_alt</mat-icon> Logs del Sistema</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar">{{ userName.charAt(0) }}</div>
+            <div class="details">
+                <span class="name">{{ userName }}</span>
+                <span class="role">{{ userRole }}</span>
+            </div>
         </div>
-    </header>
+        <button class="logout-btn" (click)="logout()">
+            <mat-icon>logout</mat-icon> Cerrar Sesión
+        </button>
+    </div>
+</aside>
+<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-    <div class="form-card">
-        <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
-
-            <!-- Success Message -->
-            <div *ngIf="successMsg" class="alert alert-success">
-                <span class="icon">✅</span>
-                {{ successMsg }}
+<div class="main-content-wrapper">
+    <div class="create-user-container">
+        <header class="page-header">
+            <div class="header-content">
+                <button class="menu-toggle-btn" (click)="toggleSidebar()">
+                    <mat-icon>menu</mat-icon>
+                </button>
+                <div>
+                    <h1>{{ isEditMode ? '✏️ Editar Usuario' : '➕ Crear Nuevo Usuario' }}</h1>
+                    <p>{{ isEditMode ? 'Modifica la información del usuario seleccionado' : 'Completa el formulario para
+                        agregar
+                        un usuario al sistema' }}</p>
+                </div>
             </div>
+        </header>
 
-            <!-- Error Message -->
-            <div *ngIf="errorMsg" class="alert alert-error">
-                <span class="icon">⚠️</span>
-                {{ errorMsg }}
-            </div>
+        <div class="form-card">
+            <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
 
-            <div class="form-grid-layout">
-                <!-- Personal Information -->
-                <section class="form-section">
-                    <h3>📋 Información Personal</h3>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="nombre">Nombre <span class="required">*</span></label>
-                            <input id="nombre" type="text" formControlName="nombre" placeholder="Ej: Juan"
-                                [class.error]="f['nombre'].invalid && f['nombre'].touched" />
-                            <span class="error-msg" *ngIf="f['nombre'].touched && f['nombre'].invalid">
-                                {{ getErrorMessage('nombre') }}
-                            </span>
-                        </div>
+                <!-- Success Message -->
+                <div *ngIf="successMsg" class="alert alert-success">
+                    <span class="icon">✅</span>
+                    {{ successMsg }}
+                </div>
 
-                        <div class="form-group">
-                            <label for="apellido">Apellido <span class="required">*</span></label>
-                            <input id="apellido" type="text" formControlName="apellido" placeholder="Ej: Pérez"
-                                [class.error]="f['apellido'].invalid && f['apellido'].touched" />
-                            <span class="error-msg" *ngIf="f['apellido'].touched && f['apellido'].invalid">
-                                {{ getErrorMessage('apellido') }}
-                            </span>
-                        </div>
-                    </div>
+                <!-- Error Message -->
+                <div *ngIf="errorMsg" class="alert alert-error">
+                    <span class="icon">⚠️</span>
+                    {{ errorMsg }}
+                </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="rut">RUT <span class="required">*</span></label>
-                            <input id="rut" type="text" formControlName="rut" placeholder="Ej: 12345678-9"
-                                [class.error]="f['rut'].invalid && f['rut'].touched" />
-                            <span class="error-msg" *ngIf="f['rut'].touched && f['rut'].invalid">
-                                {{ getErrorMessage('rut') }}
-                            </span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="telefono">Teléfono</label>
-                            <input id="telefono" type="tel" formControlName="telefono" placeholder="Ej: +56912345678"
-                                [class.error]="f['telefono'].invalid && f['telefono'].touched" />
-                            <span class="error-msg" *ngIf="f['telefono'].touched && f['telefono'].invalid">
-                                {{ getErrorMessage('telefono') }}
-                            </span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Account Information -->
-                <section class="form-section">
-                    <h3>💼 Información de Cuenta</h3>
-                    <div class="form-row">
-                        <div class="form-group full-width">
-                            <label for="email">Email <span class="required">*</span></label>
-                            <input id="email" type="email" formControlName="email" placeholder="usuario@ejemplo.com"
-                                [class.error]="f['email'].invalid && f['email'].touched" />
-                            <span class="error-msg" *ngIf="f['email'].touched && f['email'].invalid">
-                                {{ getErrorMessage('email') }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="rol">Rol del Usuario <span class="required">*</span></label>
-                            <select id="rol" formControlName="rol" class="role-select">
-                                <option *ngFor="let role of roles" [value]="role.value">
-                                    {{ role.label }} - {{ role.description }}
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="estado">Estado <span class="required">*</span></label>
-                            <select id="estado" formControlName="estado">
-                                <option value="activo">Activo</option>
-                                <option value="inactivo">Inactivo</option>
-                            </select>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Security Information -->
-                <section class="form-section">
-                    <h3>🔐 Seguridad de la Cuenta</h3>
-                    <div class="form-group">
-                        <label for="nombre_usuario">Nombre de Usuario</label>
-                        <input id="nombre_usuario" type="text" formControlName="nombre_usuario"
-                            placeholder="Se genera automáticamente del email" />
-                        <span class="help-text">Opcional - se generará del email si no se especifica</span>
-                    </div>
-
-                    <div class="checkbox-group">
-                        <label class="checkbox-label">
-                            <input type="checkbox" formControlName="autoGeneratePassword">
-                            Generar contraseña automática
-                        </label>
-                    </div>
-
-                    <div class="password-section" *ngIf="!userForm.get('autoGeneratePassword')?.value">
+                <div class="form-grid-layout">
+                    <!-- Personal Information -->
+                    <section class="form-section">
+                        <h3>📋 Información Personal</h3>
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="password">Contraseña <span class="required"
-                                        *ngIf="!isEditMode">*</span></label>
-                                <div class="password-input">
-                                    <input id="password" [type]="showPassword ? 'text' : 'password'"
-                                        formControlName="password"
-                                        [placeholder]="isEditMode ? 'Dejar en blanco para mantener actual' : 'Mínimo 6 caracteres'"
-                                        [class.error]="f['password'].invalid && f['password'].touched" />
-                                    <button type="button" class="toggle-password"
-                                        (click)="togglePasswordVisibility('password')" tabindex="-1">
-                                        {{ showPassword ? '👁️' : '👁️‍🗨️' }}
-                                    </button>
-                                </div>
-                                <span class="error-msg" *ngIf="f['password'].touched && f['password'].invalid">
-                                    {{ getErrorMessage('password') }}
+                                <label for="nombre">Nombre <span class="required">*</span></label>
+                                <input id="nombre" type="text" formControlName="nombre" placeholder="Ej: Juan"
+                                    [class.error]="f['nombre'].invalid && f['nombre'].touched" />
+                                <span class="error-msg" *ngIf="f['nombre'].touched && f['nombre'].invalid">
+                                    {{ getErrorMessage('nombre') }}
                                 </span>
                             </div>
 
                             <div class="form-group">
-                                <label for="confirmPassword">Confirmar Contraseña <span class="required"
-                                        *ngIf="!isEditMode">*</span></label>
-                                <div class="password-input">
-                                    <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
-                                        formControlName="confirmPassword" placeholder="Repite la contraseña"
-                                        [class.error]="f['confirmPassword'].invalid && f['confirmPassword'].touched" />
-                                    <button type="button" class="toggle-password"
-                                        (click)="togglePasswordVisibility('confirmPassword')" tabindex="-1">
-                                        {{ showConfirmPassword ? '👁️' : '👁️‍🗨️' }}
-                                    </button>
-                                </div>
-                                <span class="error-msg"
-                                    *ngIf="f['confirmPassword'].touched && f['confirmPassword'].invalid">
-                                    {{ getErrorMessage('confirmPassword') }}
+                                <label for="apellido">Apellido <span class="required">*</span></label>
+                                <input id="apellido" type="text" formControlName="apellido" placeholder="Ej: Pérez"
+                                    [class.error]="f['apellido'].invalid && f['apellido'].touched" />
+                                <span class="error-msg" *ngIf="f['apellido'].touched && f['apellido'].invalid">
+                                    {{ getErrorMessage('apellido') }}
                                 </span>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="checkbox-group" *ngIf="!isEditMode">
-                        <label class="checkbox-label">
-                            <input type="checkbox" formControlName="sendCredentials">
-                            Enviar credenciales por correo al usuario
-                        </label>
-                    </div>
-                </section>
-            </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rut">RUT <span class="required">*</span></label>
+                                <input id="rut" type="text" formControlName="rut" placeholder="Ej: 12345678-9"
+                                    [class.error]="f['rut'].invalid && f['rut'].touched" />
+                                <span class="error-msg" *ngIf="f['rut'].touched && f['rut'].invalid">
+                                    {{ getErrorMessage('rut') }}
+                                </span>
+                            </div>
 
-            <!-- Actions -->
-            <div class="form-actions">
-                <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="loading">
-                    ❌ Cancelar
-                </button>
-                <button type="submit" class="btn-primary" [disabled]="loading">
-                    <span *ngIf="!loading">{{ isEditMode ? '💾 Guardar Cambios' : '✅ Crear Usuario' }}</span>
-                    <span *ngIf="loading" class="loading-text">
-                        <span class="spinner-small"></span> {{ isEditMode ? 'Guardando...' : 'Creando...' }}
-                    </span>
-                </button>
-            </div>
-        </form>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input id="telefono" type="tel" formControlName="telefono"
+                                    placeholder="Ej: +56912345678"
+                                    [class.error]="f['telefono'].invalid && f['telefono'].touched" />
+                                <span class="error-msg" *ngIf="f['telefono'].touched && f['telefono'].invalid">
+                                    {{ getErrorMessage('telefono') }}
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Account Information -->
+                    <section class="form-section">
+                        <h3>💼 Información de Cuenta</h3>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="email">Email <span class="required">*</span></label>
+                                <input id="email" type="email" formControlName="email" placeholder="usuario@ejemplo.com"
+                                    [class.error]="f['email'].invalid && f['email'].touched" />
+                                <span class="error-msg" *ngIf="f['email'].touched && f['email'].invalid">
+                                    {{ getErrorMessage('email') }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rol">Rol del Usuario <span class="required">*</span></label>
+                                <select id="rol" formControlName="rol" class="role-select">
+                                    <option *ngFor="let role of roles" [value]="role.value">
+                                        {{ role.label }} - {{ role.description }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="estado">Estado <span class="required">*</span></label>
+                                <select id="estado" formControlName="estado">
+                                    <option value="activo">Activo</option>
+                                    <option value="inactivo">Inactivo</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Security Information -->
+                    <section class="form-section">
+                        <h3>🔐 Seguridad de la Cuenta</h3>
+                        <div class="form-group">
+                            <label for="nombre_usuario">Nombre de Usuario</label>
+                            <input id="nombre_usuario" type="text" formControlName="nombre_usuario"
+                                placeholder="Se genera automáticamente del email" />
+                            <span class="help-text">Opcional - se generará del email si no se especifica</span>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" formControlName="autoGeneratePassword">
+                                Generar contraseña automática
+                            </label>
+                        </div>
+
+                        <div class="password-section" *ngIf="!userForm.get('autoGeneratePassword')?.value">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="password">Contraseña <span class="required"
+                                            *ngIf="!isEditMode">*</span></label>
+                                    <div class="password-input">
+                                        <input id="password" [type]="showPassword ? 'text' : 'password'"
+                                            formControlName="password"
+                                            [placeholder]="isEditMode ? 'Dejar en blanco para mantener actual' : 'Mínimo 6 caracteres'"
+                                            [class.error]="f['password'].invalid && f['password'].touched" />
+                                        <button type="button" class="toggle-password"
+                                            (click)="togglePasswordVisibility('password')" tabindex="-1">
+                                            {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+                                        </button>
+                                    </div>
+                                    <span class="error-msg" *ngIf="f['password'].touched && f['password'].invalid">
+                                        {{ getErrorMessage('password') }}
+                                    </span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="confirmPassword">Confirmar Contraseña <span class="required"
+                                            *ngIf="!isEditMode">*</span></label>
+                                    <div class="password-input">
+                                        <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
+                                            formControlName="confirmPassword" placeholder="Repite la contraseña"
+                                            [class.error]="f['confirmPassword'].invalid && f['confirmPassword'].touched" />
+                                        <button type="button" class="toggle-password"
+                                            (click)="togglePasswordVisibility('confirmPassword')" tabindex="-1">
+                                            {{ showConfirmPassword ? '👁️' : '👁️‍🗨️' }}
+                                        </button>
+                                    </div>
+                                    <span class="error-msg"
+                                        *ngIf="f['confirmPassword'].touched && f['confirmPassword'].invalid">
+                                        {{ getErrorMessage('confirmPassword') }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="checkbox-group" *ngIf="!isEditMode">
+                            <label class="checkbox-label">
+                                <input type="checkbox" formControlName="sendCredentials">
+                                Enviar credenciales por correo al usuario
+                            </label>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="loading">
+                        ❌ Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary" [disabled]="loading">
+                        <span *ngIf="!loading">{{ isEditMode ? '💾 Guardar Cambios' : '✅ Crear Usuario' }}</span>
+                        <span *ngIf="loading" class="loading-text">
+                            <span class="spinner-small"></span> {{ isEditMode ? 'Guardando...' : 'Creando...' }}
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>

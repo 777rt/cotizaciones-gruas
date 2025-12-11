@@ -88,6 +88,12 @@ export const routes: Routes = [
         data: { roles: ['administrador', 'comercial'] }
     },
     {
+        path: 'notifications/config',
+        loadComponent: () => import('./features/notifications/alert-config/alert-config.component').then(m => m.AlertConfigComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador'] }
+    },
+    {
         path: '**',
         redirectTo: 'auth'
     }

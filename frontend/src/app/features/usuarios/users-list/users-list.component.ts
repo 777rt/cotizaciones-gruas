@@ -1,17 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { UsersService, User } from '../services/users.service';
+import { UsersService, User, DashboardStats } from '../services/users.service';
 import { RutFormatPipe } from '../../../shared/pipes/rut-format.pipe';
 import { AuthService } from '../../../auth/services/auth.service';
+import { NgChartsModule } from 'ng2-charts';
+import { ChartConfiguration, ChartOptions } from 'chart.js';
 
 @Component({
     selector: 'app-users-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, RutFormatPipe, MatIconModule],
+    imports: [CommonModule, RouterModule, RutFormatPipe, MatIconModule, NgChartsModule],
     templateUrl: './users-list.component.html',
-    styleUrls: ['./users-list.component.css']
+    styleUrls: ['./users-list.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UsersListComponent implements OnInit {
     users: User[] = [];
@@ -36,7 +39,77 @@ export class UsersListComponent implements OnInit {
     totalPages = 0;
     pagesArray: number[] = [];
 
-    // Stats
+    // Stats & Charts
+    dashboardStats: DashboardStats | null = null;
+    currentView: 'list' | 'stats' = 'stats'; // Default to stats view as requested
+
+    public trendChartData: ChartConfiguration<'line'>['data'] = {
+        labels: [],
+        datasets: [
+            {
+                data: [],
+                label: 'Nuevos Usuarios',
+                fill: true,
+                tension: 0.4,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                pointBackgroundColor: '#2563eb',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#2563eb'
+            }
+        ]
+    };
+    public trendChartOptions: ChartOptions<'line'> = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: '#f3f4f6'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    };
+
+    public distributionChartData: ChartConfiguration<'doughnut'>['data'] = {
+        labels: ['Nuevos (Último Mes)', 'Recurrentes'],
+        datasets: [
+            {
+                data: [0, 0],
+                backgroundColor: ['#f59e0b', '#10b981'],
+                hoverBackgroundColor: ['#d97706', '#059669'],
+                borderWidth: 0
+            }
+        ]
+    };
+    public distributionChartOptions: ChartOptions<'doughnut'> = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    usePointStyle: true,
+                    padding: 20
+                }
+            }
+        }
+    };
+
+    // Old simple stats (can keep or remove, but keeping for list summary if needed)
     stats = {
         total: 0,
         active: 0,
@@ -70,23 +143,28 @@ export class UsersListComponent implements OnInit {
     constructor(
         private usersService: UsersService,
         private router: Router,
-        private authService: AuthService
+        private authService: AuthService,
+        private cdr: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
         this.loadUsers();
+        this.loadDashboardStats();
         const user = this.authService.currentUserValue;
         this.userName = user?.nombre_usuario || 'Usuario';
         this.userRole = user?.rol || '';
+        this.cdr.markForCheck();
     }
 
     toggleSidebar() {
         this.sidebarOpen = !this.sidebarOpen;
+        this.cdr.markForCheck();
     }
 
     navigateTo(route: string) {
         this.router.navigate([route]);
         this.sidebarOpen = false;
+        this.cdr.markForCheck();
     }
 
     logout() {
@@ -96,19 +174,52 @@ export class UsersListComponent implements OnInit {
 
     loadUsers(): void {
         this.loading = true;
+        this.cdr.markForCheck();
         this.usersService.getAll().subscribe({
             next: (users) => {
                 this.users = users;
                 this.calculateStats();
                 this.applyFilters();
                 this.loading = false;
+                this.cdr.markForCheck();
             },
             error: (error) => {
                 console.error('Error loading users:', error);
                 this.showToast('Error al cargar usuarios', 'error');
                 this.loading = false;
+                this.cdr.markForCheck();
             }
         });
+    }
+
+    loadDashboardStats() {
+        this.usersService.getDashboardStats().subscribe({
+            next: (data) => {
+                this.dashboardStats = data;
+                this.updateCharts(data);
+                this.cdr.markForCheck();
+            },
+            error: (err) => console.error('Error loading stats', err)
+        });
+    }
+
+    updateCharts(data: DashboardStats) {
+        if (!data) return;
+
+        // Defer chart update significantly to unblock initial render/sidebar
+        setTimeout(() => {
+            if (data.trendData) {
+                this.trendChartData.labels = data.trendData.map(d => d.month);
+                this.trendChartData.datasets[0].data = data.trendData.map(d => +d.count);
+                this.trendChartData = { ...this.trendChartData };
+            }
+
+            if (data.newVsRecurring) {
+                this.distributionChartData.datasets[0].data = [data.newVsRecurring.new, data.newVsRecurring.recurring];
+                this.distributionChartData = { ...this.distributionChartData };
+            }
+            this.cdr.markForCheck();
+        }, 300);
     }
 
     calculateStats(): void {
@@ -274,13 +385,29 @@ export class UsersListComponent implements OnInit {
         }
     }
 
+    deleteUser(user: User): void {
+        if (confirm(`⚠️ ADVERTENCIA: ¿Estás seguro de ELIMINAR PERMANENTEMENTE al usuario ${user.nombre} ${user.apellido}?\n\nEsta acción NO se puede deshacer.\n\nSi solo quieres desactivar temporalmente, usa el botón de desactivar.`)) {
+            this.usersService.delete(user.id).subscribe({
+                next: () => {
+                    this.showToast('Usuario eliminado permanentemente');
+                    this.loadUsers();
+                },
+                error: (err) => {
+                    console.error('Error eliminando usuario:', err);
+                    this.showToast('Error al eliminar usuario', 'error');
+                }
+            });
+        }
+    }
+
     // Helpers
     getRoleBadgeClass(rol: string): string {
         const roleMap: { [key: string]: string } = {
             'administrador': 'badge-admin',
+            'moderador': 'badge-management',
+            'usuario_estandar': 'badge-operator',
             'comercial': 'badge-commercial',
-            'tecnico': 'badge-technical',
-            'finanzas': 'badge-finance',
+            'finanzas_contabilidad': 'badge-finance',
             'gerencia': 'badge-management',
             'logistica': 'badge-logistics',
             'prevencion': 'badge-prevention',
@@ -301,5 +428,8 @@ export class UsersListComponent implements OnInit {
     }
 
 
+    switchView(view: 'list' | 'stats'): void {
+        this.currentView = view;
+    }
 }
 

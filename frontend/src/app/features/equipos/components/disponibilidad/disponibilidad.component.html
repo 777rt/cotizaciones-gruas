@@ -31,9 +31,11 @@
 </aside>
 
 <!-- Main Content -->
-<main class="main-content" [class.sidebar-open]="sidebarOpen">
+<main class="main-content">
     <header class="top-header">
-        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+        <button class="menu-toggle-btn" (click)="toggleSidebar()">
+            <mat-icon>menu</mat-icon>
+        </button>
         <div class="header-title">
             <h1><mat-icon>map</mat-icon> Disponibilidad y Ubicación</h1>
             <p class="subtitle">Gestión de ubicaciones y eventos de equipos</p>

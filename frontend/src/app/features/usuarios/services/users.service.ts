@@ -40,6 +40,21 @@ export interface UpdateUserRequest {
     estado?: 'activo' | 'inactivo' | string;
 }
 
+export interface DashboardStats {
+    totalUsers: number;
+    activeUsers: {
+        daily: number;
+        weekly: number;
+        monthly: number;
+    };
+    growthRate: number;
+    newVsRecurring: {
+        new: number;
+        recurring: number;
+    };
+    trendData: { month: string; count: number }[];
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -85,5 +100,9 @@ export class UsersService {
 
     resetPassword(id: number, password?: string): Observable<User> {
         return this.http.patch<User>(`${this.apiUrl}/${id}/reset-password`, { password });
+    }
+
+    getDashboardStats(): Observable<DashboardStats> {
+        return this.http.get<DashboardStats>(`${this.apiUrl}/dashboard-stats`);
     }
 }

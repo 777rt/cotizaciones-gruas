@@ -17,13 +17,10 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule, MatIconModule, EquipoConfiguracionViewComponent, DragDropModule],
   template: `
-    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
-
     <!-- Sidebar Menu -->
     <aside class="sidebar-menu" [class.open]="sidebarOpen">
         <div class="sidebar-header">
             <h2>Menú Admin</h2>
-            <button class="close-btn" (click)="toggleSidebar()">×</button>
         </div>
         <nav class="sidebar-nav">
             <ul>
@@ -48,12 +45,19 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
             <button class="logout-btn" (click)="logout()">Cerrar sesión</button>
         </div>
     </aside>
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-    <!-- Main Content -->
-    <main class="main-content" [class.sidebar-open]="sidebarOpen">
+    <div class="main-content-wrapper">
         <header class="top-header">
-            <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
-            <h1>Equipos</h1>
+            <div class="header-left">
+                <button class="menu-toggle-btn" (click)="toggleSidebar()">
+                    <mat-icon>menu</mat-icon>
+                </button>
+                <div>
+                    <h1>Equipos</h1>
+                    <p>Gestión de flota y estado</p>
+                </div>
+            </div>
             <div class="header-actions">
                 <button class="btn-secondary" (click)="navigateTo('/equipos/disponibilidad')">
                     <mat-icon>map</mat-icon> Disponibilidad y Ubicación
@@ -64,14 +68,12 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
             </div>
         </header>
 
-        <!-- Mensaje de alerta -->
         <div class="alert" *ngIf="alertMessage" [class.success]="alertType === 'success'" [class.error]="alertType === 'error'">
             {{ alertMessage }}
             <button class="alert-close" (click)="closeAlert()">×</button>
         </div>
 
         <section class="content-section">
-            <!-- Filtros -->
             <div class="filters-card">
                 <div class="filter-row">
                     <div class="filter-group">
@@ -98,13 +100,14 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                 </div>
             </div>
 
-            <!-- Tabla -->
             <div class="table-card">
                 <div class="table-header">
                     <h2>Listado de Equipos</h2>
                     <span class="total-count">Total: {{ total }}</span>
                 </div>
+
                 <div class="loading" *ngIf="loading">Cargando equipos...</div>
+
                 <div class="table-container" *ngIf="!loading">
                     <table class="data-table">
                         <thead>
@@ -112,8 +115,8 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                                 <th>ID</th>
                                 <th>Nombre</th>
                                 <th>Tipo</th>
-                                <th>Altura Máx (m)</th>
-                                <th>Capacidad Máx (t)</th>
+                                <th>Altura Máx(m)</th>
+                                <th>Capacidad Máx(t)</th>
                                 <th>Estado</th>
                                 <th>Acciones</th>
                             </tr>
@@ -127,8 +130,8 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                                         {{ getTipoLabel(equipo.tipo) }}
                                     </span>
                                 </td>
-                                <td class="number">{{ equipo.alturaMax | number:'1.2-2' }} m</td>
-                                <td class="number">{{ equipo.capacidadMax | number:'1.2-2' }} t</td>
+                                <td class="number">{{ equipo.alturaMax | number: '1.2-2' }} m</td>
+                                <td class="number">{{ equipo.capacidadMax | number: '1.2-2' }} t</td>
                                 <td>
                                     <span class="status-badge" [class]="'status-' + equipo.estado.toLowerCase()">
                                         {{ getEstadoLabel(equipo.estado) }}
@@ -144,7 +147,7 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                                     <button class="btn-icon btn-edit" (click)="editEquipo(equipo.id)" title="Editar">
                                         <mat-icon>edit</mat-icon>
                                     </button>
-                                    <button class="btn-icon btn-status" (click)="toggleStatus(equipo)" 
+                                    <button class="btn-icon btn-status" (click)="toggleStatus(equipo)"
                                             [title]="equipo.estado === 'OPERATIVA' ? 'Dar de Baja' : 'Activar'"
                                             [class.active]="equipo.estado === 'OPERATIVA'">
                                         <mat-icon>{{ equipo.estado === 'OPERATIVA' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
@@ -156,6 +159,7 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                             </tr>
                         </tbody>
                     </table>
+
                     <div *ngIf="equipos.length === 0" class="no-data">
                         <mat-icon>construction</mat-icon>
                         <p>No se encontraron equipos</p>
@@ -163,7 +167,6 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                     </div>
                 </div>
 
-                <!-- Paginación -->
                 <div class="pagination" *ngIf="total > 0">
                     <div class="pagination-info">
                         Mostrando {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, total) }} de {{ total }}
@@ -173,7 +176,7 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                             <mat-icon>chevron_left</mat-icon>
                         </button>
                         <span class="page-numbers">
-                            <button *ngFor="let page of getPageNumbers()" 
+                            <button *ngFor="let page of getPageNumbers()"
                                     [class.active]="page === currentPage"
                                     (click)="goToPage(page)">{{ page }}</button>
                         </span>
@@ -184,7 +187,7 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                 </div>
             </div>
         </section>
-    </main>
+    </div>
 
     <!-- Modal de Mantenimientos (Kanban) -->
     <div class="modal-backdrop" *ngIf="showMaintenanceModal" (click)="closeMaintenanceModal()"></div>
@@ -200,23 +203,23 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
             <button class="modal-close" (click)="closeMaintenanceModal()">×</button>
         </div>
         <div class="modal-body maintenance-body">
-             <div class="kanban-section">
+            <div class="kanban-section">
                 <div class="kanban-actions">
-                     <div class="stats-summary">
+                    <div class="stats-summary">
                         <div class="stat-pill pending">
                             <span class="dot"></span> {{ getMantenimientosByEstado('PENDIENTE').length }} Pendientes
                         </div>
                         <div class="stat-pill process">
                             <span class="dot"></span> {{ getMantenimientosByEstado('EN_CURSO').length }} En Proceso
                         </div>
-                     </div>
+                    </div>
                     <button class="btn-primary" (click)="addMantenimiento()">
                         <mat-icon>add_circle</mat-icon> Nuevo Mantenimiento
                     </button>
                 </div>
-                
+
                 <div class="kanban-board premium-board" cdkDropListGroup>
-                    <!-- Column: Pendiente -->
+                    <!-- Pendiente -->
                     <div class="kanban-column">
                         <div class="column-header-card status-pendiente">
                             <div class="col-title">Pendiente</div>
@@ -244,7 +247,7 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                         </div>
                     </div>
 
-                    <!-- Column: En Proceso -->
+                    <!-- En Proceso -->
                     <div class="kanban-column">
                         <div class="column-header-card status-proceso">
                             <div class="col-title">En Proceso</div>
@@ -265,21 +268,21 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                                             {{ item.fechaProgramada | date:'dd MMM yyyy' }}
                                         </div>
                                     </div>
-                            </div>
+                                </div>
                             </div>
                             <div class="empty-column-state" *ngIf="getMantenimientosByEstado('EN_CURSO').length === 0">
                                 Nada en proceso
                             </div>
-                         </div>
+                        </div>
                     </div>
 
-                    <!-- Columna Completado -->
+                    <!-- Completado -->
                     <div class="kanban-column">
                         <div class="column-header-card status-completado">
                             <div class="col-title">Completado</div>
                             <div class="col-count">{{ getMantenimientosByEstado('COMPLETADO').length }}</div>
                         </div>
-                         <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('COMPLETADO')" (cdkDropListDropped)="onDrop($event, 'COMPLETADO')">
+                        <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('COMPLETADO')" (cdkDropListDropped)="onDrop($event, 'COMPLETADO')">
                             <div class="kanban-card premium-card completed" *ngFor="let item of getMantenimientosByEstado('COMPLETADO')" cdkDrag [cdkDragData]="item">
                                 <div class="card-status-line completed"></div>
                                 <div class="card-content">
@@ -295,28 +298,14 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                                     </div>
                                 </div>
                             </div>
-                             <div class="kanban-card premium-card overdue" *ngFor="let item of getMantenimientosByEstado('VENCIDO')" cdkDrag [cdkDragData]="item">
-                                <div class="card-status-line overdue"></div>
-                                <div class="card-content">
-                                    <div class="card-top">
-                                        <span class="card-type-badge warning">VENCIDO</span>
-                                        <mat-icon class="warning-icon">warning</mat-icon>
-                                    </div>
-                                    <div class="card-desc">{{ item.tipo }}</div>
-                                    <div class="card-footer">
-                                        <div class="date-tag warning">
-                                            <mat-icon>event_busy</mat-icon>
-                                            {{ item.fechaProgramada | date:'dd MMM yyyy' }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                         </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Modal de Confirmación de Eliminación -->
     <div class="modal" *ngIf="showDeleteModal">
         <div class="modal-header">
             <h3>Confirmar Eliminación</h3>
@@ -365,11 +354,11 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                 </div>
                 <div class="detail-item">
                     <label>Altura Máxima</label>
-                    <span>{{ selectedEquipo.alturaMax | number:'1.2-2' }} metros</span>
+                    <span>{{ selectedEquipo.alturaMax | number: '1.2-2' }} metros</span>
                 </div>
                 <div class="detail-item">
                     <label>Capacidad Máxima</label>
-                    <span>{{ selectedEquipo.capacidadMax | number:'1.2-2' }} toneladas</span>
+                    <span>{{ selectedEquipo.capacidadMax | number: '1.2-2' }} toneladas</span>
                 </div>
                 <div class="detail-item full-width" *ngIf="selectedEquipo.descripcion">
                     <label>Descripción</label>
@@ -389,64 +378,20 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                 </div>
             </div>
 
-            <!-- Sección de Configuración Técnica -->
             <div class="config-section">
                 <h3>Configuración Técnica</h3>
                 <app-equipo-configuracion-view [equipoId]="selectedEquipo.id"></app-equipo-configuracion-view>
             </div>
 
-            <!-- Kanban de Mantenimiento -->
-            <div class="kanban-section">
-                <div class="kanban-header">
-                    <h3>Mantenimientos y Certificaciones</h3>
-                    <button class="btn-primary btn-sm" (click)="addMantenimiento()">
-                        <mat-icon>add</mat-icon> Nuevo
-                    </button>
-                </div>
-                <div class="kanban-board">
-                    <div class="kanban-column">
-                        <div class="column-header status-pendiente">Pendiente</div>
-                        <div class="kanban-items">
-                            <div class="kanban-card" *ngFor="let item of getMantenimientosByEstado('PENDIENTE')" (click)="editMantenimiento(item)">
-                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
-                                <div class="card-date" *ngIf="item.fechaProgramada">Prog: {{ item.fechaProgramada | date:'dd/MM' }}</div>
-                                <div class="card-obs" *ngIf="item.observaciones">{{ item.observaciones }}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="kanban-column">
-                        <div class="column-header status-proceso">En Proceso</div>
-                         <div class="kanban-items">
-                            <div class="kanban-card" *ngFor="let item of getMantenimientosByEstado('EN_CURSO')" (click)="editMantenimiento(item)">
-                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
-                                <div class="card-date" *ngIf="item.fechaProgramada">Prog: {{ item.fechaProgramada | date:'dd/MM' }}</div>
-                            </div>
-                         </div>
-                    </div>
-                    <div class="kanban-column">
-                        <div class="column-header status-completado">Completado/Vencido</div>
-                         <div class="kanban-items">
-                            <div class="kanban-card" *ngFor="let item of getMantenimientosByEstado('COMPLETADO')" (click)="editMantenimiento(item)">
-                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
-                                <div class="card-date" *ngIf="item.fechaRealizada">Real: {{ item.fechaRealizada | date:'dd/MM' }}</div>
-                            </div>
-                             <div class="kanban-card overdue" *ngFor="let item of getMantenimientosByEstado('VENCIDO')" (click)="editMantenimiento(item)">
-                                <div class="card-type" [class]="item.tipo">{{ item.tipo }}</div>
-                                <div class="card-date">Vencido: {{ item.fechaProgramada | date:'dd/MM' }}</div>
-                            </div>
-                         </div>
-                    </div>
-                </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeDetailModal()">Cerrar</button>
+                <button class="btn-primary" (click)="editEquipo(selectedEquipo.id); closeDetailModal()">
+                    <mat-icon>edit</mat-icon> Editar Equipo
+                </button>
             </div>
         </div>
-        <div class="modal-footer">
-            <button class="btn-secondary" (click)="closeDetailModal()">Cerrar</button>
-            <button class="btn-primary" (click)="editEquipo(selectedEquipo.id); closeDetailModal()">
-                <mat-icon>edit</mat-icon> Editar Equipo
-            </button>
-        </div>
     </div>
-  `,
+    `,
   styleUrls: ['./equipo-list.component.css']
 })
 export class EquipoListComponent implements OnInit {
@@ -641,7 +586,7 @@ export class EquipoListComponent implements OnInit {
         if (this.selectedEquipo) {
           this.loadMantenimientos(this.selectedEquipo.id);
         }
-        this.showAlert(`Mantenimiento movido a ${this.getMantenimientoEstadoLabel(newStatus)}`, 'success');
+        this.showAlert(`Mantenimiento movido a ${this.getMantenimientoEstadoLabel(newStatus)} `, 'success');
       },
       error: (error) => {
         console.error('Error al actualizar mantenimiento:', error);

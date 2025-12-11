@@ -1,13 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { UsersService, CreateUserRequest, UpdateUserRequest } from '../services/users.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
     selector: 'app-create-user',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, RouterModule, MatIconModule],
     templateUrl: './create-user.component.html',
     styleUrls: ['./create-user.component.css']
 })
@@ -23,6 +25,8 @@ export class CreateUserComponent implements OnInit {
 
     roles = [
         { value: 'administrador', label: 'Administrador', description: 'Acceso completo al sistema' },
+        { value: 'moderador', label: 'Moderador', description: 'Supervisión y gestión limitada' },
+        { value: 'usuario_estandar', label: 'Usuario Estándar', description: 'Acceso básico de consulta' },
         { value: 'comercial', label: 'Comercial', description: 'Gestión de cotizaciones y clientes' },
         { value: 'oficina_tecnica', label: 'Oficina Técnica', description: 'Documentación y soporte técnico' },
         { value: 'logistica', label: 'Logística', description: 'Coordinación de equipos y flotas' },
@@ -32,14 +36,26 @@ export class CreateUserComponent implements OnInit {
         { value: 'facturacion', label: 'Facturación', description: 'Emisión de documentos tributarios' }
     ];
 
+    // Sidebar properties
+    userName = '';
+    userRole = '';
+    sidebarOpen = false;
+
     constructor(
         private fb: FormBuilder,
         private usersService: UsersService,
         private router: Router,
-        private route: ActivatedRoute
+        private route: ActivatedRoute,
+        private authService: AuthService // Injected manually, assuming imports are correct (see next step)
     ) { }
 
     ngOnInit(): void {
+        const user = this.authService.currentUserValue;
+        if (user) {
+            this.userName = user.nombre || user.email || 'Usuario';
+            this.userRole = user.rol || 'Sin rol';
+        }
+
         this.initForm();
         this.route.paramMap.subscribe(params => {
             const id = params.get('id');
@@ -49,6 +65,19 @@ export class CreateUserComponent implements OnInit {
                 this.loadUser(this.userId);
             }
         });
+    }
+
+    toggleSidebar() {
+        this.sidebarOpen = !this.sidebarOpen;
+    }
+
+    logout() {
+        this.authService.logout();
+        this.router.navigate(['/login']);
+    }
+
+    navigateTo(route: string) {
+        this.router.navigate([route]);
     }
 
     initForm(): void {

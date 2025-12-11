@@ -1,0 +1,121 @@
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <h1>Dashboard - Panel de Control</h1>
+        <div class="user-info">
+            <div class="user-details">
+                <span class="user-name">{{ userName }}</span>
+                <span class="user-role">{{ userRole }}</span>
+            </div>
+            <button (click)="logout()" class="btn-logout">
+                <mat-icon>logout</mat-icon>
+                Cerrar Sesión
+            </button>
+        </div>
+    </header>
+
+    <main class="dashboard-content">
+
+        <!-- User Stats Section -->
+        <section>
+            <div class="stats-grid">
+                <!-- Total Users -->
+                <div class="stat-card total" (click)="navigateToUsers()"
+                    [class.clickable]="userRole === 'administrador'">
+                    <div class="stat-icon">
+                        <mat-icon>group</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Usuarios</h3>
+                        <p class="stat-value">{{ stats?.totalUsers || 0 | number }}</p>
+                        <span class="stat-sub">Registrados</span>
+                    </div>
+                </div>
+
+                <!-- Active Users (Daily) -->
+                <div class="stat-card active" (click)="navigateToUsers()"
+                    [class.clickable]="userRole === 'administrador'">
+                    <div class="stat-icon">
+                        <mat-icon>verified_user</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Activos (Hoy)</h3>
+                        <p class="stat-value">{{ stats?.activeUsers?.daily || 0 | number }}</p>
+                        <span class="stat-sub">
+                            {{ stats?.activeUsers?.weekly || 0 | number }} (Semana) | {{ stats?.activeUsers?.monthly ||
+                            0 | number }} (Mes)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Growth Rate -->
+                <div class="stat-card growth">
+                    <div class="stat-icon">
+                        <mat-icon>trending_up</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Crecimiento</h3>
+                        <p class="stat-value">{{ stats?.growthRate || 0 | number:'1.1-1' }}%</p>
+                        <span class="stat-sub">Último mes</span>
+                    </div>
+                </div>
+
+                <!-- New vs Recurring -->
+                <div class="stat-card recurring">
+                    <div class="stat-icon">
+                        <mat-icon>sync_alt</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Nuevos vs Recur.</h3>
+                        <p class="stat-value">{{ stats?.newVsRecurring?.new || 0 | number }} <span
+                                style="font-size: 16px; color: #9ca3af; font-weight: normal;">/</span> {{
+                            stats?.newVsRecurring?.recurring || 0 | number }}</p>
+                        <span class="stat-sub">Fidelidad</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <div class="chart-card trend-chart">
+                <h3>Tendencia de Adopción (Últimos 6 Meses)</h3>
+                <div class="chart-wrapper">
+                    <canvas baseChart [data]="trendChartData" [options]="trendChartOptions" [type]="'line'">
+                    </canvas>
+                </div>
+            </div>
+
+            <div class="chart-card distribution-chart">
+                <h3>Usuarios Nuevos vs Recurrentes</h3>
+                <div class="chart-wrapper">
+                    <canvas baseChart [data]="distributionChartData" [options]="distributionChartOptions"
+                        [type]="'doughnut'">
+                    </canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- AQUI CIERRA CHARTS GRID -->
+
+        <!-- Recent Activity Logs -->
+        <section class="activity-logs-section" *ngIf="recentLogs.length > 0">
+            <h2><mat-icon>history</mat-icon> Registro de Actividad Reciente</h2>
+            <div class="logs-container">
+                <div class="log-item" *ngFor="let log of recentLogs">
+                    <div class="log-header">
+                        <span class="user-info-log">
+                            <span class="avatar-placeholder">{{ (log.usuario?.nombre || 'S')[0] | uppercase }}</span>
+                            <strong>{{ log.usuario?.nombre_usuario || 'Sistema' }}</strong>
+                        </span>
+                        <span class="log-date">{{ log.fecha | date:'medium' }}</span>
+                    </div>
+                    <div class="log-content">
+                        <span class="log-action">{{ log.accion }}</span>
+                        <span class="log-details">{{ log.detalles }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>

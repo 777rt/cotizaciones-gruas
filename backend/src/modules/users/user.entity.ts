@@ -33,6 +33,8 @@ export class User {
     type: 'enum',
     enum: [
       'administrador',
+      'moderador',
+      'usuario_estandar',
       'comercial',
       'oficina_tecnica',
       'logistica',
@@ -53,6 +55,31 @@ export class User {
 
   @CreateDateColumn({ name: 'creado_en' })
   creadoEn: Date;
+
+  @Column({ name: 'ultimo_login', type: 'timestamp', nullable: true })
+  ultimoLogin: Date;
+
+  // Campos de seguridad de contraseña
+  @Column({ name: 'password_reset_token', nullable: true })
+  passwordResetToken: string;
+
+  @Column({ name: 'password_reset_expires', type: 'timestamp', nullable: true })
+  passwordResetExpires: Date;
+
+  @Column({ name: 'debe_cambiar_password', default: false })
+  debeCambiarPassword: boolean;
+
+  @Column({ name: 'es_password_temporal', default: false })
+  esPasswordTemporal: boolean;
+
+  @Column({ name: 'ultimo_cambio_password', type: 'timestamp', nullable: true })
+  ultimoCambioPassword: Date;
+
+  @Column({ name: 'intentos_fallidos', default: 0 })
+  intentosFallidos: number;
+
+  @Column({ name: 'bloqueado_hasta', type: 'timestamp', nullable: true })
+  bloqueadoHasta: Date;
 
   @UpdateDateColumn({ name: 'actualizado_en' })
   actualizadoEn: Date;

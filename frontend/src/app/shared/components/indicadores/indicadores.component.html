@@ -13,17 +13,60 @@
 
         <!-- Scorecards -->
         <div class="scorecards" *ngIf="!isLoading && !error && currentValues">
+            <!-- UF Card -->
             <div class="scorecard uf">
-                <div class="scorecard-label">UF {{ currentValues.ufDate | date:'dd/MM' }}</div>
-                <div class="scorecard-value">{{ currentValues.uf | currency:'CLP':'symbol':'1.2-2' }}</div>
+                <div class="scorecard-header">
+                    <div class="scorecard-label">UF {{ currentValues.uf.date | date:'dd/MM' }}</div>
+                    <div class="change-badge" [class.positive]="currentValues.uf.change >= 0"
+                        [class.negative]="currentValues.uf.change < 0">
+                        <span class="trend-arrow">{{ currentValues.uf.change >= 0 ? '▲' : '▼' }}</span>
+                        {{ currentValues.uf.change | number:'1.2-2' }}%
+                    </div>
+                </div>
+                <div class="scorecard-value">{{ currentValues.uf.value | currency:'CLP':'symbol':'1.2-2' }}</div>
+                <div class="sparkline-container">
+                    <svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sparkline-svg">
+                        <path [attr.d]="currentValues.uf.sparkline" fill="none" class="spark-line uf-line" />
+                    </svg>
+                </div>
             </div>
+
+            <!-- Dollar Card -->
             <div class="scorecard dollar">
-                <div class="scorecard-label">Dólar Observado</div>
-                <div class="scorecard-value">{{ currentValues.dollar | currency:'CLP':'symbol':'1.2-2' }}</div>
+                <div class="scorecard-header">
+                    <div class="scorecard-label">Dólar Observado</div>
+                    <div class="change-badge" [class.positive]="currentValues.dollar.change >= 0"
+                        [class.negative]="currentValues.dollar.change < 0">
+                        <span class="trend-arrow">{{ currentValues.dollar.change >= 0 ? '▲' : '▼' }}</span>
+                        {{ currentValues.dollar.change | number:'1.2-2' }}%
+                    </div>
+                </div>
+                <div class="scorecard-value">{{ currentValues.dollar.value | currency:'CLP':'symbol':'1.2-2' }}</div>
+
+                <div class="sparkline-container">
+                    <svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sparkline-svg">
+                        <path [attr.d]="currentValues.dollar.sparkline" fill="none" class="spark-line dollar-line" />
+                    </svg>
+                </div>
             </div>
+
+            <!-- Euro Card -->
             <div class="scorecard euro">
-                <div class="scorecard-label">Euro</div>
-                <div class="scorecard-value">{{ currentValues.euro | currency:'CLP':'symbol':'1.2-2' }}</div>
+                <div class="scorecard-header">
+                    <div class="scorecard-label">Euro</div>
+                    <div class="change-badge" [class.positive]="currentValues.euro.change >= 0"
+                        [class.negative]="currentValues.euro.change < 0">
+                        <span class="trend-arrow">{{ currentValues.euro.change >= 0 ? '▲' : '▼' }}</span>
+                        {{ currentValues.euro.change | number:'1.2-2' }}%
+                    </div>
+                </div>
+                <div class="scorecard-value">{{ currentValues.euro.value | currency:'CLP':'symbol':'1.2-2' }}</div>
+
+                <div class="sparkline-container">
+                    <svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sparkline-svg">
+                        <path [attr.d]="currentValues.euro.sparkline" fill="none" class="spark-line euro-line" />
+                    </svg>
+                </div>
             </div>
         </div>
 

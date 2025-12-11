@@ -5,10 +5,12 @@ import { AuthService, User } from '../../auth/services/auth.service';
 import { AdminDashboardService, DashboardData } from '../services/admin-dashboard.service';
 import { IndicadoresComponent } from '../../shared/components/indicadores/indicadores.component';
 
+import { AlertCenterComponent } from '../../features/notifications/alert-center/alert-center.component';
+
 @Component({
   selector: 'app-home-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule, IndicadoresComponent],
+  imports: [CommonModule, RouterModule, IndicadoresComponent, AlertCenterComponent],
   templateUrl: './home-admin.component.html',
   styleUrls: ['./home-admin.component.css']
 })
