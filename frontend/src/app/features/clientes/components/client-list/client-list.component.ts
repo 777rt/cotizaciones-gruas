@@ -292,8 +292,8 @@ import { AuthService } from '../../../../auth/services/auth.service';
             border-left: 3px solid transparent;
         }
 
-        .sidebar-nav a:hover { background: rgba(61, 130, 219, 0.08); color: var(--primary); border-left-color: var(--primary); }
-        .sidebar-nav a.active { background: rgba(61, 130, 219, 0.12); color: var(--primary); font-weight: 600; border-left-color: var(--primary); }
+        .sidebar-nav a:hover { background: rgba(71, 101, 162, 0.08); color: var(--primary); border-left-color: var(--primary); }
+        .sidebar-nav a.active { background: rgba(71, 101, 162, 0.12); color: var(--primary); font-weight: 600; border-left-color: var(--primary); }
         .sidebar-nav .icon { margin-right: 0.75rem; font-size: 1.2rem; color: var(--text-muted); }
         .sidebar-nav a:hover .icon, .sidebar-nav a.active .icon { color: var(--primary); }
 
@@ -365,7 +365,7 @@ import { AuthService } from '../../../../auth/services/auth.service';
             .menu-toggle-btn { display: flex !important; }
         }
 
-        .menu-toggle-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 12px rgba(61, 130, 219, 0.3)); }
+        .menu-toggle-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 12px rgba(71, 101, 162, 0.3)); }
         .menu-toggle-btn .icon { font-size: 1.5rem; }
         .header-left { display: flex; align-items: center; }
 
@@ -392,7 +392,7 @@ import { AuthService } from '../../../../auth/services/auth.service';
             text-decoration: none;
         }
 
-        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 6px rgba(61, 130, 219, 0.3)); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 6px rgba(71, 101, 162, 0.3)); }
         .btn-primary .icon { color: var(--text-light); }
         .btn-primary mat-icon { color: var(--text-light); font-size: 20px; width: 20px; height: 20px; }
 
@@ -401,7 +401,7 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .search-box { position: relative; display: flex; align-items: center; }
         .search-icon { position: absolute; left: 16px; font-size: 18px; color: var(--text-muted); }
         .search-box input { width: 100%; padding: 12px 16px 12px 44px; border: 1px solid var(--border-light); border-radius: var(--radius-md, 8px); font-size: 14px; background: var(--bg-white); }
-        .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(61, 130, 219, 0.15); }
+        .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(71, 101, 162, 0.15); }
 
         /* Table */
         .clients-table { background: var(--bg-white); border-radius: var(--radius-lg, 12px); box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)); overflow: visible; }
@@ -455,7 +455,7 @@ import { AuthService } from '../../../../auth/services/auth.service';
             border-color: var(--primary);
             color: white;
             transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(61, 130, 219, 0.2);
+            box-shadow: 0 4px 8px rgba(71, 101, 162, 0.2);
         }
         
         .btn-actions mat-icon {

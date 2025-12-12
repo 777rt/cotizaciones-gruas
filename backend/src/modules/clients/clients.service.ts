@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, ForbiddenException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { Client } from './entities/client.entity';
 import { CreateClientDto } from './dtos/create-client.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { UpdateClientDto } from './dtos/update-client.dto';
 import { User } from '../users/user.entity';
 import { isValidRut } from '../../utils/rut.utils';
@@ -45,7 +45,9 @@ export class ClientsService {
   }
 
   async findAll(page: number = 1, limit: number = 10, search?: string): Promise<{ data: Client[]; total: number }> {
-    const skip = (page - 1) * limit;
+    const p = Number(page) || 1;
+    const l = Number(limit) || 10;
+    const skip = (p - 1) * l;
 
     const queryBuilder = this.clientRepository
       .createQueryBuilder('client')
@@ -61,7 +63,7 @@ export class ClientsService {
         'editor.apellido',
       ])
       .skip(skip)
-      .take(limit)
+      .take(l)
       .orderBy('client.createdAt', 'DESC');
 
     if (search) {

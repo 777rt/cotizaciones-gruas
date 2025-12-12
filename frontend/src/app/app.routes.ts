@@ -88,6 +88,30 @@ export const routes: Routes = [
         data: { roles: ['administrador', 'comercial'] }
     },
     {
+        path: 'cotizaciones',
+        loadComponent: () => import('./features/cotizaciones/pages/cotizaciones-list/cotizaciones-list.component').then(m => m.CotizacionesListComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial', 'oficina_tecnica', 'finanzas_contabilidad'] }
+    },
+    {
+        path: 'cotizaciones/nueva',
+        loadComponent: () => import('./features/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial', 'oficina_tecnica'] }
+    },
+    {
+        path: 'cotizaciones/editar/:id',
+        loadComponent: () => import('./features/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial', 'oficina_tecnica'] }
+    },
+    {
+        path: 'cotizaciones/:id',
+        loadComponent: () => import('./features/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial', 'oficina_tecnica', 'finanzas_contabilidad'] }
+    },
+    {
         path: 'notifications/config',
         loadComponent: () => import('./features/notifications/alert-config/alert-config.component').then(m => m.AlertConfigComponent),
         canActivate: [AuthGuard],

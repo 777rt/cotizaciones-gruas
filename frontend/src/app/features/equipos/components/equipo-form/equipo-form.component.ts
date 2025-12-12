@@ -175,8 +175,8 @@ import { AuthService } from '../../../../auth/services/auth.service';
             color: #64748b; text-decoration: none; transition: all 0.2s;
             cursor: pointer; border-left: 3px solid transparent;
         }
-        .sidebar-nav a:hover { background: rgba(61, 130, 219, 0.08); color: #3b82f6; border-left-color: #3b82f6; }
-        .sidebar-nav a.active { background: rgba(61, 130, 219, 0.12); color: #3b82f6; font-weight: 600; border-left-color: #3b82f6; }
+        .sidebar-nav a:hover { background: rgba(71, 101, 162, 0.08); color: #3b82f6; border-left-color: #3b82f6; }
+        .sidebar-nav a.active { background: rgba(71, 101, 162, 0.12); color: #3b82f6; font-weight: 600; border-left-color: #3b82f6; }
         .sidebar-nav .icon { margin-right: 0.75rem; font-size: 1.2rem; }
         .sidebar-nav li.divider { height: 1px; background: #e2e8f0; margin: 1rem 0; }
 
@@ -266,7 +266,7 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .form-group textarea:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(61, 130, 219, 0.15);
+            box-shadow: 0 0 0 3px rgba(71, 101, 162, 0.15);
         }
 
         .form-group .error { display: block; color: var(--danger); font-size: 12px; margin-top: 4px; }

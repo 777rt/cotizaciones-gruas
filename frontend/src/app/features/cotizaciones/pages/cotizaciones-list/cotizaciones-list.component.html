@@ -1,0 +1,319 @@
+<!-- Sidebar Menu - Fijo y siempre visible -->
+<aside class="sidebar-menu" [class.open]="sidebarOpen">
+  <div class="sidebar-header">
+    <h2>Menú Admin</h2>
+  </div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a (click)="navigateTo('/admin/home')"><mat-icon class="icon">dashboard</mat-icon> Dashboard</a></li>
+      <li><a (click)="navigateTo('/usuarios')"><mat-icon class="icon">group</mat-icon> Usuarios</a></li>
+      <li><a (click)="navigateTo('/clientes')"><mat-icon class="icon">business</mat-icon> Clientes</a></li>
+      <li><a (click)="navigateTo('/equipos')"><mat-icon class="icon">precision_manufacturing</mat-icon> Equipos</a></li>
+      <li><a (click)="navigateTo('/cotizaciones')" class="active"><mat-icon class="icon">request_quote</mat-icon>
+          Cotizaciones</a></li>
+      <li class="divider"></li>
+      <li><a (click)="navigateTo('/configuracion')"><mat-icon class="icon">settings</mat-icon> Configuración</a></li>
+      <li><a (click)="navigateTo('/logs')"><mat-icon class="icon">list_alt</mat-icon> Logs del Sistema</a></li>
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="avatar">{{ userName.charAt(0) }}</div>
+      <div class="details">
+        <span class="name">{{ userName }}</span>
+        <span class="role">{{ userRole }}</span>
+      </div>
+    </div>
+    <button class="logout-btn" (click)="logout()">
+      <mat-icon>logout</mat-icon> Cerrar Sesión
+    </button>
+  </div>
+</aside>
+<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+<div class="main-content-wrapper">
+  <div class="cotizaciones-container">
+    <!-- Quick View Dialog -->
+    <ng-template #quickViewDialog>
+      <div class="quick-view-container" *ngIf="selectedCotizacion">
+        <div class="qv-header">
+          <div class="qv-title">
+            <h2>Cotización {{ selectedCotizacion.codigo }}</h2>
+            <span class="badge" [ngClass]="getEstadoClass(selectedCotizacion.estado)">
+              <mat-icon class="badge-icon">{{ getEstadoIcon(selectedCotizacion.estado) }}</mat-icon>
+              {{ getEstadoLabel(selectedCotizacion.estado) }}
+            </span>
+          </div>
+          <button mat-icon-button (click)="closeQuickView()"><mat-icon>close</mat-icon></button>
+        </div>
+
+        <div class="qv-body">
+          <div class="qv-section">
+            <h3>Cliente</h3>
+            <p><strong>{{ selectedCotizacion.cliente?.nombre_fantasia }}</strong></p>
+            <p class="text-muted">{{ selectedCotizacion.cliente?.email || 'Sin email' }}</p>
+          </div>
+
+          <div class="qv-section" *ngIf="selectedCotizacion.obra_id">
+            <h3>Proyecto / Obra</h3>
+            <p>Obra ID: #{{ selectedCotizacion.obra_id }}</p>
+          </div>
+
+          <div class="qv-section grid-2">
+            <div>
+              <h3>Fecha Emisión</h3>
+              <p>{{ selectedCotizacion.fecha_emision | date:'dd/MM/yyyy' }}</p>
+            </div>
+            <div>
+              <h3>Vigencia</h3>
+              <p>{{ selectedCotizacion.fecha_vigencia | date:'dd/MM/yyyy' }}</p>
+            </div>
+          </div>
+
+          <div class="qv-section totals-section">
+            <div class="total-row">
+              <span>Subtotal:</span>
+              <span>{{ selectedCotizacion.subtotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+            <div class="total-row large">
+              <span>Total:</span>
+              <span>{{ selectedCotizacion.total | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="qv-footer">
+          <button mat-button (click)="closeQuickView()">Cerrar</button>
+          <button mat-flat-button color="primary" (click)="navigateToDetail()">
+            Ver Detalle Completo
+          </button>
+        </div>
+      </div>
+    </ng-template>
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-left">
+          <button class="menu-toggle-btn" (click)="toggleSidebar()">
+            <mat-icon>menu</mat-icon>
+          </button>
+          <h1>Cotizaciones</h1>
+        </div>
+        <div class="header-actions">
+          <div class="view-toggles">
+            <button class="toggle-btn" [class.active]="viewMode === 'list'" (click)="toggleView('list')"
+              title="Vista Lista">
+              <mat-icon>table_chart</mat-icon>
+              <span>Lista</span>
+            </button>
+            <button class="toggle-btn" [class.active]="viewMode === 'kanban'" (click)="toggleView('kanban')"
+              title="Vista Kanban">
+              <mat-icon>view_kanban</mat-icon>
+              <span>Kanban</span>
+            </button>
+          </div>
+          <button class="btn btn-primary" routerLink="/cotizaciones/nueva">
+            <mat-icon>add</mat-icon>
+            Nueva Cotización
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filtros-card">
+      <div class="filtros-header">
+        <h3>Filtros</h3>
+        <button class="btn-link" (click)="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+
+      <div class="filtros-grid">
+        <div class="form-group">
+          <label>Buscar</label>
+          <input type="text" class="form-control" placeholder="Código, cliente, RUT..." [(ngModel)]="filtros.search"
+            (keyup.enter)="aplicarFiltros()">
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" [(ngModel)]="filtros.estado" (change)="aplicarFiltros()">
+            <option value="">Todos</option>
+            <option value="draft">Borrador</option>
+            <option value="enviada">Enviada</option>
+            <option value="revision_interna">Rev. Interna</option>
+            <option value="aprobacion_gerencial">Aprob. Gerencial</option>
+            <option value="cliente_revisando">Cliente Rev.</option>
+            <option value="aceptada">Aceptada</option>
+            <option value="cerrada">Cerrada</option>
+            <option value="perdida">Perdida</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha Desde</label>
+          <input type="date" class="form-control" [(ngModel)]="filtros.fecha_desde" (change)="aplicarFiltros()">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha Hasta</label>
+          <input type="date" class="form-control" [(ngModel)]="filtros.fecha_hasta" (change)="aplicarFiltros()">
+        </div>
+      </div>
+
+      <div class="filtros-actions">
+        <button class="btn btn-primary" (click)="aplicarFiltros()">
+          <mat-icon>search</mat-icon>
+          Buscar
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Cargando cotizaciones...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger">
+      {{ error }}
+    </div>
+
+    <!-- Lista de Cotizaciones -->
+    <div *ngIf="!loading && !error" class="cotizaciones-list">
+      <div *ngIf="cotizaciones.length === 0" class="empty-state">
+        <mat-icon>description</mat-icon>
+        <h3>No hay cotizaciones</h3>
+        <p>Crea tu primera cotización para comenzar</p>
+        <button class="btn btn-primary" routerLink="/cotizaciones/nueva">
+          <mat-icon>add</mat-icon>
+          Nueva Cotización
+        </button>
+      </div>
+
+      <!-- VISTA LISTA -->
+      <div *ngIf="viewMode === 'list' && cotizaciones.length > 0" class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Cliente</th>
+              <th>Fecha Emisión</th>
+              <th>Fecha Vigencia</th>
+              <th>Estado</th>
+              <th>Subtotal</th>
+              <th>Total</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cotizacion of cotizaciones">
+              <td>
+                <a [routerLink]="['/cotizaciones', cotizacion.id]" class="codigo-link">
+                  {{ cotizacion.codigo }}
+                </a>
+              </td>
+              <td>
+                <div class="cliente-info">
+                  <strong>{{ cotizacion.cliente?.nombre_fantasia || 'Sin cliente' }}</strong>
+                  <small *ngIf="cotizacion.cliente?.rut">{{ cotizacion.cliente.rut }}</small>
+                </div>
+              </td>
+              <td>{{ cotizacion.fecha_emision | date:'dd/MM/yyyy' }}</td>
+              <td>{{ cotizacion.fecha_vigencia | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="badge" [ngClass]="getEstadoClass(cotizacion.estado)">
+                  <mat-icon class="badge-icon">{{ getEstadoIcon(cotizacion.estado) }}</mat-icon>
+                  {{ getEstadoLabel(cotizacion.estado) }}
+                </span>
+              </td>
+              <td class="text-right">${{ cotizacion.subtotal | number:'1.0-0' }}</td>
+              <td class="text-right"><strong>${{ cotizacion.total | number:'1.0-0' }}</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-icon" [routerLink]="['/cotizaciones', cotizacion.id]" title="Ver detalle">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button *ngIf="cotizacion.estado === 'draft' || cotizacion.estado === 'revision_interna'"
+                    class="btn-icon" [routerLink]="['/cotizaciones', cotizacion.id, 'editar']" title="Editar">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button *ngIf="cotizacion.estado === 'draft'" class="btn-icon btn-danger"
+                    (click)="eliminar(cotizacion.id)" title="Eliminar">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- VISTA KANBAN -->
+      <div *ngIf="viewMode === 'kanban' && cotizaciones.length > 0" class="kanban-board-container" cdkDropListGroup>
+        <div class="kanban-column" *ngFor="let column of kanbanColumns">
+          <div class="column-header">
+            <div class="header-top">
+              <div class="header-title-badge">
+                <mat-icon class="column-icon" [style.color]="column.color">{{ getEstadoIcon(column.id) }}</mat-icon>
+                <h3>{{ column.title }}</h3>
+                <span class="count-badge">{{ cotizacionesByStatus[column.id]?.length || 0 }}</span>
+              </div>
+              <button class="btn-icon-tiny" (click)="toggleColumnSearch(column.id)">
+                <mat-icon>search</mat-icon>
+              </button>
+            </div>
+
+            <div class="column-search-box" *ngIf="showColumnSearch[column.id]">
+              <input type="text" placeholder="Buscar en esta etapa..." [(ngModel)]="columnSearch[column.id]"
+                class="search-input-mini" autoFocus>
+            </div>
+
+            <div class="header-summary" *ngIf="!showColumnSearch[column.id]">
+              <span class="total-value">{{ getColumnTotal(column.id) | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+          </div>
+
+          <div class="column-content" cdkDropList [cdkDropListData]="getFilteredList(column.id)" [id]="column.id"
+            (cdkDropListDropped)="drop($event)">
+
+            <div class="kanban-card" *ngFor="let item of getFilteredList(column.id)" cdkDrag [cdkDragData]="item">
+              <div class="card-status-line" [style.background-color]="column.color"></div>
+
+              <div class="card-header">
+                <span class="card-code">{{ item.codigo }}</span>
+                <div class="card-actions-hover">
+                  <button class="btn-icon-tiny" (click)="openQuickView(item, $event)"
+                    title="Vista Rápida"><mat-icon>visibility</mat-icon></button>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <h4 [routerLink]="['/cotizaciones', item.id]">{{ item.cliente?.nombre_fantasia || 'Sin Cliente' }}</h4>
+                <p class="card-project" *ngIf="item.obra_id">Obra #{{ item.obra_id }}</p>
+              </div>
+
+              <div class="card-footer">
+                <div class="footer-left">
+                  <span class="date">{{ item.fecha_emision | date:'dd MMM' }}</span>
+                  <div class="avatar-group">
+                    <div class="avatar-mini" title="{{item.creador?.nombre || 'Usuario'}}">
+                      {{ (item.creador?.nombre_usuario || 'U').charAt(0).toUpperCase() }}
+                    </div>
+                  </div>
+                </div>
+                <div class="footer-right">
+                  <span class="amount">{{ item.total | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+              </div>
+
+              <!-- Custom placeholder -->
+              <div *cdkDragPlaceholder class="custom-placeholder"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

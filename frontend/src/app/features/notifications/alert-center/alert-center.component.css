@@ -157,11 +157,11 @@
 
 .alert-info {
     background: #eff6ff;
-    border-left-color: #3b82f6;
+    border-left-color: var(--primary);
 }
 
 .alert-info .alert-icon {
-    color: #3b82f6;
+    color: var(--primary);
 }
 
 /* Scrollbar */

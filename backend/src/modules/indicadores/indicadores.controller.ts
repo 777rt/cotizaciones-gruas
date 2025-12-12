@@ -5,11 +5,20 @@ import * as https from 'https';
 @Controller('indicadores')
 export class IndicadoresController {
     private apiUrl = 'https://mindicador.cl/api';
+    private cache: { data: any; timestamp: number } | null = null;
+    private cacheTTL = 5 * 60 * 1000; // 5 minutes cache
 
     @Get()
     async getIndicadores() {
         console.log('GET /indicadores call received. Fetching external API...');
-        const timeoutMs = 1500; // 1.5 seconds timeout
+
+        // Check cache first
+        if (this.cache && Date.now() - this.cache.timestamp < this.cacheTTL) {
+            console.log('Returning cached data.');
+            return this.cache.data;
+        }
+
+        const timeoutMs = 10000; // 10 seconds timeout
 
         try {
             const agent = new https.Agent({ rejectUnauthorized: false });
@@ -54,6 +63,12 @@ export class IndicadoresController {
                 uf: (uf?.serie || fallbackUF).slice(0, 30).reverse(),
                 dolar: (dolar?.serie || fallbackDolar).slice(0, 30).reverse(),
                 euro: (euro?.serie || fallbackEuro).slice(0, 30).reverse()
+            };
+
+            // Store in cache
+            this.cache = {
+                data: result,
+                timestamp: Date.now()
             };
 
             console.log('Returning indicators data (real or fallback).');

@@ -8,23 +8,24 @@
    ============================ */
 :root {
     /* Colores corporativos */
-    --primary: #3d82db;
-    --primary-light: #72a8f0;
-    --primary-dark: #2d6bb3;
+    --primary: #4765A2;
+    --primary-light: #6C85B5;
+    --primary-dark: #395182;
 
     /* Blanco y negro corporativo */
     --text-dark: #111;
     --text-light: #fff;
-    --bg-light: #f9f9f9;
+    --bg-light: #f3f4f6;
+    /* Adjusted to be slightly lighter */
     --bg-white: #ffffff;
 
     /* Colores de texto secundarios */
-    --text-muted: #6b7280;
-    --text-secondary: #374151;
+    --text-muted: #85878B;
+    --text-secondary: #4b5563;
 
     /* Bordes */
-    --border-color: #000;
-    --border-light: #e5e7eb;
+    --border-color: #B7B8BA;
+    --border-light: #E6E6E7;
 
     /* Estados */
     --danger: #d32f2f;
@@ -37,7 +38,7 @@
     /* Sombras */
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
     --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 4px 12px rgba(61, 130, 219, 0.3);
+    --shadow-lg: 0 4px 12px rgba(71, 101, 162, 0.3);
 
     /* Bordes redondeados */
     --radius-sm: 4px;
