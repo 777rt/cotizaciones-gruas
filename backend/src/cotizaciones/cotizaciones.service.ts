@@ -9,7 +9,8 @@ import {
     Cotizacion,
     CotizacionHistorial,
     EstadoCotizacion,
-    CotizacionItem
+    CotizacionItem,
+    CotizacionArchivo
 } from './entities';
 import { CotizacionesItemsService } from './cotizaciones-items.service';
 import { EquiposService } from '../modules/equipos/equipos.service';
@@ -27,6 +28,8 @@ export class CotizacionesService {
         private readonly cotizacionesRepository: Repository<Cotizacion>,
         @InjectRepository(CotizacionHistorial)
         private readonly historialRepository: Repository<CotizacionHistorial>,
+        @InjectRepository(CotizacionArchivo)
+        private readonly archivosRepository: Repository<CotizacionArchivo>,
         private readonly equiposService: EquiposService,
 
         private readonly facturacionService: FacturacionService,
@@ -45,15 +48,16 @@ export class CotizacionesService {
 
         // Crear cotización
         const cotizacion = this.cotizacionesRepository.create({
+            validez_dias: dto.validez_dias ?? 30, // Default first
+
+            // Spread del resto de propiedades del DTO
+            ...dto,
+
+            // Sobrescribir/Garantizar valores críticos
             codigo,
             numero,
-            cliente: { id: dto.cliente_id } as any,
-            obra_id: dto.obra_id || null,
-            direccion_obra: dto.direccion_obra || null,
-            contacto_nombre: dto.contacto_nombre || null,
-            contacto_fono: dto.contacto_fono || null,
-            contacto_email: dto.contacto_email || null,
-            tiempo_estimado_arriendo: dto.tiempo_estimado_arriendo || null,
+            cliente: { id: dto.cliente_id },
+            obra_id: dto.obra_id || null, // Usar ID directo ya que no hay relación definida
             fecha_emision: new Date(dto.fecha_emision),
             fecha_vigencia: new Date(dto.fecha_vigencia),
             requiere_factura: dto.requiere_factura ?? true,
@@ -61,15 +65,9 @@ export class CotizacionesService {
             estado: EstadoCotizacion.BORRADOR,
             subtotal: 0,
             total: 0,
-            validez_dias: dto.validez_dias ?? 30,
-            forma_pago: dto.forma_pago,
-            plazo_entrega: dto.plazo_entrega,
-            garantia: dto.garantia,
-            condiciones_adicionales: dto.condiciones_adicionales,
-            observaciones: dto.observaciones,
 
-            // III. Resumen Financiero Comercial y Legal - Usar valores del DTO o defaults
-            moneda: dto.moneda || 'UF', // Default industria
+            // Defaults explícitos si no vienen en DTO
+            moneda: dto.moneda || 'UF',
             revision_precios: dto.revision_precios !== undefined ? dto.revision_precios : true,
             clausula_responsabilidad: dto.clausula_responsabilidad || 'El arrendatario asume total responsabilidad por el cuidado y mantención diaria del equipo. En caso de siniestro, pérdida o robo, deberá indemnizar el 100% del valor de reposición. Cualquier daño por negligencia será de cargo del cliente. Se prohíben reparaciones sin autorización escrita.',
             clausula_penalizaciones: dto.clausula_penalizaciones || 'El incumplimiento en la devolución del equipo generará una multa de 1.5 veces la tarifa diaria por cada día de retraso. El incumplimiento del plan de mantenimiento facultará al Arrendador para ejecutar las labores con cargo al cliente mas un 20% de gastos de administración.',
@@ -78,7 +76,8 @@ export class CotizacionesService {
             etiqueta_interna: dto.etiqueta_interna,
             responsable_firma: dto.responsable_firma,
             notas: dto.notas,
-            creador: { id: usuarioId } as any,
+            requerimientos: dto.requerimientos,
+            creador: { id: usuarioId } as any, // Cast para evitar conflictos estrictos
             precios_bloqueados: false
         });
 
@@ -253,7 +252,8 @@ export class CotizacionesService {
 
         if (equiposIds.length > 0) {
             // 1. Bloqueo Suave (RESERVADO): Al enviar al cliente
-            if (nuevoEstado === EstadoCotizacion.PENDIENTE && estadoAnterior !== EstadoCotizacion.PENDIENTE) {
+            // 1. Bloqueo Suave (RESERVADO): Al enviar al cliente
+            if (nuevoEstado === EstadoCotizacion.GENERADA && estadoAnterior !== EstadoCotizacion.GENERADA) {
                 for (const eqId of equiposIds) {
                     await this.equiposService.actualizarEstadoComercial(eqId, EstadoComercialEquipo.RESERVADO, id);
                 }
@@ -288,9 +288,7 @@ export class CotizacionesService {
             // await this.itemsService.desbloquearStockItems(cotizacion.items); // TODO: Inyectar ItemsService
         }
 
-        if (nuevoEstado === EstadoCotizacion.CONVERTIDA) {
-            // Lógica adicional de ejecución
-        }
+
 
         cotizacion.estado = nuevoEstado; // Actualizamos estado
 
@@ -382,7 +380,8 @@ export class CotizacionesService {
 
         // 1. Validar estado origen
         // Solo permitir versionar si ya fue enviada/revisada.
-        if (![EstadoCotizacion.PENDIENTE, EstadoCotizacion.REVISION, EstadoCotizacion.RECHAZADA].includes(origen.estado)) {
+        // Solo permitir versionar si ya fue enviada/revisada.
+        if (![EstadoCotizacion.GENERADA, EstadoCotizacion.NEGOCIACION, EstadoCotizacion.RECHAZADA].includes(origen.estado)) {
             // Nota: Se podría permitir también en RECHAZADA para "reintentar"
         }
 
@@ -407,7 +406,7 @@ export class CotizacionesService {
             id: undefined, // Nuevo ID
             codigo: nuevoCodigo,
             version: nuevaVersionNum,
-            estado: EstadoCotizacion.REVISION, // Estado inicial de nueva rama
+            estado: EstadoCotizacion.BORRADOR, // Estado inicial de nueva rama
             fecha_emision: new Date(),
             fecha_vigencia: origen.fecha_vigencia, // O renovar?
 
@@ -474,7 +473,7 @@ export class CotizacionesService {
             usuarioId,
             'versionamiento',
             null,
-            EstadoCotizacion.REVISION,
+            EstadoCotizacion.BORRADOR,
             `Versión ${nuevaVersionNum} creada a partir de ${origen.codigo}`
         );
 
@@ -594,11 +593,42 @@ export class CotizacionesService {
 
         // Solo el creador puede editar sus cotizaciones en borrador o revisión
         if (cotizacion.creado_por_id === usuarioId) {
-            return [EstadoCotizacion.BORRADOR, 'borrador'].includes(cotizacion.estado as any);
+            return [EstadoCotizacion.BORRADOR, EstadoCotizacion.OBSERVADA, EstadoCotizacion.NEGOCIACION, 'borrador'].includes(cotizacion.estado as any);
         }
 
         return false;
     }
+
+    /**
+     * Subir archivo adjunto
+     */
+    async uploadArchivo(id: number, file: Express.Multer.File, usuarioId: number): Promise<CotizacionArchivo> {
+        // En Express 5, file.filename es el nombre guardado. En Multer standard también.
+        // Si usamos 'dest' en MulterModule, file.path es la ruta completa.
+
+        const archivo = this.archivosRepository.create({
+            cotizacion: { id } as any,
+            nombre_original: file.originalname,
+            nombre_archivo: file.filename, // Este es el nombre en disco si usamos diskStorage con filename random
+            mimetype: file.mimetype,
+            tamano: file.size,
+            created_by: usuarioId
+        });
+
+        const saved = await this.archivosRepository.save(archivo);
+
+        await this.registrarHistorial(
+            id,
+            usuarioId,
+            'adjunto',
+            null,
+            null,
+            `Archivo adjunto subido: ${file.originalname}`
+        );
+
+        return saved;
+    }
+
     // --- AUTOMATIZACION: Liberación de Reservas ---
     /**
      * CRON: Ejecutar cada hora para verificar cotizaciones vencidas
@@ -612,7 +642,7 @@ export class CotizacionesService {
         const cotizacionesVencidas = await this.cotizacionesRepository
             .createQueryBuilder('cotizacion')
             .leftJoinAndSelect('cotizacion.items', 'items')
-            .where('cotizacion.estado = :estado', { estado: EstadoCotizacion.PENDIENTE })
+            .where('cotizacion.estado = :estado', { estado: EstadoCotizacion.GENERADA })
             .andWhere('cotizacion.fecha_vigencia < :hoy', { hoy })
             .getMany();
 
@@ -641,7 +671,7 @@ export class CotizacionesService {
                 cotizacion.id,
                 1,
                 'vencimiento_automatico',
-                EstadoCotizacion.PENDIENTE,
+                EstadoCotizacion.GENERADA,
                 EstadoCotizacion.VENCIDA,
                 'Cotización vencida automáticamente por fecha de vigencia'
             );
@@ -688,6 +718,16 @@ export class CotizacionesService {
             },
             totalQuotations: total
         };
+    }
+    /**
+     * Obtener versiones de una cotización (mismo número)
+     */
+    async getVersiones(numero: number): Promise<Cotizacion[]> {
+        return this.cotizacionesRepository.find({
+            where: { numero },
+            order: { version: 'DESC' },
+            select: ['id', 'codigo', 'version', 'estado', 'fecha_emision', 'total', 'moneda']
+        });
     }
 }
 

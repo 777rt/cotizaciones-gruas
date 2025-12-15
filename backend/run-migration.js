@@ -50,5 +50,11 @@ async function runSqlFile(filePath) {
 }
 
 // Ejecutar migration
-const migrationPath = path.resolve(__dirname, '../database/12_fix_missing_columns.sql');
+const migrationPath = path.resolve(__dirname, './migrations/add-formalization-fields.sql');
 runSqlFile(migrationPath);
+
+
+
+
+
+

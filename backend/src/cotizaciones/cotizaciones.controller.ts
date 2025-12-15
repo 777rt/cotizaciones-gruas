@@ -10,8 +10,12 @@ import {
     Request,
     UseGuards,
     ParseIntPipe,
-    Patch
+    Patch,
+    UseInterceptors,
+    UploadedFile,
+    BadRequestException
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../modules/auth/guards/jwt-auth.guard';
 import { CotizacionesService } from './cotizaciones.service';
 import { CotizacionesEstadosService } from './cotizaciones-estados.service';
@@ -67,6 +71,13 @@ export class CotizacionesController {
     /**
      * Obtener una cotización por ID
      */
+    @Get(':id/versiones')
+    async getVersiones(@Param('id') id: string) {
+        // Primero obtenemos la cotización para saber su número
+        const current = await this.cotizacionesService.findOne(+id);
+        return this.cotizacionesService.getVersiones(current.numero);
+    }
+
     @Get(':id')
     async findOne(@Param('id', ParseIntPipe) id: number, @Query('includeAll') includeAll?: string) {
         return this.cotizacionesService.findOne(id, includeAll === 'true');
@@ -257,5 +268,21 @@ export class CotizacionesController {
     async compartir(@Param('id', ParseIntPipe) id: number, @Request() req) {
         // TODO: Implementar servicio de compartir
         return { message: 'Enlace generado' };
+    }
+
+    /**
+     * Subir archivo adjunto
+     */
+    @Post(':id/archivos')
+    @UseInterceptors(FileInterceptor('file'))
+    async uploadArchivo(
+        @Param('id', ParseIntPipe) id: number,
+        @UploadedFile() file: Express.Multer.File,
+        @Request() req
+    ) {
+        if (!file) {
+            throw new BadRequestException('No se ha subido ningún archivo');
+        }
+        return this.cotizacionesService.uploadArchivo(id, file, req.user.id);
     }
 }

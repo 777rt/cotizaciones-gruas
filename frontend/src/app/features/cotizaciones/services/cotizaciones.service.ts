@@ -44,6 +44,144 @@ export interface Cotizacion {
     fecha_vencimiento_inspeccion_oca?: string;
     clausula_penalizaciones?: string;
     clausula_sustitucion?: string;
+    requerimientos?: string;
+
+    // Campos técnicos del equipo cotizado
+    tipo_grua?: string;
+    modelo_grua?: string;
+    capacidad_grua?: number;
+    altura_maxima?: number;
+    alcance_maximo?: number;
+    alimentacion?: string;
+    tipo_combustible?: string;
+    potencia_nominal?: number;
+    espacio_montaje?: string;
+    anio_fabricacion?: number;
+    antiguedad_equipo?: number;
+    implementos_adicionales?: string;
+    certificados_tecnicos?: string;
+
+    // Información logística y operativa
+    // Transporte
+    transporte_costo?: number;
+    transporte_plazo?: string;
+    transporte_detalle?: string;
+    transporte_regreso_incluido?: boolean;
+    transporte_recargo_finde?: number;
+
+    // Montaje y desmontaje
+    montaje_costo?: number;
+    desmontaje_costo?: number;
+    montaje_tiempo_estimado?: string;
+    montaje_altura_base?: number;
+    montaje_recargo_altura?: number;
+    montaje_recargo_finde?: number;
+    viaticos_cuadrilla?: number;
+    viaticos_dias?: number;
+
+    // Operador
+    incluye_operador?: boolean;
+    operador_tarifa_diaria?: number;
+    operador_tarifa_mensual?: number;
+    operador_hora_extra_lv?: number;
+    operador_hora_extra_finde?: number;
+    operador_observaciones?: string;
+
+    // Combustible y energía
+    combustible_incluido?: boolean;
+    combustible_observaciones?: string;
+    energia_incluida?: boolean;
+
+    // Desglose de costos y tarifas
+    // Tarifas
+    tarifa_diaria?: number;
+    tarifa_semanal?: number;
+    tarifa_mensual?: number;
+    descuento_semanal?: number;
+    descuento_mensual?: number;
+
+    // Horas extra y recargos
+    hora_extra_lv?: number;
+    hora_extra_sabado?: number;
+    hora_extra_domingo_festivo?: number;
+    tarifa_sabado_manana?: number;
+    recargo_nocturno?: number;
+    recargo_festivo?: number;
+
+    // Seguros
+    seguro_equipo_incluido?: boolean;
+    seguro_operador_incluido?: boolean;
+    seguro_responsabilidad_civil?: number;
+    seguro_observaciones?: string;
+
+    // Extras combustible/energía
+    combustible_costo_estimado?: number;
+    combustible_consumo_diario?: number;
+    generador_electrico_costo?: number;
+
+    // Imprevistos
+    permite_reajuste_tarifa?: boolean;
+    recargo_altura_extra?: number;
+    metros_altura_extra?: number;
+    clausula_reajuste?: string;
+    otros_cargos?: string;
+
+    // Datos Facturación y Legales
+    // Proveedor
+    proveedor_razon_social?: string;
+    proveedor_rut?: string;
+    proveedor_giro?: string;
+    proveedor_direccion?: string;
+    proveedor_telefono?: string;
+    proveedor_email?: string;
+
+    // Cliente Snapshot
+    cliente_rut?: string;
+    cliente_razon_social?: string;
+    cliente_giro?: string;
+    cliente_direccion?: string;
+    cliente_contacto_nombre?: string;
+    cliente_contacto_email?: string;
+    cliente_contacto_fono?: string;
+
+    // Comercial y Legal
+    valores_incluyen_iva?: boolean;
+    cuenta_bancaria_datos?: string;
+    condiciones_pago_detalle?: string;
+    orden_compra_cliente?: string;
+    clausula_arbitraje?: string;
+    clausula_fuerza_mayor?: string;
+    vigencia_texto?: string;
+
+    // Seguridad y Responsabilidades
+    certificacion_maquina_vigente?: boolean;
+    plan_montaje_incluido?: boolean;
+    revision_estructural_terreno?: boolean;
+    certificaciones_adicionales?: string;
+
+    // Responsabilidades
+    resp_mantencion_preventiva?: boolean;
+    resp_repuestos_desgaste?: boolean;
+    resp_operador_haberes?: boolean;
+
+    resp_combustible_abastecimiento?: boolean;
+    resp_permisos_obra?: boolean;
+    resp_entrega_epp?: boolean;
+    resp_examenes_induccion?: boolean;
+
+    exigencias_prevencion_riesgos?: string;
+    condiciones_entrega_segura?: string;
+
+    // Formalización
+    lugar_emision?: string;
+    firma_cliente_nombre?: string;
+    firma_cliente_cargo?: string;
+    firma_cliente_fecha?: string;
+    firma_cliente_rut?: string;
+    firma_cliente_comentario?: string;
+    firma_proveedor_nombre?: string;
+    firma_proveedor_cargo?: string;
+    firma_proveedor_imagen_url?: string;
 }
 
 export interface CotizacionItem {
@@ -126,6 +264,13 @@ export class CotizacionesService {
     getById(id: number, includeAll = false): Observable<Cotizacion> {
         const params = includeAll ? new HttpParams().set('includeAll', 'true') : undefined;
         return this.http.get<Cotizacion>(`${this.apiUrl}/${id}`, { params });
+    }
+
+    /**
+     * Obtener versiones de una cotización
+     */
+    getVersions(id: number): Observable<Cotizacion[]> {
+        return this.http.get<Cotizacion[]>(`${this.apiUrl}/${id}/versiones`);
     }
 
     /**
@@ -253,5 +398,15 @@ export class CotizacionesService {
      */
     compartir(id: number): Observable<any> {
         return this.http.post(`${this.apiUrl}/${id}/compartir`, {});
+    }
+
+    /**
+     * Subir archivo adjunto
+     */
+    uploadArchivo(id: number, file: File): Observable<any> {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        return this.http.post(`${this.apiUrl}/${id}/archivos`, formData);
     }
 }

@@ -10,8 +10,10 @@ import {
     CotizacionComentario,
     CotizacionHistorial,
     CotizacionVersion,
-    CotizacionDocumento
+    CotizacionDocumento,
+    CotizacionArchivo
 } from './entities';
+import { MulterModule } from '@nestjs/platform-express';
 import { EquiposModule } from '../modules/equipos/equipos.module';
 import { FacturacionModule } from '../modules/facturacion/facturacion.module';
 import { ContratosModule } from '../modules/contratos/contratos.module';
@@ -26,8 +28,12 @@ import { OperacionesModule } from '../modules/operaciones/operaciones.module';
             CotizacionHistorial,
             CotizacionVersion,
             CotizacionVersion,
-            CotizacionDocumento
+            CotizacionDocumento,
+            CotizacionArchivo
         ]),
+        MulterModule.register({
+            dest: './uploads/cotizaciones',
+        }),
         EquiposModule,
         FacturacionModule,
         ContratosModule,

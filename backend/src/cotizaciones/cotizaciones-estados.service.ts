@@ -43,7 +43,8 @@ export class CotizacionesEstadosService {
 
         // Validar estado - usar enum o valores válidos
         if (cotizacion.estado !== EstadoCotizacion.BORRADOR &&
-            cotizacion.estado !== EstadoCotizacion.REVISION) {
+            cotizacion.estado !== EstadoCotizacion.NEGOCIACION &&
+            cotizacion.estado !== EstadoCotizacion.OBSERVADA) {
             throw new BadRequestException(
                 `No se puede enviar a aprobación una cotización en estado ${cotizacion.estado}`
             );
@@ -55,7 +56,7 @@ export class CotizacionesEstadosService {
         }
 
         // Cambiar estado
-        cotizacion.estado = 'enviada' as any;
+        cotizacion.estado = EstadoCotizacion.GENERADA;
         await this.cotizacionesRepository.save(cotizacion);
 
         // Registrar en historial
@@ -64,7 +65,7 @@ export class CotizacionesEstadosService {
             usuarioId,
             'envio_aprobacion',
             cotizacion.estado,
-            'enviada',
+            EstadoCotizacion.GENERADA,
             'Cotización enviada a aprobación'
         );
 
@@ -90,7 +91,7 @@ export class CotizacionesEstadosService {
         }
 
         // Validar estado
-        if (cotizacion.estado as string !== 'pendiente') {
+        if (cotizacion.estado !== EstadoCotizacion.GENERADA && cotizacion.estado !== EstadoCotizacion.VALIDADA_TECNICA) {
             throw new BadRequestException(
                 `No se puede aprobar una cotización en estado ${cotizacion.estado}`
             );
@@ -99,7 +100,7 @@ export class CotizacionesEstadosService {
         // Usar transacción
         await this.dataSource.transaction(async (manager) => {
             // 1. Actualizar cotización
-            cotizacion.estado = 'aceptada' as any;
+            cotizacion.estado = EstadoCotizacion.APROBADA;
             cotizacion.aprobador = { id: usuarioId } as any;
             cotizacion.fecha_aprobacion = new Date();
             cotizacion.precios_bloqueados = true;
@@ -153,8 +154,8 @@ export class CotizacionesEstadosService {
                 cotizacion_id: cotizacionId,
                 usuario_id: usuarioId,
                 accion: 'aprobacion',
-                estado_anterior: 'enviada',
-                estado_nuevo: 'aceptada',
+                estado_anterior: EstadoCotizacion.GENERADA,
+                estado_nuevo: EstadoCotizacion.APROBADA,
                 descripcion: dto.comentario || 'Cotización aprobada'
             });
             await manager.save(historial);
@@ -211,7 +212,7 @@ export class CotizacionesEstadosService {
         }
 
         // Validar estado
-        if (cotizacion.estado as string !== 'pendiente') {
+        if (cotizacion.estado !== EstadoCotizacion.GENERADA && cotizacion.estado !== EstadoCotizacion.NEGOCIACION) {
             throw new BadRequestException(
                 `No se puede rechazar una cotización en estado ${cotizacion.estado}`
             );
@@ -219,7 +220,7 @@ export class CotizacionesEstadosService {
 
         await this.dataSource.transaction(async (manager) => {
             // 1. Actualizar estado
-            cotizacion.estado = 'perdida' as any;
+            cotizacion.estado = EstadoCotizacion.RECHAZADA;
             await manager.save(cotizacion);
 
             // 2. Registrar en historial
@@ -227,8 +228,8 @@ export class CotizacionesEstadosService {
                 cotizacion_id: cotizacionId,
                 usuario_id: usuarioId,
                 accion: 'rechazo',
-                estado_anterior: 'enviada',
-                estado_nuevo: 'perdida',
+                estado_anterior: EstadoCotizacion.GENERADA,
+                estado_nuevo: EstadoCotizacion.RECHAZADA,
                 descripcion: `Rechazada: ${dto.motivo}`,
                 cambios: JSON.stringify({ motivo: dto.motivo, comentario: dto.comentario })
             });
@@ -264,7 +265,7 @@ export class CotizacionesEstadosService {
         }
 
         // Validar estado
-        if (cotizacion.estado as string !== 'pendiente') {
+        if (cotizacion.estado !== EstadoCotizacion.GENERADA && cotizacion.estado !== EstadoCotizacion.VALIDADA_TECNICA) {
             throw new BadRequestException(
                 `No se puede devolver una cotización en estado ${cotizacion.estado}`
             );
@@ -272,7 +273,7 @@ export class CotizacionesEstadosService {
 
         await this.dataSource.transaction(async (manager) => {
             // 1. Actualizar estado
-            cotizacion.estado = EstadoCotizacion.REVISION;
+            cotizacion.estado = EstadoCotizacion.NEGOCIACION;
             await manager.save(cotizacion);
 
             // 2. Registrar en historial
@@ -280,8 +281,8 @@ export class CotizacionesEstadosService {
                 cotizacion_id: cotizacionId,
                 usuario_id: usuarioId,
                 accion: 'devolucion_revision',
-                estado_anterior: 'enviada',
-                estado_nuevo: 'revision_interna',
+                estado_anterior: EstadoCotizacion.GENERADA,
+                estado_nuevo: EstadoCotizacion.NEGOCIACION,
                 descripcion: `Devuelta para revisión: ${dto.motivo}`
             });
             await manager.save(historial);

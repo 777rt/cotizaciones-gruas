@@ -28,6 +28,10 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     clientes: any[] = [];
     obras: any[] = [];
 
+    // Archivos
+    selectedFiles: File[] = [];
+    isUploadingFiles = false;
+
     // Buscador de Direcciones
     addressSuggestions: any[] = [];
     isSearchingAddress = false;
@@ -40,6 +44,106 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     userRole = '';
 
     obraSearch = new FormControl(''); // Control auxiliar para el input de obra
+
+    // Sistema de Plantillas (Presets)
+    selectedPreset = '';
+
+    readonly PRESETS: Record<string, any> = {
+        'ESTANDAR_OPERADOR': {
+            nombre: 'Estándar con Operador (Más Común)',
+            data: {
+                tiempo_estimado_arriendo: '1 semana',
+                validez_dias: 15,
+                forma_pago: '30 días fecha factura',
+                garantia: 'Cheque en garantía por valor comercial',
+
+                // Técnica Check
+                certificacion_maquina_vigente: true,
+
+                // Logística
+                transporte_plazo: '24 horas desde OC',
+                transporte_regreso_incluido: true,
+                montaje_tiempo_estimado: '4 horas',
+
+                // Operador
+                incluye_operador: true,
+                operador_observaciones: 'Operador certificado con experiencia en izaje.',
+
+                // Suministros
+                combustible_incluido: false,
+                combustible_observaciones: 'Equipo se entrega full y debe devolverse full.',
+                energia_incluida: false,
+
+                // Costos / Tarifas
+                tarifa_diaria: null, // Dejar manual
+                seguro_equipo_incluido: true,
+                seguro_operador_incluido: true,
+                seguro_responsabilidad_civil: 0.5, // UF
+
+                // Responsabilidades
+                resp_mantencion_preventiva: true,
+                resp_repuestos_desgaste: true,
+                resp_operador_haberes: true,
+                resp_combustible_abastecimiento: true, // Cliente
+                resp_permisos_obra: true, // Cliente
+                resp_entrega_epp: false, // Cliente debe dar EPP específico obra? O proveedor basico? Usualmente proveedor da básico.
+
+                // Formalización
+                lugar_emision: 'Santiago',
+                vigencia_texto: 'Válido por 15 días corridos',
+                clausula_arbitraje: 'Cualquier controversia será sometida a árbitro arbitrador designado por las partes.',
+                exigencias_prevencion_riesgos: 'Charla de inducción obligatoria para el operador (cargo cliente tiempo perdido).'
+            }
+        },
+        'ARRIENDO_SECO': {
+            nombre: 'Arriendo Seco (Solo Máquina)',
+            data: {
+                tiempo_estimado_arriendo: '1 mes',
+                forma_pago: 'Anticipado mes a mes',
+
+                incluye_operador: false,
+                operador_observaciones: 'Cliente aporta operador calificado con credencial vigente.',
+
+                combustible_incluido: false,
+                seguro_equipo_incluido: false, // Cliente debe asegurar o pagar prima
+                seguro_operador_incluido: false,
+
+                resp_mantencion_preventiva: true, // Proveedor usualmente mantiene
+                resp_operador_haberes: false, // Cliente paga su operador
+                resp_combustible_abastecimiento: true,
+                resp_entrega_epp: true, // Cliente a su operador
+
+                otros_cargos: 'Garantía por daños o siniestros deducible cargo cliente.'
+            }
+        },
+        'FULL_SERVICE': {
+            nombre: 'Servicio Full (Llavamanos)',
+            data: {
+                tiempo_estimado_arriendo: '1 mes',
+                validez_dias: 30,
+
+                incluye_operador: true,
+                combustible_incluido: true,
+                energia_incluida: true,
+                seguro_equipo_incluido: true,
+                seguro_operador_incluido: true,
+
+                transporte_regreso_incluido: true,
+                viaticos_cuadrilla: 0, // Incluidos
+
+                resp_mantencion_preventiva: true,
+                resp_repuestos_desgaste: true,
+                resp_operador_haberes: true,
+                resp_combustible_abastecimiento: false, // Proveedor abastece
+
+                notas: 'Incluye servicio técnico en terreno 24/7 y camión de abastecimiento.'
+            }
+        }
+    };
+
+    get presetKeys(): string[] {
+        return Object.keys(this.PRESETS);
+    }
 
     constructor(
         private fb: FormBuilder,
@@ -68,14 +172,168 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
             plazo_entrega: [''],
             garantia: [''],
             notas: [''],
+            requerimientos: [''], // Nuevo campo para etapa borrador
 
             // Legal
             moneda: ['UF'],
             revision_precios: [true],
             clausula_responsabilidad: [''],
             clausula_penalizaciones: [''],
-            clausula_sustitucion: ['']
+            clausula_sustitucion: [''],
+
+            // Campos técnicos del equipo
+            tipo_grua: [''],
+            modelo_grua: [''],
+            capacidad_grua: [null],
+            altura_maxima: [null],
+            alcance_maximo: [null],
+            alimentacion: [''],
+            tipo_combustible: [''],
+            potencia_nominal: [null],
+            espacio_montaje: [''],
+            anio_fabricacion: [null],
+            antiguedad_equipo: [null],
+            implementos_adicionales: [''],
+            certificados_tecnicos: [''],
+
+            // Información logística y operativa
+            // Transporte
+            transporte_costo: [null],
+            transporte_plazo: [''],
+            transporte_detalle: [''],
+            transporte_regreso_incluido: [false],
+            transporte_recargo_finde: [null],
+
+            // Montaje y desmontaje
+            montaje_costo: [null],
+            desmontaje_costo: [null],
+            montaje_tiempo_estimado: [''],
+            montaje_altura_base: [null],
+            montaje_recargo_altura: [null],
+            montaje_recargo_finde: [null],
+            viaticos_cuadrilla: [null],
+            viaticos_dias: [null],
+
+            // Operador
+            incluye_operador: [false],
+            operador_tarifa_diaria: [null],
+            operador_tarifa_mensual: [null],
+            operador_hora_extra_lv: [null],
+            operador_hora_extra_finde: [null],
+            operador_observaciones: [''],
+
+            // Combustible y energía
+            combustible_incluido: [false],
+            combustible_observaciones: [''],
+            energia_incluida: [false],
+
+            // Desglose de Costos
+            // Tarifas
+            tarifa_diaria: [null],
+            tarifa_semanal: [null],
+            tarifa_mensual: [null],
+            descuento_semanal: [null],
+            descuento_mensual: [null],
+
+            // Horas extra
+            hora_extra_lv: [null],
+            hora_extra_sabado: [null],
+            hora_extra_domingo_festivo: [null],
+            tarifa_sabado_manana: [null],
+            recargo_nocturno: [null],
+            recargo_festivo: [null],
+
+            // Seguros
+            seguro_equipo_incluido: [true],
+            seguro_operador_incluido: [true],
+            seguro_responsabilidad_civil: [null],
+            seguro_observaciones: [''],
+
+            // Extras
+            combustible_costo_estimado: [null],
+            combustible_consumo_diario: [null],
+            generador_electrico_costo: [null],
+
+            // Imprevistos
+            permite_reajuste_tarifa: [false],
+            recargo_altura_extra: [null],
+            metros_altura_extra: [null],
+            clausula_reajuste: [''],
+            otros_cargos: [''],
+
+            // Datos Facturación y Legales
+            // Proveedor
+            proveedor_razon_social: ['Grúas Torres SPA'], // Valor por defecto
+            proveedor_rut: ['76.123.456-7'],
+            proveedor_giro: ['Arriendo de Maquinaria'],
+            proveedor_direccion: ['Av. Industrial 1234, Santiago'],
+            proveedor_telefono: ['+56 2 2345 6789'],
+            proveedor_email: ['contacto@gruastorres.cl'],
+
+            // Cliente Snapshot
+            cliente_rut: [''],
+            cliente_razon_social: [''],
+            cliente_giro: [''],
+            cliente_direccion: [''],
+            cliente_contacto_nombre: [''],
+            cliente_contacto_email: [''],
+            cliente_contacto_fono: [''],
+
+            // Comercial
+            valores_incluyen_iva: [false],
+            cuenta_bancaria_datos: ['Banco Estado, Cta Cte 123456789, RUT 76.123.456-7'],
+            condiciones_pago_detalle: [''],
+            orden_compra_cliente: [''],
+
+            // Legales Extra
+            clausula_arbitraje: [''],
+            clausula_fuerza_mayor: [''],
+            vigencia_texto: ['Válido por 30 días'],
+
+            // Seguridad y Responsabilidades
+            certificacion_maquina_vigente: [true],
+            plan_montaje_incluido: [false],
+            revision_estructural_terreno: [false],
+            certificaciones_adicionales: [''],
+
+            // Matriz Responsabilidades
+            resp_mantencion_preventiva: [true],
+            resp_repuestos_desgaste: [true],
+            resp_operador_haberes: [true],
+
+            resp_combustible_abastecimiento: [true],
+            resp_permisos_obra: [true],
+            resp_entrega_epp: [false],
+            resp_examenes_induccion: [true],
+
+
+            exigencias_prevencion_riesgos: [''],
+            condiciones_entrega_segura: [''],
+
+            // Formalización
+            lugar_emision: ['Santiago'],
+            firma_proveedor_nombre: ['Juan Pérez'], // Se podría tomar del usuario logueado
+            firma_proveedor_cargo: ['Ejecutivo Comercial'],
+            firma_proveedor_imagen_url: [''],
+
+            // Aceptación Cliente (opcional al crear)
+            firma_cliente_nombre: [''],
+            firma_cliente_cargo: [''],
+            firma_cliente_rut: [''],
+            firma_cliente_fecha: [null],
+            firma_cliente_comentario: ['']
         });
+    }
+
+    applyPreset(presetKey: string): void {
+        this.selectedPreset = presetKey;
+        const preset = this.PRESETS[presetKey];
+        if (preset && preset.data) {
+            console.log('Aplicando preset:', preset.nombre);
+            // Hacer patchValue solo de los campos definidos en el preset
+            // Preservando los datos del cliente/obra que ya se hayan seleccionado
+            this.form.patchValue(preset.data);
+        }
     }
 
     ngOnInit(): void {
@@ -126,9 +384,9 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                     requiere_factura: data.requiere_factura,
                     validez_dias: data.validez_dias,
                     forma_pago: data.forma_pago,
-                    plazo_entrega: data.plazo_entrega,
                     garantia: data.garantia,
                     notas: data.notas,
+                    requerimientos: data.requerimientos,
                 });
 
                 // Patch Obra Search input to show the saved text
@@ -147,6 +405,118 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                     clausula_responsabilidad: data.clausula_responsabilidad,
                     clausula_penalizaciones: data.clausula_penalizaciones,
                     clausula_sustitucion: data.clausula_sustitucion,
+
+                    // Campos técnicos del equipo
+                    tipo_grua: data.tipo_grua,
+                    modelo_grua: data.modelo_grua,
+                    capacidad_grua: data.capacidad_grua,
+                    altura_maxima: data.altura_maxima,
+                    alcance_maximo: data.alcance_maximo,
+                    alimentacion: data.alimentacion,
+                    tipo_combustible: data.tipo_combustible,
+                    potencia_nominal: data.potencia_nominal,
+                    espacio_montaje: data.espacio_montaje,
+                    anio_fabricacion: data.anio_fabricacion,
+                    antiguedad_equipo: data.antiguedad_equipo,
+                    implementos_adicionales: data.implementos_adicionales,
+                    certificados_tecnicos: data.certificados_tecnicos,
+
+                    // Información logística y operativa
+                    transporte_costo: data.transporte_costo,
+                    transporte_plazo: data.transporte_plazo,
+                    transporte_detalle: data.transporte_detalle,
+                    transporte_regreso_incluido: data.transporte_regreso_incluido,
+                    transporte_recargo_finde: data.transporte_recargo_finde,
+                    montaje_costo: data.montaje_costo,
+                    desmontaje_costo: data.desmontaje_costo,
+                    montaje_tiempo_estimado: data.montaje_tiempo_estimado,
+                    montaje_altura_base: data.montaje_altura_base,
+                    montaje_recargo_altura: data.montaje_recargo_altura,
+                    montaje_recargo_finde: data.montaje_recargo_finde,
+                    viaticos_cuadrilla: data.viaticos_cuadrilla,
+                    viaticos_dias: data.viaticos_dias,
+                    incluye_operador: data.incluye_operador,
+                    operador_tarifa_diaria: data.operador_tarifa_diaria,
+                    operador_tarifa_mensual: data.operador_tarifa_mensual,
+                    operador_hora_extra_lv: data.operador_hora_extra_lv,
+                    operador_hora_extra_finde: data.operador_hora_extra_finde,
+                    operador_observaciones: data.operador_observaciones,
+                    combustible_incluido: data.combustible_incluido,
+                    combustible_observaciones: data.combustible_observaciones,
+                    energia_incluida: data.energia_incluida,
+
+                    // Desglose de costos
+                    tarifa_diaria: data.tarifa_diaria,
+                    tarifa_semanal: data.tarifa_semanal,
+                    tarifa_mensual: data.tarifa_mensual,
+                    descuento_semanal: data.descuento_semanal,
+                    descuento_mensual: data.descuento_mensual,
+                    hora_extra_lv: data.hora_extra_lv,
+                    hora_extra_sabado: data.hora_extra_sabado,
+                    hora_extra_domingo_festivo: data.hora_extra_domingo_festivo,
+                    tarifa_sabado_manana: data.tarifa_sabado_manana,
+                    recargo_nocturno: data.recargo_nocturno,
+                    recargo_festivo: data.recargo_festivo,
+                    seguro_equipo_incluido: data.seguro_equipo_incluido,
+                    seguro_operador_incluido: data.seguro_operador_incluido,
+                    seguro_responsabilidad_civil: data.seguro_responsabilidad_civil,
+                    seguro_observaciones: data.seguro_observaciones,
+                    combustible_costo_estimado: data.combustible_costo_estimado,
+                    combustible_consumo_diario: data.combustible_consumo_diario,
+                    generador_electrico_costo: data.generador_electrico_costo,
+                    permite_reajuste_tarifa: data.permite_reajuste_tarifa,
+                    recargo_altura_extra: data.recargo_altura_extra,
+                    metros_altura_extra: data.metros_altura_extra,
+                    clausula_reajuste: data.clausula_reajuste,
+                    otros_cargos: data.otros_cargos,
+
+                    // Datos Facturación y Legales
+                    proveedor_razon_social: data.proveedor_razon_social,
+                    proveedor_rut: data.proveedor_rut,
+                    proveedor_giro: data.proveedor_giro,
+                    proveedor_direccion: data.proveedor_direccion,
+                    proveedor_telefono: data.proveedor_telefono,
+                    proveedor_email: data.proveedor_email,
+                    cliente_rut: data.cliente_rut,
+                    cliente_razon_social: data.cliente_razon_social,
+                    cliente_giro: data.cliente_giro,
+                    cliente_direccion: data.cliente_direccion,
+                    cliente_contacto_nombre: data.cliente_contacto_nombre,
+                    cliente_contacto_email: data.cliente_contacto_email,
+                    cliente_contacto_fono: data.cliente_contacto_fono,
+                    valores_incluyen_iva: data.valores_incluyen_iva,
+                    cuenta_bancaria_datos: data.cuenta_bancaria_datos,
+                    condiciones_pago_detalle: data.condiciones_pago_detalle,
+                    orden_compra_cliente: data.orden_compra_cliente,
+                    clausula_arbitraje: data.clausula_arbitraje,
+                    clausula_fuerza_mayor: data.clausula_fuerza_mayor,
+                    vigencia_texto: data.vigencia_texto,
+
+                    // Seguridad y Responsabilidades
+                    certificacion_maquina_vigente: data.certificacion_maquina_vigente,
+                    plan_montaje_incluido: data.plan_montaje_incluido,
+                    revision_estructural_terreno: data.revision_estructural_terreno,
+                    certificaciones_adicionales: data.certificaciones_adicionales,
+                    resp_mantencion_preventiva: data.resp_mantencion_preventiva,
+                    resp_repuestos_desgaste: data.resp_repuestos_desgaste,
+                    resp_operador_haberes: data.resp_operador_haberes,
+                    resp_combustible_abastecimiento: data.resp_combustible_abastecimiento,
+                    resp_permisos_obra: data.resp_permisos_obra,
+                    resp_entrega_epp: data.resp_entrega_epp,
+                    resp_examenes_induccion: data.resp_examenes_induccion,
+                    exigencias_prevencion_riesgos: data.exigencias_prevencion_riesgos,
+                    condiciones_entrega_segura: data.condiciones_entrega_segura,
+
+                    // Formalización
+                    lugar_emision: data.lugar_emision,
+                    firma_proveedor_nombre: data.firma_proveedor_nombre,
+                    firma_proveedor_cargo: data.firma_proveedor_cargo,
+                    firma_proveedor_imagen_url: data.firma_proveedor_imagen_url,
+                    firma_cliente_nombre: data.firma_cliente_nombre,
+                    firma_cliente_cargo: data.firma_cliente_cargo,
+                    firma_cliente_rut: data.firma_cliente_rut,
+                    firma_cliente_fecha: data.firma_cliente_fecha ? String(data.firma_cliente_fecha).split('T')[0] : '',
+                    firma_cliente_comentario: data.firma_cliente_comentario
                 });
             },
             error: (err) => {
@@ -227,7 +597,25 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     onClienteChange(): void {
         const clienteId = this.form.get('cliente_id')?.value;
         if (clienteId) {
-            // TODO: Cargar obras del cliente
+            // Buscar el cliente seleccionado en la lista
+            // Nota: clienteId puede ser string o number dependiendo del select
+            const cliente = this.clientes.find(c => c.id == clienteId);
+
+            if (cliente) {
+                console.log('Cliente seleccionado para snapshot:', cliente);
+                // Pre-llenar datos de facturación (snapshot)
+                this.form.patchValue({
+                    cliente_rut: cliente.rut,
+                    cliente_razon_social: cliente.razonSocial || cliente.razon_social, // Manejar ambas nomenclaturas posibles
+                    cliente_giro: cliente.giro,
+                    cliente_direccion: cliente.direccion,
+                    cliente_contacto_nombre: cliente.contactoNombre || cliente.contacto_nombre,
+                    cliente_contacto_email: cliente.contactoEmail || cliente.contacto_email,
+                    cliente_contacto_fono: cliente.contactoTelefono || cliente.contacto_telefono
+                });
+            }
+
+            // TODO: Cargar obras del cliente si existe endpoint
             this.obras = [];
         }
     }
@@ -242,6 +630,43 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
             direccion_obra: suggestion.display_name
         });
         this.addressSuggestions = [];
+    }
+
+    onFileSelected(event: any): void {
+        const files: FileList = event.target.files;
+        if (files) {
+            for (let i = 0; i < files.length; i++) {
+                this.selectedFiles.push(files[i]);
+            }
+        }
+    }
+
+    removeFile(index: number): void {
+        this.selectedFiles.splice(index, 1);
+    }
+
+    async uploadFiles(cotizacionId: number): Promise<void> {
+        if (this.selectedFiles.length === 0) return;
+
+        this.isUploadingFiles = true;
+        try {
+            for (const file of this.selectedFiles) {
+                // Manual Wrap for compatibility
+                await new Promise((resolve, reject) => {
+                    this.cotizacionesService.uploadArchivo(cotizacionId, file).subscribe({
+                        next: (res) => resolve(res),
+                        error: (err) => reject(err)
+                    });
+                });
+            }
+            console.log('Todos los archivos subidos correctamente');
+            this.selectedFiles = []; // Clear queue
+        } catch (error) {
+            console.error('Error subiendo archivos:', error);
+            // No bloqueamos el flujo principal
+        } finally {
+            this.isUploadingFiles = false;
+        }
     }
 
     onSubmit(): void {
@@ -301,7 +726,12 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         if (this.isEditMode && this.cotizacionId) {
             // UDPATE
             this.cotizacionesService.update(this.cotizacionId, dto).subscribe({
-                next: (cotizacion) => {
+                next: async (cotizacion) => {
+                    // Subir archivos si hay nuevos
+                    if (this.selectedFiles.length > 0) {
+                        await this.uploadFiles(this.cotizacionId!);
+                    }
+
                     this.loading = false;
                     console.log('Actualizado correctamente');
                     this.router.navigate(['/cotizaciones']); // Go back to list, or stay? User said "se pueda editar", usually implies back to list or showing success.
@@ -315,10 +745,16 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         } else {
             // CREATE
             this.cotizacionesService.create(dto).subscribe({
-                next: (cotizacion) => {
-                    this.loading = false;
+                next: async (cotizacion) => {
                     console.log('Cotización creada:', cotizacion);
+
                     if (cotizacion && cotizacion.id) {
+                        // Subir archivos
+                        if (this.selectedFiles.length > 0) {
+                            await this.uploadFiles(cotizacion.id);
+                        }
+
+                        this.loading = false;
                         this.router.navigate(['/cotizaciones', cotizacion.id]).then(success => {
                             if (!success) {
                                 console.error('Fallo en navegación post-creación, redirigiendo a lista');
@@ -326,6 +762,7 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                             }
                         });
                     } else {
+                        this.loading = false;
                         console.error('La cotización creada no tiene ID, volviendo a lista');
                         this.router.navigate(['/cotizaciones']);
                     }
@@ -340,11 +777,13 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                     if (err.error?.message) {
                         if (Array.isArray(err.error.message)) {
                             this.error = 'Errores de validación:\n' + err.error.message.join('\n');
+                        } else if (typeof err.error.message === 'object') {
+                            this.error = 'Error detallado: ' + JSON.stringify(err.error.message);
                         } else {
                             this.error = err.error.message;
                         }
                     } else {
-                        this.error = 'Error al crear la cotización';
+                        this.error = 'Error al crear la cotización. Ver consola para más detalles.';
                     }
                 }
             });

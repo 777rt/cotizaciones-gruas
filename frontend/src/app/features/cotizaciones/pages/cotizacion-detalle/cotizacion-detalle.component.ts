@@ -19,6 +19,7 @@ export class CotizacionDetalleComponent implements OnInit {
     items: any[] = [];
     itemsFijos: any[] = [];
     itemsMensuales: any[] = [];
+    versiones: any[] = [];
 
     constructor(
         private route: ActivatedRoute,
@@ -58,6 +59,11 @@ export class CotizacionDetalleComponent implements OnInit {
                 // Como "es_mensual" es nuevo, para items viejos usamos fallback tipo == equipo
                 this.itemsMensuales = this.items.filter(i => i.es_mensual || i.tipo === 'equipo');
                 this.itemsFijos = this.items.filter(i => !this.itemsMensuales.includes(i));
+
+                // Cargar historial de versiones
+                this.cotizacionesService.getVersions(id).subscribe(vers => {
+                    this.versiones = vers;
+                });
 
                 this.loading = false;
             },
@@ -113,6 +119,17 @@ export class CotizacionDetalleComponent implements OnInit {
 
     volver() {
         this.router.navigate(['/cotizaciones']);
+    }
+
+    getEstadoIndex(estado: string): number {
+        const flow = [
+            ['borrador'],
+            ['en_evaluacion', 'observada', 'validada_tecnica'],
+            ['generada', 'negociacion'],
+            ['enviada', 'cliente_revisando', 'en_revision'],
+            ['aceptada', 'rechazada', 'cerrada', 'perdida', 'en_ejecucion', 'cancelada']
+        ];
+        return flow.findIndex(group => group.includes(estado));
     }
 }
 

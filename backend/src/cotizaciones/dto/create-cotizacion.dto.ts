@@ -105,4 +105,422 @@ export class CreateCotizacionDto {
     @IsOptional()
     @IsString()
     clausula_sustitucion?: string;
+
+    @IsOptional()
+    @IsString()
+    requerimientos?: string;
+
+    // --- CAMPOS TÉCNICOS DEL EQUIPO COTIZADO ---
+    @IsOptional()
+    @IsString()
+    tipo_grua?: string;
+
+    @IsOptional()
+    @IsString()
+    modelo_grua?: string;
+
+    @IsOptional()
+    @IsNumber()
+    capacidad_grua?: number;
+
+    @IsOptional()
+    @IsNumber()
+    altura_maxima?: number;
+
+    @IsOptional()
+    @IsNumber()
+    alcance_maximo?: number;
+
+    @IsOptional()
+    @IsString()
+    alimentacion?: string;
+
+    @IsOptional()
+    @IsString()
+    tipo_combustible?: string;
+
+    @IsOptional()
+    @IsNumber()
+    potencia_nominal?: number;
+
+    @IsOptional()
+    @IsString()
+    espacio_montaje?: string;
+
+    @IsOptional()
+    @IsNumber()
+    anio_fabricacion?: number;
+
+    @IsOptional()
+    @IsNumber()
+    antiguedad_equipo?: number;
+
+    @IsOptional()
+    @IsString()
+    implementos_adicionales?: string;
+
+    @IsOptional()
+    @IsString()
+    certificados_tecnicos?: string;
+
+    // --- INFORMACIÓN LOGÍSTICA Y OPERATIVA ---
+    @IsOptional()
+    @IsNumber()
+    transporte_costo?: number;
+
+    @IsOptional()
+    @IsString()
+    transporte_plazo?: string;
+
+    @IsOptional()
+    @IsString()
+    transporte_detalle?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    transporte_regreso_incluido?: boolean;
+
+    @IsOptional()
+    @IsNumber()
+    transporte_recargo_finde?: number;
+
+    @IsOptional()
+    @IsNumber()
+    montaje_costo?: number;
+
+    @IsOptional()
+    @IsNumber()
+    desmontaje_costo?: number;
+
+    @IsOptional()
+    @IsString()
+    montaje_tiempo_estimado?: string;
+
+    @IsOptional()
+    @IsNumber()
+    montaje_altura_base?: number;
+
+    @IsOptional()
+    @IsNumber()
+    montaje_recargo_altura?: number;
+
+    @IsOptional()
+    @IsNumber()
+    montaje_recargo_finde?: number;
+
+    @IsOptional()
+    @IsNumber()
+    viaticos_cuadrilla?: number;
+
+    @IsOptional()
+    @IsNumber()
+    viaticos_dias?: number;
+
+    // Operador
+    @IsOptional()
+    @IsBoolean()
+    incluye_operador?: boolean;
+
+    @IsOptional()
+    @IsNumber()
+    operador_tarifa_diaria?: number;
+
+    @IsOptional()
+    @IsNumber()
+    operador_tarifa_mensual?: number;
+
+    @IsOptional()
+    @IsNumber()
+    operador_hora_extra_lv?: number;
+
+    @IsOptional()
+    @IsNumber()
+    operador_hora_extra_finde?: number;
+
+    @IsOptional()
+    @IsString()
+    operador_observaciones?: string;
+
+    // Combustible y energía
+    @IsOptional()
+    @IsBoolean()
+    combustible_incluido?: boolean;
+
+    @IsOptional()
+    @IsString()
+    combustible_observaciones?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    energia_incluida?: boolean;
+
+    // Desglose de Costos - Tarifas
+    @IsOptional()
+    @IsNumber()
+    tarifa_diaria?: number;
+
+    @IsOptional()
+    @IsNumber()
+    tarifa_semanal?: number;
+
+    @IsOptional()
+    @IsNumber()
+    tarifa_mensual?: number;
+
+    @IsOptional()
+    @IsNumber()
+    descuento_semanal?: number;
+
+    @IsOptional()
+    @IsNumber()
+    descuento_mensual?: number;
+
+    @IsOptional()
+    @IsNumber()
+    hora_extra_lv?: number;
+
+    @IsOptional()
+    @IsNumber()
+    hora_extra_sabado?: number;
+
+    @IsOptional()
+    @IsNumber()
+    hora_extra_domingo_festivo?: number;
+
+    @IsOptional()
+    @IsNumber()
+    tarifa_sabado_manana?: number;
+
+    @IsOptional()
+    @IsNumber()
+    recargo_nocturno?: number;
+
+    @IsOptional()
+    @IsNumber()
+    recargo_festivo?: number;
+
+    // Seguros
+    @IsOptional()
+    @IsBoolean()
+    seguro_equipo_incluido?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    seguro_operador_incluido?: boolean;
+
+    @IsOptional()
+    @IsNumber()
+    seguro_responsabilidad_civil?: number;
+
+    @IsOptional()
+    @IsString()
+    seguro_observaciones?: string;
+
+    // Extras
+    @IsOptional()
+    @IsNumber()
+    combustible_costo_estimado?: number;
+
+    @IsOptional()
+    @IsNumber()
+    combustible_consumo_diario?: number;
+
+    @IsOptional()
+    @IsNumber()
+    generador_electrico_costo?: number;
+
+    // Imprevistos
+    @IsOptional()
+    @IsBoolean()
+    permite_reajuste_tarifa?: boolean;
+
+    @IsOptional()
+    @IsNumber()
+    recargo_altura_extra?: number;
+
+    @IsOptional()
+    @IsNumber()
+    metros_altura_extra?: number;
+
+    @IsOptional()
+    @IsString()
+    clausula_reajuste?: string;
+
+    @IsOptional()
+    @IsString()
+    otros_cargos?: string;
+
+    // Datos Facturación y Legales - Proveedor
+    @IsOptional()
+    @IsString()
+    proveedor_razon_social?: string;
+
+    @IsOptional()
+    @IsString()
+    proveedor_rut?: string;
+
+    @IsOptional()
+    @IsString()
+    proveedor_giro?: string;
+
+    @IsOptional()
+    @IsString()
+    proveedor_direccion?: string;
+
+    @IsOptional()
+    @IsString()
+    proveedor_telefono?: string;
+
+    @IsOptional()
+    @IsString()
+    proveedor_email?: string;
+
+    // Cliente Snapshot
+    @IsOptional()
+    @IsString()
+    cliente_rut?: string;
+
+    @IsOptional()
+    @IsString()
+    cliente_razon_social?: string;
+
+    @IsOptional()
+    @IsString()
+    cliente_giro?: string;
+
+    @IsOptional()
+    @IsString()
+    cliente_direccion?: string;
+
+    @IsOptional()
+    @IsString()
+    cliente_contacto_nombre?: string;
+
+    @IsOptional()
+    @IsString()
+    cliente_contacto_email?: string;
+
+    @IsOptional()
+    @IsString()
+    cliente_contacto_fono?: string;
+
+    // Comercial y Legal
+    @IsOptional()
+    @IsBoolean()
+    valores_incluyen_iva?: boolean;
+
+    @IsOptional()
+    @IsString()
+    cuenta_bancaria_datos?: string;
+
+    @IsOptional()
+    @IsString()
+    condiciones_pago_detalle?: string;
+
+    @IsOptional()
+    @IsString()
+    orden_compra_cliente?: string;
+
+    @IsOptional()
+    @IsString()
+    clausula_arbitraje?: string;
+
+    @IsOptional()
+    @IsString()
+    clausula_fuerza_mayor?: string;
+
+    @IsOptional()
+    @IsString()
+    vigencia_texto?: string;
+
+    // Seguridad y Responsabilidades
+    @IsOptional()
+    @IsBoolean()
+    certificacion_maquina_vigente?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    plan_montaje_incluido?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    revision_estructural_terreno?: boolean;
+
+    @IsOptional()
+    @IsString()
+    certificaciones_adicionales?: string;
+
+    // Responsabilidades
+    @IsOptional()
+    @IsBoolean()
+    resp_mantencion_preventiva?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    resp_repuestos_desgaste?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    resp_operador_haberes?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    resp_combustible_abastecimiento?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    resp_permisos_obra?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    resp_entrega_epp?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    resp_examenes_induccion?: boolean;
+
+    @IsOptional()
+    @IsString()
+    exigencias_prevencion_riesgos?: string;
+
+    @IsOptional()
+    @IsString()
+    condiciones_entrega_segura?: string;
+
+    // Formalización
+    @IsOptional()
+    @IsString()
+    lugar_emision?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_cliente_nombre?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_cliente_cargo?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_cliente_fecha?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_cliente_rut?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_cliente_comentario?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_proveedor_nombre?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_proveedor_cargo?: string;
+
+    @IsOptional()
+    @IsString()
+    firma_proveedor_imagen_url?: string;
 }

@@ -37,12 +37,11 @@ export class CotizacionesListComponent implements OnInit {
 
     kanbanColumns = [
         { id: 'draft', title: 'Borrador', color: '#e0e0e0' },
+        { id: 'revision_interna', title: 'Oficina Técnica', color: '#fff9c4' },
+        { id: 'aprobacion_gerencial', title: 'Validada', color: '#ffecb3' },
         { id: 'enviada', title: 'Enviada', color: '#bbdefb' },
-        { id: 'revision_interna', title: 'Rev. Interna', color: '#fff9c4' },
-        { id: 'aprobacion_gerencial', title: 'Aprob. Gerencial', color: '#ffecb3' },
-        { id: 'cliente_revisando', title: 'Cliente Rev.', color: '#d1c4e9' },
-        { id: 'aceptada', title: 'Aceptada', color: '#c8e6c9' },
-        { id: 'cerrada', title: 'Cerrada', color: '#a5d6a7' },
+        { id: 'cliente_revisando', title: 'Negociación', color: '#d1c4e9' },
+        { id: 'aceptada', title: 'Ganada', color: '#c8e6c9' },
         { id: 'perdida', title: 'Perdida', color: '#ffcdd2' }
     ];
 
@@ -145,13 +144,21 @@ export class CotizacionesListComponent implements OnInit {
         this.error = null;
 
         const statusMap: { [key: string]: any } = {
+            // New Backend States -> Frontend Column IDs
             'borrador': 'draft',
-            'pendiente': 'enviada',
-            'revision': 'revision_interna',
+            'en_evaluacion': 'revision_interna',
+            'observada': 'draft', // Regresa a borrador/comercial
+            'validada_tecnica': 'aprobacion_gerencial',
+            'generada': 'enviada',
+            'negociacion': 'cliente_revisando',
             'aprobada': 'aceptada',
             'rechazada': 'perdida',
-            'convertida': 'cerrada',
-            'vencida': 'perdida'
+            'vencida': 'perdida',
+
+            // Legacy fallbacks
+            'pendiente': 'enviada',
+            'revision': 'cliente_revisando',
+            'convertida': 'aceptada'
         };
 
         this.cotizacionesService.getAll(this.filtros).subscribe({
@@ -160,7 +167,7 @@ export class CotizacionesListComponent implements OnInit {
                 // Normalizar estados para soportar datos legacy 'borrador'
                 this.cotizaciones = data.map(c => {
                     const rawState = c.estado ? String(c.estado).toLowerCase().trim() : 'draft';
-                    const mapped = statusMap[rawState] || rawState;
+                    const mapped = statusMap[rawState] || 'draft'; // Fallback to draft
                     return {
                         ...c,
                         estado: mapped
@@ -185,21 +192,13 @@ export class CotizacionesListComponent implements OnInit {
         });
 
         const statusMap: { [key: string]: string } = {
-            'borrador': 'draft',
-            'pendiente': 'enviada',
-            'revision': 'revision_interna',
-            'aprobada': 'aceptada',
-            'rechazada': 'perdida',
-            'convertida': 'cerrada',
-            'vencida': 'perdida',
-            // Mappings for new matching values (identity)
+            // Self-mapping for normalized states
             'draft': 'draft',
-            'enviada': 'enviada',
             'revision_interna': 'revision_interna',
             'aprobacion_gerencial': 'aprobacion_gerencial',
+            'enviada': 'enviada',
             'cliente_revisando': 'cliente_revisando',
             'aceptada': 'aceptada',
-            'cerrada': 'cerrada',
             'perdida': 'perdida'
         };
 
