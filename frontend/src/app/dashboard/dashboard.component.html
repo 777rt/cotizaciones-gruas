@@ -15,6 +15,83 @@
 
     <main class="dashboard-content">
 
+        <!-- COMMERCIAL & FINANCIAL SECTION -->
+        <h2 class="section-title"><mat-icon>monetization_on</mat-icon> Gestión Comercial & Financiera</h2>
+        <section class="mb-5">
+            <div class="stats-grid">
+                <!-- Pipeline Value -->
+                <div class="stat-card pipeline">
+                    <div class="stat-icon">
+                        <mat-icon>analytics</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Pipeline (En Juego)</h3>
+                        <p class="stat-value">{{ (financialStats?.financials?.pipelineValue || 0) | currency }}</p>
+                        <span class="stat-sub">Monto total cotizado activo</span>
+                    </div>
+                </div>
+
+                <!-- Won Value -->
+                <div class="stat-card won">
+                    <div class="stat-icon">
+                        <mat-icon>check_circle_outline</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Ventas Cerradas</h3>
+                        <p class="stat-value">{{ (financialStats?.financials?.wonValue || 0) | currency }}</p>
+                        <span class="stat-sub">Contratos Generados</span>
+                    </div>
+                </div>
+
+                <!-- Win Rate -->
+                <div class="stat-card rate">
+                    <div class="stat-icon">
+                        <mat-icon>pie_chart</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Tasa de Cierre</h3>
+                        <p class="stat-value">{{ (financialStats?.financials?.winRate || 0) | number:'1.1-1' }}%</p>
+                        <span class="stat-sub">Eficiencia Comercial</span>
+                    </div>
+                </div>
+
+                <!-- Total Quotes -->
+                <div class="stat-card total-quotes">
+                    <div class="stat-icon">
+                        <mat-icon>request_quote</mat-icon>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Cotizaciones</h3>
+                        <p class="stat-value">{{ (financialStats?.totalQuotations || 0) | number }}</p>
+                        <span class="stat-sub">Total Histórico</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commercial Charts -->
+            <div class="charts-grid mt-4">
+                <div class="chart-card">
+                    <h3>Estado de Cotizaciones</h3>
+                    <div class="chart-wrapper">
+                        <canvas baseChart [data]="quotesDistChartData" [options]="distributionChartOptions"
+                            [type]="'doughnut'">
+                        </canvas>
+                    </div>
+                </div>
+                <!-- Placeholder for Monthly Revenue Trend if we implemented backend history -->
+                <div class="chart-card">
+                    <h3>Forecast vs Real (Simulado)</h3>
+                    <div class="chart-wrapper flex-center">
+                        <div class="empty-state">
+                            <mat-icon>bar_chart</mat-icon>
+                            <p>Proyección de ingresos disponible próximamente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <h2 class="section-title"><mat-icon>people</mat-icon> Administración de Usuarios</h2>
         <!-- User Stats Section -->
         <section>
             <div class="stats-grid">

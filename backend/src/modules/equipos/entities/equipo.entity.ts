@@ -16,6 +16,13 @@ export enum EstadoEquipo {
   BAJA = 'BAJA',
 }
 
+export enum EstadoComercialEquipo {
+  DISPONIBLE = 'DISPONIBLE',
+  RESERVADO = 'RESERVADO', // Bloqueo Suave (Cotización enviada)
+  COMPROMETIDO = 'COMPROMETIDO', // Bloqueo Fuerte (Contrato/Cotización aceptada)
+  NO_DISPONIBLE = 'NO_DISPONIBLE', // Mantenimiento o Baja
+}
+
 @Entity('equipos')
 export class Equipo {
   @PrimaryGeneratedColumn()
@@ -23,6 +30,13 @@ export class Equipo {
 
   @Column({ length: 150 })
   nombre: string;
+
+  @Column({ length: 100, nullable: true })
+  marca: string; // Ej. Linden Comansa
+
+  @Column({ length: 100, nullable: true })
+  modelo: string; // Ej. 11LC-160
+
 
   @Column({
     type: 'enum',
@@ -48,6 +62,33 @@ export class Equipo {
     default: EstadoEquipo.OPERATIVA,
   })
   estado: EstadoEquipo;
+
+  @Column({
+    type: 'enum',
+    enum: EstadoComercialEquipo,
+    default: EstadoComercialEquipo.DISPONIBLE,
+  })
+  estadoComercial: EstadoComercialEquipo;
+
+  @Column({ name: 'cotizacion_actual_id', nullable: true })
+  cotizacionActualId: number;
+
+  // --- DATOS FINANCIEROS (TCO) ---
+  @Column({ name: 'valor_adquisicion', type: 'decimal', precision: 12, scale: 2, default: 0 })
+  valorAdquisicion: number; // Costo de compra
+
+  @Column({ name: 'vida_util_anios', type: 'int', default: 10 })
+  vidaUtilAnios: number;
+
+  @Column({ name: 'costo_seguro_anual', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  costoSeguroAnual: number;
+
+  @Column({ name: 'costo_mantenimiento_mensual', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  costoMantenimientoMensual: number;
+
+  @Column({ name: 'costo_operador_mensual', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  costoOperadorMensual: number; // Si aplica costo estándar interno
+
 
   // Auditoría - IDs directos
   @RelationId((equipo: Equipo) => equipo.creadoPor)

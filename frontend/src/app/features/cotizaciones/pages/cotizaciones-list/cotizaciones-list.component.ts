@@ -33,7 +33,7 @@ export class CotizacionesListComponent implements OnInit {
     loading = false;
     error: string | null = null;
 
-    viewMode: 'list' | 'kanban' = 'kanban'; // Default to Kanban as requested? Or keep list default? User requested "Modulo ... desarrolles: Pipeline Visual". It might imply it should be the feature. I'll default to Kanban or List based on preference. Let's start with List but allow toggle. Or Kanban? Let's use Kanban as default to show off the work.
+    viewMode: 'list' | 'kanban' = 'list';
 
     kanbanColumns = [
         { id: 'draft', title: 'Borrador', color: '#e0e0e0' },
@@ -144,9 +144,29 @@ export class CotizacionesListComponent implements OnInit {
         this.loading = true;
         this.error = null;
 
+        const statusMap: { [key: string]: any } = {
+            'borrador': 'draft',
+            'pendiente': 'enviada',
+            'revision': 'revision_interna',
+            'aprobada': 'aceptada',
+            'rechazada': 'perdida',
+            'convertida': 'cerrada',
+            'vencida': 'perdida'
+        };
+
         this.cotizacionesService.getAll(this.filtros).subscribe({
             next: (data) => {
-                this.cotizaciones = data;
+                console.log('Raw cotizaciones data:', data); // DEBUG
+                // Normalizar estados para soportar datos legacy 'borrador'
+                this.cotizaciones = data.map(c => {
+                    const rawState = c.estado ? String(c.estado).toLowerCase().trim() : 'draft';
+                    const mapped = statusMap[rawState] || rawState;
+                    return {
+                        ...c,
+                        estado: mapped
+                    };
+                });
+                console.log('Normalized cotizaciones:', this.cotizaciones); // DEBUG
                 this.organizeByStatus();
                 this.loading = false;
             },
@@ -265,10 +285,11 @@ export class CotizacionesListComponent implements OnInit {
             // Update local object
             cotizacion.estado = nuevoEstado as any;
 
-            // Call backend
-            this.cotizacionesService.update(cotizacion.id, { estado: nuevoEstado as any }).subscribe({
+            // Call backend with correct endpoint for Status Change
+            this.cotizacionesService.updateStatus(cotizacion.id, nuevoEstado).subscribe({
                 next: () => {
                     // Success
+                    // Optional: Refresh data to get side-effects like "Fecha Aprobacion"
                 },
                 error: (err) => {
                     console.error('Error updating status', err);
@@ -336,6 +357,7 @@ export class CotizacionesListComponent implements OnInit {
     getEstadoIcon(estado: string): string {
         const icons: any = {
             'draft': 'edit_note',
+            'borrador': 'edit_note', // Legacy fallback
             'enviada': 'send',
             'revision_interna': 'rate_review',
             'aprobacion_gerencial': 'shield',
@@ -347,15 +369,31 @@ export class CotizacionesListComponent implements OnInit {
         return icons[estado] || 'help_outline'; // Fallback icon
     }
 
+    canEdit(cotizacion: Cotizacion): boolean {
+        // console.log('Checking edit for:', cotizacion.id, cotizacion.estado);
+        const can = ['draft', 'borrador'].includes(cotizacion.estado);
+        // if (!can) console.log('Edit denied for state:', cotizacion.estado);
+        return can;
+    }
+
+    canDelete(cotizacion: Cotizacion): boolean {
+        return ['draft', 'borrador'].includes(cotizacion.estado);
+    }
+
     eliminar(id: number): void {
         if (confirm('¿Estás seguro de eliminar esta cotización?')) {
             this.cotizacionesService.delete(id).subscribe({
                 next: () => {
-                    this.cargarCotizaciones();
+                    // Update local state optimistic/immediately
+                    this.cotizaciones = this.cotizaciones.filter(c => c.id !== id);
+                    this.organizeByStatus();
                 },
                 error: (err) => {
-                    alert('Error al eliminar la cotización');
-                    console.error(err);
+                    const errorMessage = err.error?.message || 'Error al eliminar la cotización';
+                    alert(`No se pudo eliminar: ${errorMessage}\n\nNota: Si el error persiste, por favor reinicia el backend (servidor) para aplicar los últimos cambios.`);
+                    console.error('Delete error:', err);
+                    // Revert or reload if error
+                    this.cargarCotizaciones();
                 }
             });
         }

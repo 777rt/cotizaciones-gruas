@@ -1,0 +1,422 @@
+.cotizacion-detalle-container {
+    padding: 24px;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.detalle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.header-info h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.status-badge.draft {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.status-badge.enviada {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-badge.aceptada {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-badge.perdida {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.action-btn.send {
+    background: #007bff;
+    color: white;
+}
+
+.action-btn.accept {
+    background: #28a745;
+    color: white;
+}
+
+.action-btn.reject {
+    background: #dc3545;
+    color: white;
+}
+
+.info-section,
+.items-section {
+    background: white;
+    padding: 24px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.grid-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.info-item label {
+    display: block;
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 4px;
+}
+
+.info-item p {
+    margin: 0;
+    font-weight: 500;
+    color: #212529;
+}
+
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+.items-table th,
+.items-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.tech-specs {
+    display: block;
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-top: 4px;
+    white-space: pre-wrap;
+    /* Respeta los saltos de línea \n */
+    font-family: monospace;
+    /* Fuente mono para alinear mejor datos técnicos */
+    background: #f8f9fa;
+    padding: 8px;
+    border-radius: 4px;
+    border-left: 3px solid #007bff;
+}
+
+.stock-status {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.stock-status.available {
+    color: #28a745;
+    background: #e6f9ec;
+}
+
+.stock-status.reserved {
+    color: #fd7e14;
+    background: #fff3e6;
+}
+
+.stock-status.committed {
+    color: #dc3545;
+    background: #fbeaea;
+}
+
+.my-lock {
+    display: block;
+    color: #28a745;
+    font-size: 0.75rem;
+    margin-top: 2px;
+}
+
+.totales-resumen {
+    width: 300px;
+    margin-left: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.totales-resumen .row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.totales-resumen .total {
+    font-weight: bold;
+    font-size: 1.2rem;
+    border-top: 1px solid #dee2e6;
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+.loading-state {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;
+    font-size: 1.2rem;
+    color: #6c757d;
+    gap: 12px;
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- TCO & Cost Engineering Styles --- */
+.inventory-status-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cell-tco {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.tco-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: help;
+    background: #e2e3e5;
+    /* Default neutral */
+    color: #383d41;
+}
+
+.tco-badge.low-profit {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.tco-badge.good-profit {
+    background: #d4edda;
+    color: #155724;
+}
+
+.tco-badge mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.unit-price-detail {
+    font-size: 0.8rem;
+    color: #6c757d;
+    display: block;
+    margin-top: 2px;
+}
+
+/* Botones variados */
+.action-btn.revision {
+    background: #ffc107;
+    color: #212529;
+}
+
+.action-btn.execute {
+    background: #17a2b8;
+    color: white;
+}
+
+.action-btn.cancel {
+    background: #343a40;
+    color: white;
+}
+
+.action-btn.lost {
+    background: #6c757d;
+    color: white;
+}
+
+/* Badge variaciones */
+.status-badge.en_revision {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+.status-badge.en_ejecucion {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-badge.rechazada,
+.status-badge.cancelada {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+
+.equipo-ref {
+    font-size: 0.8rem;
+    color: #6c757d;
+    font-style: italic;
+    margin-top: 2px;
+}
+
+.action-btn.versioning {
+    background: #6f42c1;
+    color: white;
+}
+
+/* Legal Section */
+.conditions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 16px;
+}
+
+.condition-item label {
+    display: block;
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.condition-item p {
+    font-size: 0.95rem;
+    color: #212529;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.condition-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.legal-text {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 4px;
+    border-left: 3px solid #6c757d;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.legal-text.warning-text {
+    border-left-color: #dc3545;
+    background: #fff5f5;
+    color: #721c24;
+}
+
+.icon-small {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+/* Operational Documents */
+.documents-generated {
+    margin: 24px 0;
+    padding: 16px;
+    background: #e8f5e9;
+    /* Light Green background */
+    border: 1px solid #c3e6cb;
+    border-radius: 8px;
+}
+
+.documents-generated h3 {
+    margin: 0 0 16px 0;
+    font-size: 1.1rem;
+    color: #155724;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.doc-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.doc-card {
+    background: white;
+    padding: 12px 16px;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 4px solid #28a745;
+    flex: 1;
+    min-width: 200px;
+}
+
+.doc-card mat-icon {
+    color: #28a745;
+}
+
+.doc-card span {
+    font-weight: 500;
+    flex: 1;
+}
+
+.doc-card small.status-ok {
+    color: #155724;
+    background: #d4edda;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.doc-card small.status-ok.pending {
+    color: #856404;
+    background: #fff3cd;
+}

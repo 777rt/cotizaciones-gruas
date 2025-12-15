@@ -84,4 +84,25 @@ export class CreateCotizacionDto {
     @IsOptional()
     @IsString()
     observaciones?: string;
+
+    // Campos legales y normativos
+    @IsOptional()
+    @IsString()
+    moneda?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    revision_precios?: boolean;
+
+    @IsOptional()
+    @IsString()
+    clausula_responsabilidad?: string;
+
+    @IsOptional()
+    @IsString()
+    clausula_penalizaciones?: string;
+
+    @IsOptional()
+    @IsString()
+    clausula_sustitucion?: string;
 }

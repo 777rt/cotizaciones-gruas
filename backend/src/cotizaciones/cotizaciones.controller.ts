@@ -9,7 +9,8 @@ import {
     Query,
     Request,
     UseGuards,
-    ParseIntPipe
+    ParseIntPipe,
+    Patch
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../modules/auth/guards/jwt-auth.guard';
 import { CotizacionesService } from './cotizaciones.service';
@@ -40,6 +41,15 @@ export class CotizacionesController {
     @Post()
     async create(@Body() dto: CreateCotizacionDto, @Request() req) {
         return this.cotizacionesService.create(dto, req.user.id);
+    }
+
+    /**
+     * Dashboard Stats (Financial & Status)
+     * IMPORTANTE: Debe ir ANTES de @Get(':id') para evitar que 'stats' sea interpretado como un ID
+     */
+    @Get('stats/dashboard')
+    async getDashboardStats() {
+        return this.cotizacionesService.getDashboardStats();
     }
 
     /**
@@ -131,12 +141,39 @@ export class CotizacionesController {
     // ==================== ESTADOS ====================
 
     /**
+     * Change status endpoint for frontend integration
+     */
+    @Get(':id/change-status-test') // Temporary GET for easier testing if needed, or use PATCH
+    @Post(':id/change-status') // Or explicit POST
+    async changeStatusLegacy(@Param('id', ParseIntPipe) id: number, @Body('estado') estado: any, @Request() req) {
+        return this.cotizacionesService.changeStatus(id, estado, req.user.id);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Patch(':id/estado')
+    async updateStatus(
+        @Param('id', ParseIntPipe) id: number,
+        @Body('estado') estado: any,
+        @Request() req
+    ) {
+        return this.cotizacionesService.changeStatus(id, estado, req.user.id);
+    }
+
+    /**
      * Enviar a aprobación
      */
     @Post(':id/enviar-aprobacion')
     async enviarAAprobacion(@Param('id', ParseIntPipe) id: number, @Request() req) {
         await this.estadosService.enviarAAprobacion(id, req.user.id);
         return { message: 'Cotización enviada a aprobación' };
+    }
+
+    /**
+     * Crear nueva versión de cotización (Versioning)
+     */
+    @Post(':id/version')
+    async crearVersion(@Param('id', ParseIntPipe) id: number, @Request() req) {
+        return this.cotizacionesService.crearVersion(id, req.user.id);
     }
 
     /**

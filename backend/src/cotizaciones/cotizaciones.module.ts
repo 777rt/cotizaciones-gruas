@@ -12,6 +12,10 @@ import {
     CotizacionVersion,
     CotizacionDocumento
 } from './entities';
+import { EquiposModule } from '../modules/equipos/equipos.module';
+import { FacturacionModule } from '../modules/facturacion/facturacion.module';
+import { ContratosModule } from '../modules/contratos/contratos.module';
+import { OperacionesModule } from '../modules/operaciones/operaciones.module';
 
 @Module({
     imports: [
@@ -21,8 +25,13 @@ import {
             CotizacionComentario,
             CotizacionHistorial,
             CotizacionVersion,
+            CotizacionVersion,
             CotizacionDocumento
-        ])
+        ]),
+        EquiposModule,
+        FacturacionModule,
+        ContratosModule,
+        OperacionesModule
     ],
     controllers: [CotizacionesController],
     providers: [

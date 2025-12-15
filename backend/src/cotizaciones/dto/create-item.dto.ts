@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString, IsOptional, IsEnum, Min } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsOptional, IsEnum, Min, IsBoolean } from 'class-validator';
 
 export enum TipoItem {
     EQUIPO = 'equipo',
@@ -72,6 +72,14 @@ export class CreateItemDto {
     @IsOptional()
     @IsNumber()
     precio_minimo?: number;
+
+    @IsOptional()
+    @IsBoolean()
+    precio_bloqueado?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
+    es_mensual?: boolean;
 
     @IsOptional()
     @IsString()

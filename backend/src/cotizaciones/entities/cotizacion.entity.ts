@@ -14,14 +14,13 @@ import { Client } from '../../modules/clients/entities/client.entity';
 
 
 export enum EstadoCotizacion {
-    DRAFT = 'draft',
-    ENVIADA = 'enviada',
-    REVISION_INTERNA = 'revision_interna',
-    APROBACION_GERENCIAL = 'aprobacion_gerencial',
-    CLIENTE_REVISANDO = 'cliente_revisando',
-    ACEPTADA = 'aceptada',
-    CERRADA = 'cerrada',
-    PERDIDA = 'perdida'
+    BORRADOR = 'borrador',
+    PENDIENTE = 'pendiente',
+    REVISION = 'revision',
+    APROBADA = 'aprobada',
+    RECHAZADA = 'rechazada',
+    CONVERTIDA = 'convertida',
+    VENCIDA = 'vencida'
 }
 
 @Entity('cotizaciones')
@@ -36,11 +35,13 @@ export class Cotizacion {
     @Column({ unique: true, length: 50 })
     codigo: string;
 
-    @Column({ unique: true })
+    @Column() // Removed unique: true to allow multiple versions of same deal
     numero: number;
 
-    // Relaciones
-    @Column({ name: 'cliente_id', insert: false, update: false })
+    @Column({ default: 1 })
+    version: number;
+
+    @Column({ name: 'cliente_id', nullable: true })
     cliente_id: number;
 
     @Column({ name: 'obra_id', nullable: true })
@@ -61,10 +62,10 @@ export class Cotizacion {
     @Column({ length: 100, nullable: true })
     tiempo_estimado_arriendo: string;
 
-    @Column({ name: 'creado_por_id', insert: false, update: false })
+    @Column({ name: 'creado_por_id', nullable: true })
     creado_por_id: number;
 
-    @Column({ name: 'aprobado_por_id', nullable: true, insert: false, update: false })
+    @Column({ name: 'aprobado_por_id', nullable: true })
     aprobado_por_id: number;
 
     // Fechas
@@ -81,7 +82,7 @@ export class Cotizacion {
     @Column({
         type: 'enum',
         enum: EstadoCotizacion,
-        default: EstadoCotizacion.DRAFT
+        default: EstadoCotizacion.BORRADOR
     })
     estado: EstadoCotizacion;
 
@@ -133,6 +134,27 @@ export class Cotizacion {
 
     @Column({ type: 'text', nullable: true })
     notas: string;
+
+    // --- II.3 Resumen Financiero Comercial y Legal ---
+    @Column({ name: 'moneda', type: 'varchar', length: 10, default: 'CLP' })
+    moneda: string; // CLP, UF, USD
+
+    @Column({ type: 'boolean', default: false })
+    revision_precios: boolean; // Si la tarifa puede ser revisada
+
+    @Column({ type: 'text', nullable: true })
+    clausula_responsabilidad: string; // Para daños/pérdida (100% valor equipo)
+
+    @Column({ type: 'date', nullable: true })
+    fecha_vencimiento_inspeccion_oca: Date; // Compliance fecha vencimiento OCA
+
+    // 5.3 Mecanismos de Incumplimiento
+    @Column({ type: 'text', nullable: true })
+    clausula_penalizaciones: string;
+
+    @Column({ type: 'text', nullable: true })
+    clausula_sustitucion: string;
+
 
     // Auditoría
     @CreateDateColumn()

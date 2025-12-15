@@ -301,3 +301,59 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* SECTION TITLES */
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.1rem;
+    color: #374151;
+    margin: 32px 0 16px 0;
+    font-weight: 700;
+}
+
+.section-title mat-icon {
+    /* color: #3b82f6; */
+}
+
+/* COMMERCIAL STAT CARDS */
+
+.stat-card.pipeline .stat-icon {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.stat-card.won .stat-icon {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.stat-card.rate .stat-icon {
+    background: #e0e7ff;
+    color: #4f46e5;
+}
+
+.stat-card.total-quotes .stat-icon {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.chart-wrapper.flex-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.empty-state {
+    text-align: center;
+    color: #9ca3af;
+}
+
+.empty-state mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+}

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, IsNull, LessThanOrEqual, MoreThanOrEqual, Between } from 'typeorm';
-import { Equipo, EstadoEquipo } from './entities/equipo.entity';
+import { Equipo, EstadoEquipo, EstadoComercialEquipo } from './entities/equipo.entity';
 import { EquipoConfiguracion } from './entities/equipo-configuracion.entity';
 import { CreateEquipoDto } from './dtos/create-equipo.dto';
 import { UpdateEquipoDto } from './dtos/update-equipo.dto';
@@ -580,4 +580,32 @@ export class EquiposService {
 
     return this.reservaRepository.save(reserva);
   }
+
+  // --- Estados Comerciales y Reservas (Cotizaciones) ---
+
+  async actualizarEstadoComercial(
+    equipoId: number,
+    estado: EstadoComercialEquipo,
+    cotizacionId?: number
+  ): Promise<Equipo> {
+    const equipo = await this.findOne(equipoId);
+
+    equipo.estadoComercial = estado;
+
+    // Si se libera, limpiamos la referencia
+    if (estado === EstadoComercialEquipo.DISPONIBLE) {
+      equipo.cotizacionActualId = null;
+    } else if (cotizacionId) {
+      // Si se bloquea, asignamos la cotización
+      equipo.cotizacionActualId = cotizacionId;
+    }
+
+    return this.equipoRepository.save(equipo);
+  }
+
+  async checkEstadoComercial(equipoId: number): Promise<boolean> {
+    const equipo = await this.findOne(equipoId);
+    return equipo.estadoComercial === EstadoComercialEquipo.DISPONIBLE;
+  }
 }
+

@@ -189,9 +189,51 @@
                     </div>
                 </div>
 
-                <!-- Sección: Términos y Condiciones -->
+                <!-- Sección: Condiciones Legales y Normativas -->
                 <div class="form-section">
-                    <h3>Términos y Condiciones</h3>
+                    <h3>Cláusulas Legales y Normativas</h3>
+                    <p class="section-desc">Valores por defecto cargados según políticas de la empresa. Modificar solo
+                        si es necesario durante la negociación.</p>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Moneda</label>
+                            <select class="form-control" formControlName="moneda">
+                                <option value="CLP">Peso Chileno (CLP)</option>
+                                <option value="UF">Unidad de Fomento (UF)</option>
+                                <option value="USD">Dólar (USD)</option>
+                            </select>
+                        </div>
+                        <div class="form-group-checkbox" style="align-self: flex-end; margin-bottom: 12px;">
+                            <label class="checkbox-label">
+                                <input type="checkbox" formControlName="revision_precios">
+                                <span>Sujeto a Revisión de Precios</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Cláusula de Responsabilidad (Daño y Pérdida)</label>
+                        <textarea class="form-control" formControlName="clausula_responsabilidad" rows="3"
+                            placeholder="Define la responsabilidad..."></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Cláusula de Penalizaciones (Retraso y Mtto)</label>
+                        <textarea class="form-control" formControlName="clausula_penalizaciones" rows="3"
+                            placeholder="Define las multas..."></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Cláusula de Sustitución</label>
+                        <textarea class="form-control" formControlName="clausula_sustitucion" rows="2"
+                            placeholder="Define condiciones de sustitución..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Sección: Términos y Condiciones Generales -->
+                <div class="form-section">
+                    <h3>Términos Comerciales</h3>
 
                     <div class="form-grid">
                         <!-- Forma de Pago -->

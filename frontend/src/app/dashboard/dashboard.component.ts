@@ -7,6 +7,7 @@ import { ActivityLogsService, ActivityLog } from '../shared/services/activity-lo
 import { NgChartsModule } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { MatIconModule } from '@angular/material/icon';
+import { CotizacionesService } from '../features/cotizaciones/services/cotizaciones.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,6 +21,9 @@ export class DashboardComponent implements OnInit {
   userRole: string = '';
   stats: DashboardStats | null = null;
   recentLogs: ActivityLog[] = [];
+
+  // Financial Stats
+  financialStats: any = null;
 
   public trendChartData: ChartConfiguration<'line'>['data'] = {
     labels: [],
@@ -61,6 +65,18 @@ export class DashboardComponent implements OnInit {
     }
   };
 
+  // Status Distribution Chart (Cotizaciones)
+  public quotesDistChartData: ChartConfiguration<'doughnut'>['data'] = {
+    labels: ['Borrador', 'Enviada', 'Aceptada', 'Rechazada', 'Perdida'],
+    datasets: [
+      {
+        data: [],
+        backgroundColor: ['#e2e8f0', '#3b82f6', '#22c55e', '#ef4444', '#64748b'],
+        borderWidth: 0
+      }
+    ]
+  };
+
   public distributionChartData: ChartConfiguration<'doughnut'>['data'] = {
     labels: ['Nuevos (Último Mes)', 'Recurrentes'],
     datasets: [
@@ -91,6 +107,7 @@ export class DashboardComponent implements OnInit {
     private authService: AuthService,
     private usersService: UsersService,
     private logsService: ActivityLogsService,
+    private cotizacionesService: CotizacionesService,
     private router: Router
   ) {
     const user = this.authService.currentUserValue;
@@ -101,6 +118,7 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.loadStats();
     this.loadLogs();
+    this.loadFinancialStats();
   }
 
   loadStats() {
@@ -112,6 +130,16 @@ export class DashboardComponent implements OnInit {
       error: (err) => {
         console.error('Error loading dashboard stats', err);
       }
+    });
+  }
+
+  loadFinancialStats() {
+    this.cotizacionesService.getDashboardStats().subscribe({
+      next: (data) => {
+        this.financialStats = data;
+        this.updateFinancialCharts(data);
+      },
+      error: (err) => console.error('Error loading financial stats', err)
     });
   }
 
@@ -136,6 +164,21 @@ export class DashboardComponent implements OnInit {
     if (data.newVsRecurring) {
       this.distributionChartData.datasets[0].data = [data.newVsRecurring.new, data.newVsRecurring.recurring];
       this.distributionChartData = { ...this.distributionChartData };
+    }
+  }
+
+  updateFinancialCharts(data: any) {
+    if (data.statusDistribution) {
+      // 'Borrador', 'Enviada', 'Aceptada', 'Rechazada', 'Perdida'
+      const dist = data.statusDistribution;
+      this.quotesDistChartData.datasets[0].data = [
+        dist.borrador || 0,
+        dist.enviada || 0,
+        dist.aceptada || 0,
+        dist.rechazada || 0,
+        dist.perdida || 0
+      ];
+      this.quotesDistChartData = { ...this.quotesDistChartData };
     }
   }
 

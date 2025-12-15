@@ -9,6 +9,11 @@ import { ActivityLogsModule } from './modules/activity-logs/activity-logs.module
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { CotizacionesModule } from './cotizaciones/cotizaciones.module';
 import { GeocodingModule } from './modules/geocoding/geocoding.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { FacturacionModule } from './modules/facturacion/facturacion.module';
+import { ContratosModule } from './modules/contratos/contratos.module';
+import { OperacionesModule } from './modules/operaciones/operaciones.module';
+
 
 @Module({
     imports: [
@@ -21,7 +26,12 @@ import { GeocodingModule } from './modules/geocoding/geocoding.module';
         ActivityLogsModule,
         NotificationsModule,
         CotizacionesModule,
-        GeocodingModule
+        FacturacionModule,
+        ContratosModule,
+        OperacionesModule,
+        GeocodingModule,
+        ScheduleModule.forRoot()
+
     ],
     controllers: [],
     providers: [],

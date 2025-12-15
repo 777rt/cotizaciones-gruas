@@ -8,7 +8,8 @@ import {
     CotizacionHistorial,
     CotizacionVersion,
     CotizacionComentario,
-    TipoComentario
+    TipoComentario,
+    EstadoCotizacion
 } from './entities';
 
 @Injectable()
@@ -40,8 +41,9 @@ export class CotizacionesEstadosService {
             throw new NotFoundException('Cotización no encontrada');
         }
 
-        // Validar estado
-        if (cotizacion.estado !== 'draft' && cotizacion.estado !== 'revision_interna') {
+        // Validar estado - usar enum o valores válidos
+        if (cotizacion.estado !== EstadoCotizacion.BORRADOR &&
+            cotizacion.estado !== EstadoCotizacion.REVISION) {
             throw new BadRequestException(
                 `No se puede enviar a aprobación una cotización en estado ${cotizacion.estado}`
             );
@@ -88,7 +90,7 @@ export class CotizacionesEstadosService {
         }
 
         // Validar estado
-        if (cotizacion.estado !== 'enviada') {
+        if (cotizacion.estado as string !== 'pendiente') {
             throw new BadRequestException(
                 `No se puede aprobar una cotización en estado ${cotizacion.estado}`
             );
@@ -209,7 +211,7 @@ export class CotizacionesEstadosService {
         }
 
         // Validar estado
-        if (cotizacion.estado !== 'enviada') {
+        if (cotizacion.estado as string !== 'pendiente') {
             throw new BadRequestException(
                 `No se puede rechazar una cotización en estado ${cotizacion.estado}`
             );
@@ -262,7 +264,7 @@ export class CotizacionesEstadosService {
         }
 
         // Validar estado
-        if (cotizacion.estado !== 'enviada') {
+        if (cotizacion.estado as string !== 'pendiente') {
             throw new BadRequestException(
                 `No se puede devolver una cotización en estado ${cotizacion.estado}`
             );
@@ -270,7 +272,7 @@ export class CotizacionesEstadosService {
 
         await this.dataSource.transaction(async (manager) => {
             // 1. Actualizar estado
-            cotizacion.estado = 'revision_interna' as any;
+            cotizacion.estado = EstadoCotizacion.REVISION;
             await manager.save(cotizacion);
 
             // 2. Registrar en historial
@@ -349,3 +351,4 @@ export class CotizacionesEstadosService {
         await this.versionesRepository.save(version);
     }
 }
+

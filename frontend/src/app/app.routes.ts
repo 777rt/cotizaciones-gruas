@@ -107,7 +107,7 @@ export const routes: Routes = [
     },
     {
         path: 'cotizaciones/:id',
-        loadComponent: () => import('./features/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent),
+        loadComponent: () => import('./features/cotizaciones/pages/cotizacion-detalle/cotizacion-detalle.component').then(m => m.CotizacionDetalleComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'comercial', 'oficina_tecnica', 'finanzas_contabilidad'] }
     },

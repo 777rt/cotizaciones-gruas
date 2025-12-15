@@ -124,33 +124,44 @@ export class NotificationsService {
     }
 
     async checkTriggers(): Promise<void> {
-        // 1. Check Maintenance
-        const overdueMaintenance = await this.maintenanceRepo.find({
-            where: {
-                estado: Not(EstadoMantenimiento.COMPLETADO),
-                fechaProgramada: LessThan(new Date().toISOString().split('T')[0]),
-            },
-            relations: ['equipo'],
-        });
+        try {
+            console.log('[NOTIFICATIONS] Iniciando verificación de triggers...');
 
-        for (const m of overdueMaintenance) {
-            // Check if alert already exists recently to avoid spam (simple check)
-            const title = `Mantenimiento Vencido: ${m.titulo}`;
-            const exists = await this.alertsRepo.findOne({
-                where: { title, isRead: false },
+            // 1. Check Maintenance
+            const overdueMaintenance = await this.maintenanceRepo.find({
+                where: {
+                    estado: Not(EstadoMantenimiento.COMPLETADO),
+                    fechaProgramada: LessThan(new Date().toISOString().split('T')[0]),
+                },
+                relations: ['equipo'],
             });
 
-            if (!exists) {
-                await this.createAlert({
-                    type: AlertType.WARNING,
-                    title,
-                    message: `El mantenimiento para ${m.equipo?.nombre || 'Equipo'} venció el ${m.fechaProgramada}.`,
-                    triggerSource: TriggerSource.LICENSE, // Using license/doc source loosely
-                });
-            }
-        }
+            console.log(`[NOTIFICATIONS] Encontrados ${overdueMaintenance.length} mantenimientos vencidos`);
 
-        // 2. Mock Security Trigger (Randomly trigger for demo if requested, else skip)
-        // 3. Mock Transaction Volume (Skip for now)
+            for (const m of overdueMaintenance) {
+                // Check if alert already exists recently to avoid spam (simple check)
+                const title = `Mantenimiento Vencido: ${m.titulo}`;
+                const exists = await this.alertsRepo.findOne({
+                    where: { title, isRead: false },
+                });
+
+                if (!exists) {
+                    console.log(`[NOTIFICATIONS] Creando alerta para: ${title}`);
+                    await this.createAlert({
+                        type: AlertType.WARNING,
+                        title,
+                        message: `El mantenimiento para ${m.equipo?.nombre || 'Equipo'} venció el ${m.fechaProgramada}.`,
+                        triggerSource: TriggerSource.LICENSE, // Using license/doc source loosely
+                    });
+                }
+            }
+
+            console.log('[NOTIFICATIONS] Verificación de triggers completada');
+            // 2. Mock Security Trigger (Randomly trigger for demo if requested, else skip)
+            // 3. Mock Transaction Volume (Skip for now)
+        } catch (error) {
+            console.error('[NOTIFICATIONS] Error en checkTriggers:', error);
+            // No lanzar el error para evitar 500, solo registrarlo
+        }
     }
 }

@@ -97,6 +97,14 @@ export class CotizacionItem {
     @Column({ default: false })
     precio_bloqueado: boolean;
 
+    // --- NUEVOS CAMPOS COST ENGINEERING ---
+    @Column({ name: 'es_mensual', default: false })
+    es_mensual: boolean; // True: Cargo recurrente (Arriendo), False: Cargo único (Montaje)
+
+    @Column({ name: 'detalle_rentabilidad', type: 'text', nullable: true })
+    detalle_rentabilidad: string; // JSON con snapshot del TCO al momento de cotizar
+
+
     @Column({ type: 'timestamp', nullable: true })
     fecha_bloqueo: Date;
 

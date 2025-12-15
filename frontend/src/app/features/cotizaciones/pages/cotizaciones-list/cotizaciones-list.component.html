@@ -215,7 +215,8 @@
               </td>
               <td>
                 <div class="cliente-info">
-                  <strong>{{ cotizacion.cliente?.nombre_fantasia || 'Sin cliente' }}</strong>
+                  <strong>{{ cotizacion.cliente?.nombreFantasia || cotizacion.cliente?.razonSocial || 'Sin cliente'
+                    }}</strong>
                   <small *ngIf="cotizacion.cliente?.rut">{{ cotizacion.cliente.rut }}</small>
                 </div>
               </td>
@@ -225,6 +226,7 @@
                 <span class="badge" [ngClass]="getEstadoClass(cotizacion.estado)">
                   <mat-icon class="badge-icon">{{ getEstadoIcon(cotizacion.estado) }}</mat-icon>
                   {{ getEstadoLabel(cotizacion.estado) }}
+                  <small *ngIf="getEstadoIcon(cotizacion.estado) === 'help_outline'">({{cotizacion.estado}})</small>
                 </span>
               </td>
               <td class="text-right">${{ cotizacion.subtotal | number:'1.0-0' }}</td>
@@ -234,12 +236,12 @@
                   <button class="btn-icon" [routerLink]="['/cotizaciones', cotizacion.id]" title="Ver detalle">
                     <mat-icon>visibility</mat-icon>
                   </button>
-                  <button *ngIf="cotizacion.estado === 'draft' || cotizacion.estado === 'revision_interna'"
-                    class="btn-icon" [routerLink]="['/cotizaciones', cotizacion.id, 'editar']" title="Editar">
+                  <button *ngIf="canEdit(cotizacion)" class="btn-icon"
+                    [routerLink]="['/cotizaciones', cotizacion.id, 'editar']" title="Editar">
                     <mat-icon>edit</mat-icon>
                   </button>
-                  <button *ngIf="cotizacion.estado === 'draft'" class="btn-icon btn-danger"
-                    (click)="eliminar(cotizacion.id)" title="Eliminar">
+                  <button *ngIf="canDelete(cotizacion)" class="btn-icon btn-danger" (click)="eliminar(cotizacion.id)"
+                    title="Eliminar">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </div>

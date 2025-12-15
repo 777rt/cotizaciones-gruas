@@ -4,6 +4,7 @@ import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CotizacionesService, CreateCotizacionDto } from '../../services/cotizaciones.service';
+import { ClientsService } from '../../../clientes/services/clients.service';
 import { Subject, of, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, tap } from 'rxjs/operators';
 import { AuthService } from '../../../../auth/services/auth.service';
@@ -46,7 +47,8 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         private router: Router,
         private route: ActivatedRoute,
         private http: HttpClient,
-        private authService: AuthService
+        private authService: AuthService,
+        private clientsService: ClientsService
     ) {
         this.form = this.fb.group({
             cliente_id: [null, Validators.required],
@@ -65,25 +67,33 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
             forma_pago: [''],
             plazo_entrega: [''],
             garantia: [''],
-            notas: ['']
+            notas: [''],
+
+            // Legal
+            moneda: ['UF'],
+            revision_precios: [true],
+            clausula_responsabilidad: [''],
+            clausula_penalizaciones: [''],
+            clausula_sustitucion: ['']
         });
     }
 
     ngOnInit(): void {
-        this.cargarClientes();
         this.setupAddressSearch();
-
         const user = this.authService.currentUserValue;
         this.userName = user?.nombre_usuario || 'Usuario';
         this.userRole = user?.rol || '';
 
-        // Check for ID
-        const id = this.route.snapshot.paramMap.get('id');
-        if (id) {
-            this.isEditMode = true;
-            this.cotizacionId = +id;
-            this.loadCotizacion(this.cotizacionId);
-        }
+        // Load clients first to ensure selects are populated before patching
+        this.cargarClientes(() => {
+            // Check for ID only after clients are loaded
+            const id = this.route.snapshot.paramMap.get('id');
+            if (id) {
+                this.isEditMode = true;
+                this.cotizacionId = +id;
+                this.loadCotizacion(this.cotizacionId);
+            }
+        });
     }
 
     loadCotizacion(id: number): void {
@@ -91,25 +101,53 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         this.cotizacionesService.getById(id).subscribe({
             next: (data) => {
                 this.loading = false;
-                // Patch form
+                // Debug Client Loading
+                const clientID = data.cliente_id || (data.cliente && data.cliente.id);
+                console.log('LoadCotizacion Data:', data);
+                console.log('Resolved Client ID:', clientID);
+                console.log('Available Clients:', this.clientes);
+
+                // Ensure type match (force to number if options are numbers)
+                const finalClientID = clientID ? Number(clientID) : null;
+                console.log('Final Client ID for Patch:', finalClientID);
+
                 this.form.patchValue({
-                    cliente_id: data.cliente_id,
+                    cliente_id: finalClientID,
                     obra_id: data.obra_id,
-                    direccion_obra: data.obra_id ? '' : (data as any).direccion_obra, // Handle address mapping
-                    contacto_nombre: (data.cliente as any)?.contacto_nombre || '', // Fallback or from relation
-                    fecha_emision: data.fecha_emision ? data.fecha_emision.split('T')[0] : '',
-                    fecha_vigencia: data.fecha_vigencia ? data.fecha_vigencia.split('T')[0] : '',
+                    etiqueta_interna: data.etiqueta_interna,
+                    direccion_obra: data.direccion_obra,
+                    contacto_nombre: data.contacto_nombre,
+                    contacto_fono: data.contacto_fono,
+                    contacto_email: data.contacto_email,
+                    tiempo_estimado_arriendo: data.tiempo_estimado_arriendo,
+                    fecha_emision: data.fecha_emision ? String(data.fecha_emision).split('T')[0] : '',
+                    fecha_vigencia: data.fecha_vigencia ? String(data.fecha_vigencia).split('T')[0] : '',
                     iva: data.iva,
                     requiere_factura: data.requiere_factura,
-                    validez_dias: 30, // Default or from DB?
-                    // ... other fields if they exist in Cotizacion entity
+                    validez_dias: data.validez_dias,
+                    forma_pago: data.forma_pago,
+                    plazo_entrega: data.plazo_entrega,
+                    garantia: data.garantia,
+                    notas: data.notas,
                 });
 
-                // If special handling for Obra/Address is needed, do it here
-                if (data.obra_id) {
-                    // Pre-fill works selector?
-                    // this.onClienteChange(); // Load works first?
+                // Patch Obra Search input to show the saved text
+                if (data.etiqueta_interna) {
+                    this.obraSearch.setValue(data.etiqueta_interna);
                 }
+
+                this.form.patchValue({
+                    // ...campos existentes...
+                    // Legal fields might come null from backend if they are new, so we rely on backend defaults
+                    // ONLY if editing an existing one that has them.
+                    // If backend sends them empty, should we fill defaults?
+                    // Better to let backend handles creation defaults.
+                    moneda: data.moneda,
+                    revision_precios: data.revision_precios,
+                    clausula_responsabilidad: data.clausula_responsabilidad,
+                    clausula_penalizaciones: data.clausula_penalizaciones,
+                    clausula_sustitucion: data.clausula_sustitucion,
+                });
             },
             error: (err) => {
                 this.loading = false;
@@ -172,16 +210,16 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
 
 
 
-    cargarClientes(): void {
-        // En una implementación real, esto vendría del servicio de clientes
-        this.http.get<any>('http://localhost:3000/api/v1/clients').subscribe({
+    cargarClientes(callback?: () => void): void {
+        this.clientsService.getClients(1, 100).subscribe({
             next: (response) => {
                 this.clientes = response.data || [];
+                if (callback) callback();
             },
             error: (err) => {
-                console.error('Error cargando clientes reales', err);
-                this.error = 'No se pudieron cargar los clientes. Por favor intente recargar la página.';
-                this.clientes = [];
+                console.error('Error cargando clientes', err);
+                this.error = 'No se pudieron cargar los clientes.';
+                if (callback) callback(); // Proceed anyway?
             }
         });
     }
@@ -208,6 +246,7 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
 
     onSubmit(): void {
         if (this.form.invalid) {
+            console.warn('Formulario inválido. Errores:', this.findInvalidControls());
             this.markFormGroupTouched(this.form);
             return;
         }
@@ -278,14 +317,34 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
             this.cotizacionesService.create(dto).subscribe({
                 next: (cotizacion) => {
                     this.loading = false;
-                    this.router.navigate(['/cotizaciones', cotizacion.id]);
+                    console.log('Cotización creada:', cotizacion);
+                    if (cotizacion && cotizacion.id) {
+                        this.router.navigate(['/cotizaciones', cotizacion.id]).then(success => {
+                            if (!success) {
+                                console.error('Fallo en navegación post-creación, redirigiendo a lista');
+                                this.router.navigate(['/cotizaciones']);
+                            }
+                        });
+                    } else {
+                        console.error('La cotización creada no tiene ID, volviendo a lista');
+                        this.router.navigate(['/cotizaciones']);
+                    }
                 },
                 error: (err) => {
                     this.loading = false;
                     console.error('Error creating cotizacion:', err);
-                    this.error = err.error?.message || 'Error al crear la cotización';
-                    if (Array.isArray(err.error?.message)) {
-                        this.error = err.error.message.join(', ');
+                    console.error('Error details:', err.error);
+                    console.error('Status:', err.status);
+
+                    // Mostrar errores de validación específicos
+                    if (err.error?.message) {
+                        if (Array.isArray(err.error.message)) {
+                            this.error = 'Errores de validación:\n' + err.error.message.join('\n');
+                        } else {
+                            this.error = err.error.message;
+                        }
+                    } else {
+                        this.error = 'Error al crear la cotización';
                     }
                 }
             });
@@ -297,14 +356,20 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     }
 
     private getFechaHoy(): string {
-        const hoy = new Date();
-        return hoy.toISOString().split('T')[0];
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = (now.getMonth() + 1).toString().padStart(2, '0');
+        const day = now.getDate().toString().padStart(2, '0');
+        return `${year}-${month}-${day}`;
     }
 
     private getFechaVigencia(): string {
-        const hoy = new Date();
-        hoy.setDate(hoy.getDate() + 30);
-        return hoy.toISOString().split('T')[0];
+        const now = new Date();
+        now.setDate(now.getDate() + 30);
+        const year = now.getFullYear();
+        const month = (now.getMonth() + 1).toString().padStart(2, '0');
+        const day = now.getDate().toString().padStart(2, '0');
+        return `${year}-${month}-${day}`;
     }
 
     private markFormGroupTouched(formGroup: FormGroup): void {
@@ -335,5 +400,16 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
             if (field.errors['max']) return `Valor máximo: ${field.errors['max'].max}`;
         }
         return '';
+    }
+
+    findInvalidControls() {
+        const invalid = [];
+        const controls = this.form.controls;
+        for (const name in controls) {
+            if (controls[name].invalid) {
+                invalid.push({ name, errors: controls[name].errors });
+            }
+        }
+        return invalid;
     }
 }

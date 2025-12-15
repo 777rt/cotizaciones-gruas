@@ -11,7 +11,7 @@ export interface Cotizacion {
     obra_id?: number;
     fecha_emision: string;
     fecha_vigencia: string;
-    estado: 'draft' | 'enviada' | 'revision_interna' | 'aprobacion_gerencial' | 'cliente_revisando' | 'aceptada' | 'cerrada' | 'perdida';
+    estado: 'draft' | 'enviada' | 'revision_interna' | 'aprobacion_gerencial' | 'cliente_revisando' | 'aceptada' | 'cerrada' | 'perdida' | 'borrador';
     subtotal: number;
     total: number;
     iva: number;
@@ -21,6 +21,29 @@ export interface Cotizacion {
     items?: CotizacionItem[];
     comentarios?: any[];
     historial?: any[];
+
+    // Additional fields
+    direccion_obra?: string;
+    contacto_nombre?: string;
+    contacto_fono?: string;
+    contacto_email?: string;
+    tiempo_estimado_arriendo?: string;
+    validez_dias?: number;
+    forma_pago?: string;
+    plazo_entrega?: string;
+    garantia?: string;
+    condiciones_adicionales?: string;
+    observaciones?: string;
+    etiqueta_interna?: string;
+    notas?: string;
+
+    // Legal & Contract
+    moneda?: string;
+    revision_precios?: boolean;
+    clausula_responsabilidad?: string;
+    fecha_vencimiento_inspeccion_oca?: string;
+    clausula_penalizaciones?: string;
+    clausula_sustitucion?: string;
 }
 
 export interface CotizacionItem {
@@ -91,6 +114,13 @@ export class CotizacionesService {
     }
 
     /**
+     * Get Dashboard Stats
+     */
+    getDashboardStats(): Observable<any> {
+        return this.http.get<any>(`${this.apiUrl}/stats/dashboard`);
+    }
+
+    /**
      * Obtener una cotización por ID
      */
     getById(id: number, includeAll = false): Observable<Cotizacion> {
@@ -113,10 +143,24 @@ export class CotizacionesService {
     }
 
     /**
-     * Eliminar cotización
+     * Delete cotización
      */
     delete(id: number): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
+
+    /**
+     * Actualizar estado de la cotización
+     */
+    updateStatus(id: number, estado: string): Observable<Cotizacion> {
+        return this.http.patch<Cotizacion>(`${this.apiUrl}/${id}/estado`, { estado });
+    }
+
+    /**
+     * Crear Nueva Versión
+     */
+    createVersion(id: number): Observable<Cotizacion> {
+        return this.http.post<Cotizacion>(`${this.apiUrl}/${id}/version`, {});
     }
 
     // ==================== ÍTEMS ====================

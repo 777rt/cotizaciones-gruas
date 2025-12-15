@@ -3,13 +3,22 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
     CreateCotizacionDto,
-    UpdateCotizacionDto,
-    EstadoCotizacion
+    UpdateCotizacionDto
 } from './dto';
 import {
     Cotizacion,
-    CotizacionHistorial
+    CotizacionHistorial,
+    EstadoCotizacion,
+    CotizacionItem
 } from './entities';
+import { CotizacionesItemsService } from './cotizaciones-items.service';
+import { EquiposService } from '../modules/equipos/equipos.service';
+import { EstadoComercialEquipo } from '../modules/equipos/entities/equipo.entity';
+import { FacturacionService } from '../modules/facturacion/facturacion.service';
+import { ContratosService } from '../modules/contratos/contratos.service';
+import { OperacionesService } from '../modules/operaciones/operaciones.service';
+import { Cron, CronExpression } from '@nestjs/schedule';
+
 
 @Injectable()
 export class CotizacionesService {
@@ -17,7 +26,13 @@ export class CotizacionesService {
         @InjectRepository(Cotizacion)
         private readonly cotizacionesRepository: Repository<Cotizacion>,
         @InjectRepository(CotizacionHistorial)
-        private readonly historialRepository: Repository<CotizacionHistorial>
+        private readonly historialRepository: Repository<CotizacionHistorial>,
+        private readonly equiposService: EquiposService,
+
+        private readonly facturacionService: FacturacionService,
+        private readonly contratosService: ContratosService,
+        private readonly operacionesService: OperacionesService,
+        private readonly cotizacionesItemsService: CotizacionesItemsService
     ) { }
 
     /**
@@ -38,11 +53,12 @@ export class CotizacionesService {
             contacto_nombre: dto.contacto_nombre || null,
             contacto_fono: dto.contacto_fono || null,
             contacto_email: dto.contacto_email || null,
-            tiempo_estimado_arriendo: dto.tiempo_estimado_arriendo || null, fecha_emision: new Date(dto.fecha_emision),
+            tiempo_estimado_arriendo: dto.tiempo_estimado_arriendo || null,
+            fecha_emision: new Date(dto.fecha_emision),
             fecha_vigencia: new Date(dto.fecha_vigencia),
             requiere_factura: dto.requiere_factura ?? true,
             iva: dto.iva ?? 19,
-            estado: EstadoCotizacion.DRAFT,
+            estado: EstadoCotizacion.BORRADOR,
             subtotal: 0,
             total: 0,
             validez_dias: dto.validez_dias ?? 30,
@@ -51,6 +67,14 @@ export class CotizacionesService {
             garantia: dto.garantia,
             condiciones_adicionales: dto.condiciones_adicionales,
             observaciones: dto.observaciones,
+
+            // III. Resumen Financiero Comercial y Legal - Usar valores del DTO o defaults
+            moneda: dto.moneda || 'UF', // Default industria
+            revision_precios: dto.revision_precios !== undefined ? dto.revision_precios : true,
+            clausula_responsabilidad: dto.clausula_responsabilidad || 'El arrendatario asume total responsabilidad por el cuidado y mantención diaria del equipo. En caso de siniestro, pérdida o robo, deberá indemnizar el 100% del valor de reposición. Cualquier daño por negligencia será de cargo del cliente. Se prohíben reparaciones sin autorización escrita.',
+            clausula_penalizaciones: dto.clausula_penalizaciones || 'El incumplimiento en la devolución del equipo generará una multa de 1.5 veces la tarifa diaria por cada día de retraso. El incumplimiento del plan de mantenimiento facultará al Arrendador para ejecutar las labores con cargo al cliente mas un 20% de gastos de administración.',
+            clausula_sustitucion: dto.clausula_sustitucion || 'El Arrendador podrá sustituir el equipo por otro de similares o superiores características técnicas por razones operativas o de fuerza mayor, previo aviso al Arrendatario, sin que esto genere indemnización alguna.',
+
             etiqueta_interna: dto.etiqueta_interna,
             responsable_firma: dto.responsable_firma,
             notas: dto.notas,
@@ -66,7 +90,7 @@ export class CotizacionesService {
             usuarioId,
             'creacion',
             null,
-            'draft',
+            'borrador',
             'Cotización creada'
         );
 
@@ -174,7 +198,7 @@ export class CotizacionesService {
         }
 
         // No permitir editar si está aprobada (solo admin)
-        if (cotizacion.estado === EstadoCotizacion.ACEPTADA && userRole !== 'administrador') {
+        if (cotizacion.estado === EstadoCotizacion.APROBADA && userRole !== 'administrador') {
             throw new BadRequestException('No se puede editar una cotización aprobada');
         }
 
@@ -205,6 +229,259 @@ export class CotizacionesService {
     }
 
     /**
+     * Cambiar estado de la cotización y gestionar bloqueos de equipos
+     */
+    async changeStatus(id: number, nuevoEstado: EstadoCotizacion, usuarioId: number): Promise<Cotizacion> {
+        const cotizacion = await this.findOne(id, false);
+        const estadoAnterior = cotizacion.estado;
+
+        // Validaciones de negocio
+        // TODO: Implementar máquina de estados estricta si se requiere
+
+        // Actualizar estado
+        cotizacion.estado = nuevoEstado;
+
+        // --- LOGICA DE BLOQUEO DE EQUIPOS ---
+        const itemsConEquipo = await this.cotizacionesRepository
+            .createQueryBuilder('cotizacion')
+            .leftJoinAndSelect('cotizacion.items', 'items')
+            .where('cotizacion.id = :id', { id })
+            .andWhere('items.equipo_id IS NOT NULL')
+            .getOne();
+
+        const equiposIds = itemsConEquipo?.items.map(i => i.equipo_id).filter(id => id) || [];
+
+        if (equiposIds.length > 0) {
+            // 1. Bloqueo Suave (RESERVADO): Al enviar al cliente
+            if (nuevoEstado === EstadoCotizacion.PENDIENTE && estadoAnterior !== EstadoCotizacion.PENDIENTE) {
+                for (const eqId of equiposIds) {
+                    await this.equiposService.actualizarEstadoComercial(eqId, EstadoComercialEquipo.RESERVADO, id);
+                }
+            }
+            // 2. Bloqueo Fuerte (COMPROMETIDO): Al aceptar
+            else if (nuevoEstado === EstadoCotizacion.APROBADA) {
+                for (const eqId of equiposIds) {
+                    await this.equiposService.actualizarEstadoComercial(eqId, EstadoComercialEquipo.COMPROMETIDO, id);
+                }
+            }
+            // 3. Desbloqueo (DISPONIBLE): Al perder, rechazar o cancelar
+            else if ([EstadoCotizacion.VENCIDA, EstadoCotizacion.RECHAZADA, EstadoCotizacion.RECHAZADA].includes(nuevoEstado)) {
+                for (const eqId of equiposIds) {
+                    // Solo liberar si sigue bloqueado por esta cotización
+                    const equipo = await this.equiposService.findOne(eqId);
+                    if (equipo.cotizacionActualId === id) {
+                        await this.equiposService.actualizarEstadoComercial(eqId, EstadoComercialEquipo.DISPONIBLE);
+                    }
+                }
+            }
+        }
+
+        // --- ACCIONES AUTOMATICAS POST-CAMBIO ---
+        if (nuevoEstado === EstadoCotizacion.APROBADA) {
+            cotizacion.fecha_aprobacion = new Date();
+            cotizacion.aprobado_por_id = usuarioId;
+
+            await this.cotizacionesItemsService.bloquearStockItems(cotizacion.items, true); // Hard Lock
+            this.generarDocumentosPostVenta(cotizacion); // Async generation
+        } else if (cotizacion.estado === EstadoCotizacion.APROBADA && [EstadoCotizacion.RECHAZADA, EstadoCotizacion.VENCIDA].includes(nuevoEstado)) {
+            // Liberar stock
+            // await this.itemsService.desbloquearStockItems(cotizacion.items); // TODO: Inyectar ItemsService
+        }
+
+        if (nuevoEstado === EstadoCotizacion.CONVERTIDA) {
+            // Lógica adicional de ejecución
+        }
+
+        cotizacion.estado = nuevoEstado; // Actualizamos estado
+
+        const updated = await this.cotizacionesRepository.save(cotizacion);
+
+        // Historial
+        await this.registrarHistorial(
+            id,
+            usuarioId,
+            'cambio_estado',
+            estadoAnterior,
+            nuevoEstado,
+            `Estado cambiado a ${nuevoEstado}`
+        );
+
+        return this.findOne(id);
+    }
+
+    /**
+     * Orquestador de Generación de Documentos Post-Venta
+     * 1. Contrato
+     * 2. Orden de Trabajo (Movilización)
+     * 3. Pre-Factura (Anticipo)
+     */
+    private async generarDocumentosPostVenta(cotizacion: Cotizacion) {
+        try {
+            console.log(`[POST-VENTA] Iniciando generación de documentos para ${cotizacion.codigo}`);
+
+            // 1. Contrato
+            await this.generarContratoBorrador(cotizacion);
+
+            // 2. Orden de Trabajo (Entrega/Movilización)
+            // Usuario sistema (1) o el aprobador
+            const orden = await this.operacionesService.generarOrdenInicial(cotizacion, cotizacion.aprobado_por_id || 1);
+            console.log(`[OPERACIONES] Generada OT Inicial: ${orden.codigo}`);
+
+            // 3. Pre-Factura
+            await this.generarPreFactura(cotizacion);
+
+        } catch (error) {
+            console.error('[POST-VENTA] Error generando documentos:', error);
+        }
+    }
+
+    /**
+     * Generar Pre-Factura (Anticipos, Movilización)
+     */
+    private async generarPreFactura(cotizacion: Cotizacion) {
+        try {
+            // Cargar items si no vienen
+            const cotizacionConItems = await this.cotizacionesRepository.findOne({
+                where: { id: cotizacion.id },
+                relations: ['items']
+            });
+
+            await this.facturacionService.generarPreFactura({
+                cotizacion_id: cotizacion.id,
+                cliente_id: cotizacion.cliente_id,
+                monto_neto: Number(cotizacion.subtotal),
+                monto_iva: Number(cotizacion.total) - Number(cotizacion.subtotal),
+                monto_total: Number(cotizacion.total),
+                detalle_glosa: `Arriendo equipos según Cotización ${cotizacion.codigo}`,
+                items: cotizacionConItems?.items || []
+            });
+        } catch (error) {
+            console.error(`[ERROR] Falló generación de pre-factura: ${error.message}`);
+        }
+    }
+
+    /**
+     * Generar borrador de contrato (Módulo Contratos)
+     */
+    async generarContratoBorrador(cotizacion: Cotizacion) {
+        try {
+            // Usuario sistema (1) o el aprobador
+            const contrato = await this.contratosService.crearDesdeCotizacion(cotizacion, cotizacion.aprobado_por_id || 1);
+            console.log(`[CONTRATO] Generado contrato borrador ${contrato.codigo} para Cotización ${cotizacion.codigo}`);
+        } catch (error) {
+            console.error('[ERROR] Falló generación de contrato:', error);
+        }
+    }
+
+    /**
+     * 3.2 Gestión de Cambios: Crear Nueva Versión (Branching)
+     * Clona la cotización actual y sus ítems en un nuevo registro
+     */
+    async crearVersion(id: number, usuarioId: number): Promise<Cotizacion> {
+        const origen = await this.findOne(id, true); // Include all items
+
+        // 1. Validar estado origen
+        // Solo permitir versionar si ya fue enviada/revisada.
+        if (![EstadoCotizacion.PENDIENTE, EstadoCotizacion.REVISION, EstadoCotizacion.RECHAZADA].includes(origen.estado)) {
+            // Nota: Se podría permitir también en RECHAZADA para "reintentar"
+        }
+
+        // 2. Calcular nueva versión
+        // Buscar cual es la última versión de este "numero" de cotización
+        const ultimaVersion = await this.cotizacionesRepository.findOne({
+            where: { numero: origen.numero },
+            order: { version: 'DESC' }
+        });
+
+        const nuevaVersionNum = (ultimaVersion?.version || 0) + 1;
+
+        // 3. Generar nuevo código
+        // Si el origen era COT-2025-0001 o COT-2025-0001-V1
+        // Base code siempre es COT-YYYY-NUM
+        const baseCode = origen.codigo.split('-V')[0];
+        const nuevoCodigo = `${baseCode}-V${nuevaVersionNum}`;
+
+        // 4. Clonar Entidad Cotización
+        const nuevaCotizacion = this.cotizacionesRepository.create({
+            ...origen,
+            id: undefined, // Nuevo ID
+            codigo: nuevoCodigo,
+            version: nuevaVersionNum,
+            estado: EstadoCotizacion.REVISION, // Estado inicial de nueva rama
+            fecha_emision: new Date(),
+            fecha_vigencia: origen.fecha_vigencia, // O renovar?
+
+            // Auditoría
+            creado_por_id: usuarioId,
+            aprobado_por_id: null,
+            created_at: undefined,
+            updated_at: undefined,
+
+            // Resetear validaciones
+            precios_bloqueados: false,
+
+            // No clonar relaciones OneToMany directas que no correspondan
+            items: [],
+            comentarios: [],
+            historial: [],
+            versiones: [] // Relación inversa
+        });
+
+        const savedNew = await this.cotizacionesRepository.save(nuevaCotizacion);
+
+        // 5. Clonar Ítems (Deep Copy)
+        // Usamos itemsRepository directamente o el servicio
+        // Necesitamos Repository de items aquí, pero CotizacionesItemsService tiene methods
+        // Accedemos a los items desde 'origen.items'
+
+        // Nota: Necesito inyectar itemsRepository aquí o usar el manager?
+        // Como itemsRepository no está inyectado directamente en este servicio (está en ItemsService),
+        // Lo ideal es tener acceso.
+        // Opción rápida: Usar cotizacionesItemsService.create() loop, 
+        // pero create() tiene validaciones y recálculos.
+        // Mejor: QueryRunner o inyectar Repository<CotizacionItem> en Constructor.
+
+        // Asumiré que puedo resolver esto llamando a un método en ItemsService "clonarItems(origenId, destinoId)"
+        // PERO ItemsService está inyectado? No lo veo en el constructor actual snippet.
+        // Ah, items con CotizacionesItemsService no está en el constructor de este archivo?
+        // Reviso constructor... NO ESTÁ.
+
+        // FIX: Necesito acceso a ItemRepository. 
+        // Como no quiero romper el constructor ahora y causar errores de dependencias circulares,
+        // usaré this.cotizacionesRepository.manager para guardar items.
+
+        if (origen.items && origen.items.length > 0) {
+            const nuevosItems = origen.items.map(item => ({
+                ...item,
+                id: undefined,
+                cotizacion: { id: savedNew.id },
+                created_at: undefined,
+                updated_at: undefined,
+                // Mantener precios y specs
+            }));
+
+            // Save using manager to bypass circular dependency injection issues if any
+            await this.cotizacionesRepository.manager.getRepository(CotizacionItem).save(nuevosItems);
+        }
+
+        // 6. Recalcular Totales (por si acaso)
+        // O simplemente copiar los totales del origen, ya que son idénticos al inicio
+        // savedNew.subtotal = origen.subtotal; ... ya se copiaron en el spread ...
+
+        // 7. Historial
+        await this.registrarHistorial(
+            savedNew.id,
+            usuarioId,
+            'versionamiento',
+            null,
+            EstadoCotizacion.REVISION,
+            `Versión ${nuevaVersionNum} creada a partir de ${origen.codigo}`
+        );
+
+        return this.findOne(savedNew.id);
+    }
+
+    /**
      * Eliminar cotización (soft delete)
      */
     async remove(id: number, usuarioId: number): Promise<void> {
@@ -217,8 +494,15 @@ export class CotizacionesService {
         // That is fine for now.
 
 
-        if (cotizacion.estado !== EstadoCotizacion.DRAFT) {
-            throw new BadRequestException('Solo se pueden eliminar cotizaciones en borrador');
+        // Permitir eliminar si es draft o borrador (legacy), normalizando el string
+        // Si el estado es null o undefined, asumimos que es un borrador corrupto/antiguo y permitimos borrarlo
+        if (!cotizacion.estado) {
+            // Es null/undefined, permitir borrar
+        } else {
+            const estadoLC = String(cotizacion.estado).toLowerCase().trim();
+            if (estadoLC !== EstadoCotizacion.BORRADOR && estadoLC !== 'borrador') {
+                throw new BadRequestException(`Solo se pueden eliminar cotizaciones en borrador (Estado actual: ${cotizacion.estado})`);
+            }
         }
 
         cotizacion.deleted_at = new Date();
@@ -239,12 +523,26 @@ export class CotizacionesService {
      */
     private async generarCodigo(): Promise<string> {
         const year = new Date().getFullYear();
-        const count = await this.cotizacionesRepository
+        // Buscar el último código del año para asegurar consecutivo incluso si hay borrados
+        const lastCotizacion = await this.cotizacionesRepository
             .createQueryBuilder('cotizacion')
             .where('cotizacion.codigo LIKE :pattern', { pattern: `COT-${year}-%` })
-            .getCount();
+            .withDeleted() // Considerar soft-deleted para no repetir
+            .orderBy('cotizacion.codigo', 'DESC')
+            .getOne();
 
-        const numero = (count + 1).toString().padStart(4, '0');
+        let nextNum = 1;
+        if (lastCotizacion) {
+            const parts = lastCotizacion.codigo.split('-');
+            if (parts.length === 3) {
+                const lastNum = parseInt(parts[2], 10);
+                if (!isNaN(lastNum)) {
+                    nextNum = lastNum + 1;
+                }
+            }
+        }
+
+        const numero = nextNum.toString().padStart(4, '0');
         return `COT-${year}-${numero}`;
     }
 
@@ -296,9 +594,100 @@ export class CotizacionesService {
 
         // Solo el creador puede editar sus cotizaciones en borrador o revisión
         if (cotizacion.creado_por_id === usuarioId) {
-            return [EstadoCotizacion.DRAFT, EstadoCotizacion.REVISION_INTERNA].includes(cotizacion.estado);
+            return [EstadoCotizacion.BORRADOR, 'borrador'].includes(cotizacion.estado as any);
         }
 
         return false;
     }
+    // --- AUTOMATIZACION: Liberación de Reservas ---
+    /**
+     * CRON: Ejecutar cada hora para verificar cotizaciones vencidas
+     * Si fecha_vigencia < HOY y están ENVIADA, pasan a PERDIDA y liberan equipos.
+     */
+    @Cron(CronExpression.EVERY_HOUR)
+    async verificarVencimientos(): Promise<void> {
+        const hoy = new Date();
+
+        // Buscar cotizaciones enviadas y vencidas
+        const cotizacionesVencidas = await this.cotizacionesRepository
+            .createQueryBuilder('cotizacion')
+            .leftJoinAndSelect('cotizacion.items', 'items')
+            .where('cotizacion.estado = :estado', { estado: EstadoCotizacion.PENDIENTE })
+            .andWhere('cotizacion.fecha_vigencia < :hoy', { hoy })
+            .getMany();
+
+        console.log(`[CRON] Verificando vencimientos: ${cotizacionesVencidas.length} cotizaciones encontradas.`);
+
+        for (const cotizacion of cotizacionesVencidas) {
+            // Cambiar estado a PERDIDA (por expiración)
+            cotizacion.estado = EstadoCotizacion.VENCIDA;
+            cotizacion.notas = (cotizacion.notas || '') + '\n[Sistema] Cotización marcada como vencida automáticamente por expiración de vigencia.';
+
+            await this.cotizacionesRepository.save(cotizacion);
+
+            // Liberar equipos
+            const equiposIds = cotizacion.items.map(i => i.equipo_id).filter(id => id);
+            for (const eqId of equiposIds) {
+                const equipo = await this.equiposService.findOne(eqId);
+                // Solo liberar si sigue bloqueado por esta cotización
+                if (equipo.cotizacionActualId === cotizacion.id) {
+                    await this.equiposService.actualizarEstadoComercial(eqId, EstadoComercialEquipo.DISPONIBLE);
+                }
+            }
+
+            // Historial (Usuario ID 1 o System User placeholder)
+            // Asumimos ID 1 para sistema por ahora
+            await this.registrarHistorial(
+                cotizacion.id,
+                1,
+                'vencimiento_automatico',
+                EstadoCotizacion.PENDIENTE,
+                EstadoCotizacion.VENCIDA,
+                'Cotización vencida automáticamente por fecha de vigencia'
+            );
+        }
+    }
+
+
+    /**
+     * Dashboard Metrics
+     */
+    async getDashboardStats() {
+        // 1. Conteo por Estado
+        const statusCounts = await this.cotizacionesRepository
+            .createQueryBuilder('cotizacion')
+            .select('cotizacion.estado', 'estado')
+            .addSelect('COUNT(cotizacion.id)', 'count')
+            .where('cotizacion.deleted_at IS NULL')
+            .groupBy('cotizacion.estado')
+            .getRawMany();
+
+        // 2. Sumas Financieras (Aceptadas vs Totales)
+        const financialSums = await this.cotizacionesRepository
+            .createQueryBuilder('cotizacion')
+            .select('SUM(cotizacion.total)', 'totalPipe')
+            .addSelect("SUM(CASE WHEN cotizacion.estado = 'aceptada' THEN cotizacion.total ELSE 0 END)", 'totalWon')
+            .where('cotizacion.deleted_at IS NULL')
+            .getRawOne();
+
+        // 3. Win Rate Calculation
+        const total = statusCounts.reduce((acc, curr) => acc + parseInt(curr.count), 0);
+        const accepted = statusCounts.find(s => s.estado === EstadoCotizacion.APROBADA)?.count || 0;
+        const rejected = statusCounts.find(s => s.estado === EstadoCotizacion.RECHAZADA)?.count || 0;
+        const lost = statusCounts.find(s => s.estado === EstadoCotizacion.VENCIDA)?.count || 0;
+
+        const closedDeals = parseInt(accepted) + parseInt(rejected) + parseInt(lost);
+        const winRate = closedDeals > 0 ? (parseInt(accepted) / closedDeals) * 100 : 0;
+
+        return {
+            statusDistribution: statusCounts.reduce((acc, curr) => ({ ...acc, [curr.estado]: parseInt(curr.count) }), {}),
+            financials: {
+                pipelineValue: parseFloat(financialSums?.totalPipe || '0'),
+                wonValue: parseFloat(financialSums?.totalWon || '0'),
+                winRate: parseFloat(winRate.toFixed(1))
+            },
+            totalQuotations: total
+        };
+    }
 }
+

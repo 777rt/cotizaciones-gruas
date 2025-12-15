@@ -1,0 +1,262 @@
+<div class="cotizacion-detalle-container" *ngIf="cotizacion; else loadingTpl">
+    <header class="detalle-header">
+        <button class="back-btn" (click)="volver()">
+            <mat-icon>arrow_back</mat-icon> Volver
+        </button>
+        <div class="header-info">
+            <h1>Cotización {{ cotizacion.codigo }}</h1>
+            <span class="status-badge" [ngClass]="cotizacion.estado">{{ cotizacion.estado | uppercase }}</span>
+        </div>
+        <div class="header-actions">
+            <!-- Botones de Acción (Máquina de Estados) -->
+            <!-- DRAFT -> ENVIADA -->
+            <button class="action-btn send" *ngIf="['draft','borrador'].includes(cotizacion.estado)"
+                (click)="cambiarEstado('enviada')">
+                <mat-icon>send</mat-icon> Enviar al Cliente
+            </button>
+
+            <!-- ENVIADA -> ACEPTADA | EN_REVISION | RECHAZADA -->
+            <button class="action-btn accept" *ngIf="cotizacion.estado === 'enviada'"
+                (click)="cambiarEstado('aceptada')">
+                <mat-icon>check_circle</mat-icon> Aceptar (Cerrar Negocio)
+            </button>
+            <button class="action-btn revision" *ngIf="cotizacion.estado === 'enviada'"
+                (click)="cambiarEstado('en_revision')">
+                <mat-icon>edit_note</mat-icon> Solicitar Cambios
+            </button>
+            <button class="action-btn reject" *ngIf="cotizacion.estado === 'enviada'"
+                (click)="cambiarEstado('rechazada')">
+                <mat-icon>block</mat-icon> Rechazar Oferta
+            </button>
+
+            <!-- EN_REVISION -> ENVIADA -->
+            <button class="action-btn send" *ngIf="cotizacion.estado === 'en_revision'"
+                (click)="cambiarEstado('enviada')">
+                <mat-icon>send</mat-icon> Re-Enviar al Cliente
+            </button>
+
+            <!-- ACEPTADA -> CANCELADA | EJECUCION -->
+            <button class="action-btn execute" *ngIf="cotizacion.estado === 'aceptada'"
+                (click)="cambiarEstado('en_ejecucion')">
+                <mat-icon>engineering</mat-icon> Iniciar Ejecución
+            </button>
+            <button class="action-btn cancel" *ngIf="cotizacion.estado === 'aceptada'"
+                (click)="cambiarEstado('cancelada')">
+                <mat-icon>cancel_presentation</mat-icon> Rescindir/Cancelar
+            </button>
+
+            <!-- GENERIC LOST -->
+            <button class="action-btn lost" *ngIf="['enviada', 'en_revision', 'rechazada'].includes(cotizacion.estado)"
+                (click)="cambiarEstado('perdida')">
+                <mat-icon>cancel</mat-icon> Marcar como Perdida
+            </button>
+
+            <!-- VERSIONING: Create New Version -->
+            <button class="action-btn versioning"
+                *ngIf="['enviada', 'en_revision', 'rechazada'].includes(cotizacion.estado)"
+                (click)="crearNuevaVersion()">
+                <mat-icon>content_copy</mat-icon> Crear Nueva Versión
+            </button>
+        </div>
+    </header>
+
+    <div class="detalle-content">
+        <!-- Sección Información General -->
+        <section class="info-section">
+            <h2>Información General</h2>
+            <div class="grid-info">
+                <div class="info-item">
+                    <label>Cliente</label>
+                    <p>{{ cotizacion.cliente?.razon_social || 'N/A' }}</p>
+                </div>
+                <div class="info-item">
+                    <label>Obra</label>
+                    <p>{{ cotizacion.etiqueta_interna || (cotizacion.obra_id ? 'Obra #' + cotizacion.obra_id : 'S/I') }}
+                    </p>
+                </div>
+                <div class="info-item">
+                    <label>Fecha Emisión</label>
+                    <p>{{ cotizacion.fecha_emision | date }}</p>
+                </div>
+                <div class="info-item">
+                    <label>Vigencia Hasta</label>
+                    <p>{{ cotizacion.fecha_vigencia | date }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Ítems y Equipos (Mostrar Estado Comercial) -->
+        <!-- A. Cargos Fijos del Proyecto (Montaje, Logística) -->
+        <section class="items-section" *ngIf="itemsFijos.length > 0">
+            <h2>A. Cargos Fijos del Proyecto (Pago Único)</h2>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th width="40%">Concepto</th>
+                        <th>Detalle</th>
+                        <th class="text-right">Total Neto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of itemsFijos">
+                        <td>
+                            <strong>{{ item.descripcion }}</strong>
+                            <div *ngIf="item.equipo" class="equipo-ref">Ref: {{ item.equipo.modelo }}</div>
+                        </td>
+                        <td>{{ item.cantidad }} {{ item.unidad }} x {{ item.precio_unitario | currency }}</td>
+                        <td class="text-right">{{ item.subtotal | currency }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- B. Componentes Variables Recurrentes (Tarifa Base) -->
+        <section class="items-section">
+            <h2>B. Cargos Mensuales Recurrentes (Arriendo)</h2>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th width="30%">Equipo / Concepto</th>
+                        <th>Especificaciones & Disponibilidad</th>
+                        <th width="15%">Rentabilidad (TCO)</th> <!-- Nueva Columna Interna -->
+                        <th class="text-right">Tarifa Mensual</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of itemsMensuales">
+                        <td>
+                            <div class="equipo-info" *ngIf="item.equipo">
+                                <strong>{{ item.equipo.marca }} {{ item.equipo.modelo || item.equipo.nombre }}</strong>
+                                <span class="tag-tipo">{{ item.equipo.tipo }}</span>
+                            </div>
+                            <strong *ngIf="!item.equipo">{{ item.descripcion }}</strong>
+                        </td>
+                        <td>
+                            <small class="tech-specs">{{ item.especificaciones }}</small>
+                            <div class="inventory-status-row">
+                                <span class="stock-status"
+                                    [class.reserved]="item.equipo?.estadoComercial === 'RESERVADO'"
+                                    [class.committed]="item.equipo?.estadoComercial === 'COMPROMETIDO'"
+                                    [class.available]="item.equipo?.estadoComercial === 'DISPONIBLE'">
+                                    {{ item.equipo?.estadoComercial || 'N/A' }}
+                                </span>
+                                <small *ngIf="item.equipo?.cotizacionActualId === cotizacion.id" class="my-lock">
+                                    (Bloqueado por esta cotización)
+                                </small>
+                            </div>
+                        </td>
+                        <td class="cell-tco">
+                            <!-- Alerta de Rentabilidad Interna -->
+                            <div *ngIf="item.profitParams" class="tco-badge"
+                                [class.low-profit]="item.profitParams?.rentabilidad_porcent < 15"
+                                [class.good-profit]="item.profitParams?.rentabilidad_porcent >= 15"
+                                title="Ingreso: {{item.profitParams.ingreso_mensual}} | TCO: {{item.profitParams.tco_mensual}} (Dep:{{item.profitParams.desglose.depreciacion | number:'1.0-0'}})">
+                                <mat-icon *ngIf="item.profitParams?.rentabilidad_porcent < 15">warning</mat-icon>
+                                <span>{{ item.profitParams?.rentabilidad_porcent }}% Mg.</span>
+                            </div>
+                            <span *ngIf="!item.profitParams" class="text-muted">-</span>
+                        </td>
+                        <td class="text-right">
+                            <strong>{{ item.subtotal | currency }}</strong>
+                            <div class="unit-price-detail">{{ item.cantidad }} x {{ item.precio_unitario | currency }}
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- C. Resumen Financiero y Legal (Prevención de Sorpresas) -->
+        <section class="items-section conditions-section">
+            <h2>C. Condiciones Comerciales y Legales Críticas</h2>
+            <div class="conditions-grid">
+                <div class="condition-item">
+                    <label>Moneda de Pago</label>
+                    <p>{{ cotizacion.moneda || 'CLP' }}</p>
+                </div>
+                <div class="condition-item">
+                    <label>Revisión de Precios</label>
+                    <p>
+                        <mat-icon class="icon-small">{{ cotizacion.revision_precios ? 'check' : 'close' }}</mat-icon>
+                        {{ cotizacion.revision_precios ? 'Sujeto a revisión (IPC/Dólar)' : 'Tarifa Fija' }}
+                    </p>
+                </div>
+                <div class="condition-item full-width">
+                    <label>Cláusula de Responsabilidad (Daño/Pérdida)</label>
+                    <p class="legal-text warning-text">
+                        <mat-icon>gavel</mat-icon>
+                        {{ cotizacion.clausula_responsabilidad || 'Según contrato marco.' }}
+                    </p>
+                </div>
+
+                <div class="condition-item full-width" *ngIf="cotizacion.clausula_penalizaciones">
+                    <label>Políticas de Incumplimiento y Multas</label>
+                    <p class="legal-text warning-text">
+                        <mat-icon>warning</mat-icon>
+                        {{ cotizacion.clausula_penalizaciones }}
+                    </p>
+                </div>
+
+                <div class="condition-item full-width" *ngIf="cotizacion.clausula_sustitucion">
+                    <label>Cláusula de Sustitución Operativa</label>
+                    <p class="legal-text">
+                        <mat-icon>autorenew</mat-icon>
+                        {{ cotizacion.clausula_sustitucion }}
+                    </p>
+                </div>
+
+                <!-- 4.2 Enlace Operacional (Documentos Automatizados) -->
+                <div class="documents-generated full-width"
+                    *ngIf="cotizacion.estado === 'aceptada' || cotizacion.estado === 'en_ejecucion'">
+                    <h3><mat-icon>folder_special</mat-icon> Enlace Operacional (Documentación Generada)</h3>
+                    <div class="doc-links">
+                        <div class="doc-card">
+                            <mat-icon>description</mat-icon>
+                            <span>Contrato Legal</span>
+                            <small class="status-ok">Generado</small>
+                            <!-- <button mat-stroked-button color="primary">Ver Contrato</button> -->
+                        </div>
+                        <div class="doc-card">
+                            <mat-icon>agriculture</mat-icon>
+                            <span>Orden de Trabajo (Entrega)</span>
+                            <small class="status-ok">En Proceso</small>
+                            <!-- <button mat-stroked-button color="primary">Ver OT</button> -->
+                        </div>
+                        <div class="doc-card">
+                            <mat-icon>receipt_long</mat-icon>
+                            <span>Pre-Factura / Anticipo</span>
+                            <small class="status-ok pending">Pendiente Envío</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="condition-item full-width" *ngIf="cotizacion.condiciones_adicionales">
+                    <label>Condiciones Adicionales</label>
+                    <p class="legal-text">{{ cotizacion.condiciones_adicionales }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Totales -->
+        <div class="totales-resumen">
+            <div class="row">
+                <span>Subtotal:</span>
+                <span>{{ cotizacion.subtotal | currency }}</span>
+            </div>
+            <div class="row">
+                <span>IVA (19%):</span>
+                <span>{{ (cotizacion.total - cotizacion.subtotal) | currency }}</span>
+            </div>
+            <div class="row total">
+                <span>Total:</span>
+                <span>{{ cotizacion.total | currency }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #loadingTpl>
+    <div class="loading-state">
+        <mat-icon class="spin">sync</mat-icon> Cargando detalles...
+    </div>
+</ng-template>
