@@ -38,7 +38,7 @@ export class Cotizacion {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({ unique: true, length: 50 })
+    @Column({ length: 50 })
     codigo: string;
 
     @Column() // Removed unique: true to allow multiple versions of same deal
@@ -349,7 +349,6 @@ export class Cotizacion {
     @Column({ type: 'text', nullable: true })
     clausula_reajuste: string; // Cláusula reajuste texto
 
-    @Column({ type: 'text', nullable: true })
     @Column({ type: 'text', nullable: true })
     otros_cargos: string; // Otros cargos adicionales
 

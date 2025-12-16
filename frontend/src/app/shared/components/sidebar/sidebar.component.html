@@ -1,0 +1,33 @@
+<aside class="sidebar-menu" [class.open]="isOpen">
+    <div class="sidebar-header">
+        <h2><mat-icon>admin_panel_settings</mat-icon> Admin Panel</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a routerLink="/admin/home" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}"><mat-icon>dashboard</mat-icon> Dashboard</a></li>
+            <li><a routerLink="/usuarios" routerLinkActive="active"><mat-icon>people</mat-icon> Usuarios</a></li>
+            <li><a routerLink="/clientes" routerLinkActive="active"><mat-icon>business</mat-icon> Clientes</a></li>
+            <li><a routerLink="/equipos" routerLinkActive="active"><mat-icon>precision_manufacturing</mat-icon>
+                    Equipos</a></li>
+            <li><a routerLink="/cotizaciones" routerLinkActive="active"><mat-icon>receipt_long</mat-icon>
+                    Cotizaciones</a></li>
+            <li class="divider"></li>
+            <li><a routerLink="/configuracion" routerLinkActive="active"><mat-icon>settings</mat-icon> Configuración</a>
+            </li>
+            <li><a routerLink="/logs" routerLinkActive="active"><mat-icon>list_alt</mat-icon> Logs</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar">{{ userName.charAt(0) | uppercase }}</div>
+            <div class="details">
+                <span class="name">{{ userName }}</span>
+                <span class="role">{{ userRole }}</span>
+            </div>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+            <mat-icon>logout</mat-icon> Cerrar Sesión
+        </button>
+    </div>
+</aside>

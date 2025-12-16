@@ -28,6 +28,12 @@ export const routes: Routes = [
         data: { roles: ['administrador'] }
     },
     {
+        path: 'configuracion',
+        loadComponent: () => import('./admin/configuracion/configuracion.component').then(m => m.ConfiguracionComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador'] }
+    },
+    {
         path: 'usuarios',
         loadComponent: () => import('./features/usuarios/users-list/users-list.component').then(m => m.UsersListComponent),
         canActivate: [AuthGuard],

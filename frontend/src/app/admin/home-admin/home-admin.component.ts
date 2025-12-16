@@ -6,11 +6,12 @@ import { AdminDashboardService, DashboardData } from '../services/admin-dashboar
 import { IndicadoresComponent } from '../../shared/components/indicadores/indicadores.component';
 
 import { AlertCenterComponent } from '../../features/notifications/alert-center/alert-center.component';
+import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-home-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule, IndicadoresComponent, AlertCenterComponent],
+  imports: [CommonModule, RouterModule, IndicadoresComponent, AlertCenterComponent, SidebarComponent],
   templateUrl: './home-admin.component.html',
   styleUrls: ['./home-admin.component.css']
 })

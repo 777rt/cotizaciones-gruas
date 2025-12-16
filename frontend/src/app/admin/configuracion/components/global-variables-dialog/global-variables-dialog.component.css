@@ -1,0 +1,389 @@
+/* ==================== GLOBAL VARIABLES DIALOG - CORPORATE CLEAN DESIGN ==================== */
+
+.variables-dialog {
+    min-width: 700px;
+    max-width: 900px;
+}
+
+/* Header - Corporativo */
+.variables-dialog h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 1.5rem;
+    background: #4765A2;
+    color: white;
+    border-radius: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.variables-dialog h2 mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+/* Dialog Content */
+mat-dialog-content {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.dialog-content {
+    padding: 1.5rem;
+    min-height: 400px;
+    max-height: 600px;
+    overflow-y: auto;
+    background: #f3f4f6;
+}
+
+/* Loading State */
+.loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: #666;
+}
+
+.loading-state mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    color: #4765A2;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Header Actions */
+.header-actions {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.header-actions button {
+    background: #4765A2 !important;
+    color: white !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+}
+
+.header-actions button:hover {
+    background: #395182 !important;
+}
+
+/* Add Form */
+.add-form {
+    background: white;
+    border: 2px solid #4765A2;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.add-form h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 1rem 0;
+    color: #4765A2;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.add-form h3 mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.full-width {
+    width: 100%;
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 1rem;
+}
+
+.form-actions button[color="primary"] {
+    background: #4765A2 !important;
+    color: white !important;
+}
+
+.form-actions button[color="primary"]:hover {
+    background: #395182 !important;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+    background: white;
+    border-radius: 8px;
+}
+
+.empty-state mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ddd;
+    margin-bottom: 16px;
+}
+
+.empty-state p {
+    font-size: 1rem;
+    margin: 8px 0;
+    color: #666;
+    font-weight: 500;
+}
+
+.empty-state small {
+    color: #999;
+    font-size: 0.875rem;
+}
+
+/* Variables List */
+.variables-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Variable Card */
+.variable-card {
+    background: white;
+    border: 1px solid #E6E6E7;
+    border-left: 4px solid #4765A2;
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+}
+
+.variable-card:hover {
+    box-shadow: 0 4px 12px rgba(71, 101, 162, 0.12);
+}
+
+/* Variable View Mode */
+.variable-view {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.variable-info {
+    flex: 1;
+}
+
+.variable-key {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.variable-key mat-icon {
+    color: #4765A2;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.variable-key strong {
+    font-size: 0.95rem;
+    color: #111;
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+}
+
+.variable-value {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-left: 26px;
+    font-size: 0.875rem;
+}
+
+.variable-value .label {
+    color: #666;
+    font-weight: 500;
+}
+
+.variable-value .value {
+    color: #111;
+    font-family: 'Courier New', monospace;
+    background: #f3f4f6;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.variable-description {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-left: 26px;
+    color: #666;
+    font-size: 0.8125rem;
+}
+
+.variable-description mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: #999;
+}
+
+.variable-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.variable-actions button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px !important;
+    padding: 0 !important;
+}
+
+.variable-actions button mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+/* Variable Edit Mode */
+.variable-edit {
+    width: 100%;
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.variable-key-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #f3f4f6;
+    border-radius: 4px;
+    border-left: 3px solid #4765A2;
+}
+
+.variable-key-display mat-icon {
+    color: #4765A2;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.variable-key-display strong {
+    font-family: 'Courier New', monospace;
+    flex: 1;
+    color: #111;
+    font-size: 0.95rem;
+}
+
+.readonly-badge {
+    background: #E6E6E7;
+    color: #666;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.edit-actions button[color="primary"] {
+    background: #4765A2 !important;
+    color: white !important;
+}
+
+.edit-actions button[color="primary"]:hover {
+    background: #395182 !important;
+}
+
+/* Dialog Actions */
+mat-dialog-actions {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #E6E6E7;
+    background: white;
+}
+
+/* Material Form Fields */
+mat-form-field {
+    width: 100%;
+}
+
+.mat-mdc-form-field {
+    width: 100%;
+}
+
+/* Scrollbar Styling */
+.dialog-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.dialog-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.dialog-content::-webkit-scrollbar-thumb {
+    background: #4765A2;
+    border-radius: 4px;
+}
+
+.dialog-content::-webkit-scrollbar-thumb:hover {
+    background: #395182;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .variables-dialog {
+        min-width: 100%;
+        max-width: 100%;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dialog-content {
+        padding: 1rem;
+    }
+}

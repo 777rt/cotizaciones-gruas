@@ -1,0 +1,180 @@
+<div class="network-dialog">
+    <h2 mat-dialog-title>
+        <mat-icon>settings_ethernet</mat-icon>
+        Configuración de Red
+    </h2>
+
+    <mat-dialog-content>
+        <mat-tab-group>
+            <!-- Tab 1: Network Information -->
+            <mat-tab label="Información de Red">
+                <div class="tab-content">
+                    <div *ngIf="loading" class="loading-state">
+                        <mat-icon class="spin">sync</mat-icon>
+                        <p>Cargando información de red...</p>
+                    </div>
+
+                    <div *ngIf="!loading && networkInfo" class="network-info">
+                        <div class="info-section">
+                            <h3><mat-icon>computer</mat-icon> Información del Sistema</h3>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="label">Hostname:</span>
+                                    <span class="value">{{ networkInfo.hostname }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="label">Plataforma:</span>
+                                    <span class="value">{{ networkInfo.platform }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="label">IP Pública:</span>
+                                    <span class="value">{{ networkInfo.publicIp || 'N/A' }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-section">
+                            <h3><mat-icon>device_hub</mat-icon> Interfaces de Red</h3>
+                            <div class="interfaces-list">
+                                <div *ngFor="let iface of networkInfo.interfaces" class="interface-card">
+                                    <div class="interface-header">
+                                        <mat-icon [class]="getStatusColor(iface.operstate)">
+                                            {{ getInterfaceIcon(iface) }}
+                                        </mat-icon>
+                                        <div class="interface-name">
+                                            <strong>{{ iface.iface }}</strong>
+                                            <span class="status" [class]="getStatusColor(iface.operstate)">
+                                                {{ iface.operstate || 'unknown' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="interface-details">
+                                        <div class="detail-row" *ngIf="iface.ip4">
+                                            <span class="label">IPv4:</span>
+                                            <span class="value">{{ iface.ip4 }}</span>
+                                        </div>
+                                        <div class="detail-row" *ngIf="iface.ip6">
+                                            <span class="label">IPv6:</span>
+                                            <span class="value">{{ iface.ip6 }}</span>
+                                        </div>
+                                        <div class="detail-row" *ngIf="iface.mac">
+                                            <span class="label">MAC:</span>
+                                            <span class="value">{{ iface.mac }}</span>
+                                        </div>
+                                        <div class="detail-row" *ngIf="iface.speed">
+                                            <span class="label">Velocidad:</span>
+                                            <span class="value">{{ iface.speed }} Mbps</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-section">
+                            <h3><mat-icon>speed</mat-icon> Estadísticas de Red</h3>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <mat-icon>cloud_download</mat-icon>
+                                    <div class="stat-info">
+                                        <span class="stat-label">Datos Recibidos</span>
+                                        <span class="stat-value">{{ networkInfo.stats?.rx_bytes || '0 MB' }}</span>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <mat-icon>cloud_upload</mat-icon>
+                                    <div class="stat-info">
+                                        <span class="stat-label">Datos Enviados</span>
+                                        <span class="stat-value">{{ networkInfo.stats?.tx_bytes || '0 MB' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 2: Configuration -->
+            <mat-tab label="Configuración">
+                <div class="tab-content">
+                    <div class="config-section">
+                        <h3><mat-icon>settings</mat-icon> Configuración de Puertos</h3>
+                        <div class="config-grid">
+                            <mat-form-field appearance="outline">
+                                <mat-label>Puerto Backend</mat-label>
+                                <input matInput type="number" [(ngModel)]="config.backendPort">
+                                <mat-icon matPrefix>dns</mat-icon>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Puerto Frontend</mat-label>
+                                <input matInput type="number" [(ngModel)]="config.frontendPort">
+                                <mat-icon matPrefix>web</mat-icon>
+                            </mat-form-field>
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h3><mat-icon>security</mat-icon> Configuración CORS</h3>
+                        <div class="toggle-row">
+                            <mat-slide-toggle [(ngModel)]="config.corsEnabled">
+                                CORS Habilitado
+                            </mat-slide-toggle>
+                        </div>
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Orígenes Permitidos</mat-label>
+                            <input matInput [(ngModel)]="config.corsOrigins" [disabled]="!config.corsEnabled"
+                                placeholder="http://localhost:4200, https://example.com">
+                            <mat-icon matPrefix>link</mat-icon>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="config-section">
+                        <h3><mat-icon>api</mat-icon> Configuración API</h3>
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Prefijo API</mat-label>
+                            <input matInput [(ngModel)]="config.apiPrefix">
+                            <mat-icon matPrefix>code</mat-icon>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="config-section">
+                        <h3><mat-icon>shield</mat-icon> Rate Limiting</h3>
+                        <div class="toggle-row">
+                            <mat-slide-toggle [(ngModel)]="config.rateLimitEnabled">
+                                Rate Limiting Habilitado
+                            </mat-slide-toggle>
+                        </div>
+                        <div class="config-grid">
+                            <mat-form-field appearance="outline">
+                                <mat-label>Máximo de Requests</mat-label>
+                                <input matInput type="number" [(ngModel)]="config.rateLimitMax"
+                                    [disabled]="!config.rateLimitEnabled">
+                                <mat-icon matPrefix>trending_up</mat-icon>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Ventana (minutos)</mat-label>
+                                <input matInput type="number" [(ngModel)]="config.rateLimitWindow"
+                                    [disabled]="!config.rateLimitEnabled">
+                                <mat-icon matPrefix>schedule</mat-icon>
+                            </mat-form-field>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button mat-raised-button color="primary" (click)="saveConfig()">
+                            <mat-icon>save</mat-icon>
+                            Guardar Configuración
+                        </button>
+                        <button mat-stroked-button (click)="testConnection()">
+                            <mat-icon>network_check</mat-icon>
+                            Probar Conexión
+                        </button>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button (click)="close()">Cerrar</button>
+    </mat-dialog-actions>
+</div>

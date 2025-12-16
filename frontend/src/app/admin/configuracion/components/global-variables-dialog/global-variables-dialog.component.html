@@ -1,0 +1,127 @@
+<div class="variables-dialog">
+    <h2 mat-dialog-title>
+        <mat-icon>tune</mat-icon>
+        Variables Globales
+    </h2>
+
+    <mat-dialog-content>
+        <div class="dialog-content">
+            <!-- Loading State -->
+            <div *ngIf="loading" class="loading-state">
+                <mat-icon class="spin">sync</mat-icon>
+                <p>Cargando variables...</p>
+            </div>
+
+            <!-- Variables Table -->
+            <div *ngIf="!loading" class="variables-container">
+                <div class="header-actions">
+                    <button mat-raised-button color="primary" (click)="toggleAddForm()">
+                        <mat-icon>{{ showAddForm ? 'close' : 'add' }}</mat-icon>
+                        {{ showAddForm ? 'Cancelar' : 'Nueva Variable' }}
+                    </button>
+                </div>
+
+                <!-- Add Form -->
+                <div *ngIf="showAddForm" class="add-form">
+                    <h3><mat-icon>add_circle</mat-icon> Agregar Nueva Variable</h3>
+                    <div class="form-grid">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Clave</mat-label>
+                            <input matInput [(ngModel)]="newVariable.key" placeholder="ej: tax_rate">
+                            <mat-icon matPrefix>vpn_key</mat-icon>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline">
+                            <mat-label>Valor</mat-label>
+                            <input matInput [(ngModel)]="newVariable.value" placeholder="ej: 19">
+                            <mat-icon matPrefix>data_object</mat-icon>
+                        </mat-form-field>
+                    </div>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Descripción</mat-label>
+                        <textarea matInput [(ngModel)]="newVariable.description" rows="2"
+                            placeholder="Descripción de la variable"></textarea>
+                        <mat-icon matPrefix>description</mat-icon>
+                    </mat-form-field>
+                    <div class="form-actions">
+                        <button mat-raised-button color="primary" (click)="addVariable()">
+                            <mat-icon>save</mat-icon>
+                            Guardar
+                        </button>
+                        <button mat-button (click)="toggleAddForm()">Cancelar</button>
+                    </div>
+                </div>
+
+                <!-- Variables List -->
+                <div class="variables-list">
+                    <div *ngIf="variables.length === 0" class="empty-state">
+                        <mat-icon>inbox</mat-icon>
+                        <p>No hay variables globales definidas</p>
+                        <small>Haz clic en "Nueva Variable" para agregar una</small>
+                    </div>
+
+                    <div *ngFor="let variable of variables" class="variable-card">
+                        <!-- View Mode -->
+                        <div *ngIf="editingVariable?.id !== variable.id" class="variable-view">
+                            <div class="variable-info">
+                                <div class="variable-key">
+                                    <mat-icon>vpn_key</mat-icon>
+                                    <strong>{{ variable.key }}</strong>
+                                </div>
+                                <div class="variable-value">
+                                    <span class="label">Valor:</span>
+                                    <span class="value">{{ variable.value }}</span>
+                                </div>
+                                <div *ngIf="variable.description" class="variable-description">
+                                    <mat-icon>info</mat-icon>
+                                    <span>{{ variable.description }}</span>
+                                </div>
+                            </div>
+                            <div class="variable-actions">
+                                <button mat-icon-button color="primary" (click)="startEdit(variable)"
+                                    matTooltip="Editar">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="deleteVariable(variable)"
+                                    matTooltip="Eliminar">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Edit Mode -->
+                        <div *ngIf="editingVariable?.id === variable.id" class="variable-edit">
+                            <div class="edit-form">
+                                <div class="variable-key-display">
+                                    <mat-icon>vpn_key</mat-icon>
+                                    <strong>{{ variable.key }}</strong>
+                                    <span class="readonly-badge">Solo lectura</span>
+                                </div>
+                                <mat-form-field appearance="outline" class="full-width">
+                                    <mat-label>Valor</mat-label>
+                                    <input matInput [(ngModel)]="editingVariable.value">
+                                    <mat-icon matPrefix>data_object</mat-icon>
+                                </mat-form-field>
+                                <mat-form-field appearance="outline" class="full-width">
+                                    <mat-label>Descripción</mat-label>
+                                    <textarea matInput [(ngModel)]="editingVariable.description" rows="2"></textarea>
+                                    <mat-icon matPrefix>description</mat-icon>
+                                </mat-form-field>
+                                <div class="edit-actions">
+                                    <button mat-raised-button color="primary" (click)="saveEdit()">
+                                        <mat-icon>save</mat-icon>
+                                        Guardar
+                                    </button>
+                                    <button mat-button (click)="cancelEdit()">Cancelar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button (click)="close()">Cerrar</button>
+    </mat-dialog-actions>
+</div>

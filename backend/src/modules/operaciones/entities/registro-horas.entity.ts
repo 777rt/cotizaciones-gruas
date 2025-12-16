@@ -31,7 +31,7 @@ export class RegistroHoras {
     @Column({ type: 'decimal', precision: 10, scale: 2 })
     horometro_final: number;
 
-    @Column({ type: 'decimal', precision: 10, scale: 2, generatedType: 'STORED', asExpression: 'horometro_final - horometro_inicial' })
+    @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
     horas_trabajadas: number;
 
     @Column({ type: 'text', nullable: true })

@@ -13,6 +13,16 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { FacturacionModule } from './modules/facturacion/facturacion.module';
 import { ContratosModule } from './modules/contratos/contratos.module';
 import { OperacionesModule } from './modules/operaciones/operaciones.module';
+import { SystemConfigModule } from './modules/system-config/system-config.module';
+import { PerformanceModule } from './modules/performance/performance.module';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module';
+import { CmsModule } from './modules/cms/cms.module';
+import { DamModule } from './modules/dam/dam.module';
+import { PricingModule } from './modules/pricing/pricing.module';
+import { B2bModule } from './modules/b2b/b2b.module';
+import { IntegrationsModule } from './modules/integrations/integrations.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { GovernanceModule } from './modules/governance/governance.module';
 
 
 @Module({
@@ -30,8 +40,17 @@ import { OperacionesModule } from './modules/operaciones/operaciones.module';
         ContratosModule,
         OperacionesModule,
         GeocodingModule,
-        ScheduleModule.forRoot()
-
+        ScheduleModule.forRoot(),
+        SystemConfigModule,
+        PerformanceModule,
+        MaintenanceModule,
+        CmsModule,
+        DamModule,
+        PricingModule,
+        B2bModule,
+        IntegrationsModule,
+        AnalyticsModule,
+        GovernanceModule
     ],
     controllers: [],
     providers: [],

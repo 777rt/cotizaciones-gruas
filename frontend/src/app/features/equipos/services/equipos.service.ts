@@ -56,12 +56,34 @@ export enum EstadoReserva {
   CANCELADA = 'CANCELADA'
 }
 
+export enum NivelTrabajo {
+  A1 = 'A1', A2 = 'A2', A3 = 'A3', A4 = 'A4',
+  A5 = 'A5', A6 = 'A6', A7 = 'A7', A8 = 'A8',
+}
+
 export interface Equipo {
   id: number;
   nombre: string;
   tipo: TipoEquipo;
+  marca?: string;
+  modelo?: string;
   alturaMax: number;
   capacidadMax: number;
+
+  // Datos Técnicos
+  pesoElevacionNominal?: number;
+  pesoEfectivoElevacion?: number;
+  amplitudMax?: number;
+  momentoNominal?: number;
+  nivelTrabajo?: NivelTrabajo;
+
+  // Datos Financieros
+  valorAdquisicion?: number;
+  vidaUtilAnios?: number;
+  costoSeguroAnual?: number;
+  costoMantenimientoMensual?: number;
+  costoOperadorMensual?: number;
+
   descripcion?: string;
   foto?: string;
   estado: EstadoEquipo;
@@ -74,8 +96,25 @@ export interface Equipo {
 export interface CreateEquipoRequest {
   nombre: string;
   tipo: TipoEquipo;
+  marca?: string;
+  modelo?: string;
   alturaMax: number;
   capacidadMax: number;
+
+  // Datos Técnicos
+  pesoElevacionNominal?: number;
+  pesoEfectivoElevacion?: number;
+  amplitudMax?: number;
+  momentoNominal?: number;
+  nivelTrabajo?: string; // string or enum
+
+  // Datos Financieros
+  valorAdquisicion?: number;
+  vidaUtilAnios?: number;
+  costoSeguroAnual?: number;
+  costoMantenimientoMensual?: number;
+  costoOperadorMensual?: number;
+
   descripcion?: string;
   foto?: string;
   estado?: EstadoEquipo;

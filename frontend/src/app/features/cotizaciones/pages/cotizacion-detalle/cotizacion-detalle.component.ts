@@ -1,14 +1,14 @@
 
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CotizacionesService } from '../../services/cotizaciones.service';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
     selector: 'app-cotizacion-detalle',
     standalone: true,
-    imports: [CommonModule, MatIconModule],
+    imports: [CommonModule, MatIconModule, RouterModule],
     templateUrl: './cotizacion-detalle.component.html',
     styleUrls: ['./cotizacion-detalle.component.css']
 })

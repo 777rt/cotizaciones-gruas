@@ -11,43 +11,18 @@ import { EquipoConfiguracionViewComponent } from '../equipo-configuracion-view/e
 import { MatDialog } from '@angular/material/dialog';
 import { CertificadoFormDialogComponent } from '../certificado-form-dialog/certificado-form-dialog.component';
 import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '../../services/equipos.service';
+import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-equipo-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, EquipoConfiguracionViewComponent, DragDropModule],
+  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, EquipoConfiguracionViewComponent, DragDropModule, SidebarComponent],
   template: `
-    <!-- Sidebar Menu -->
-    <aside class="sidebar-menu" [class.open]="sidebarOpen">
-        <div class="sidebar-header">
-            <h2>Menú Admin</h2>
-        </div>
-        <nav class="sidebar-nav">
-            <ul>
-                <li><a (click)="navigateTo('/admin/home')"><span class="icon">🏠</span> Dashboard</a></li>
-                <li><a (click)="navigateTo('/usuarios')"><span class="icon">👥</span> Usuarios</a></li>
-                <li><a (click)="navigateTo('/clientes')"><span class="icon">🏢</span> Clientes</a></li>
-                <li><a (click)="navigateTo('/equipos')" class="active"><span class="icon">🏗️</span> Equipos</a></li>
-                <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
-                <li class="divider"></li>
-                <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
-                <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
-            </ul>
-        </nav>
-        <div class="sidebar-footer">
-            <div class="user-info">
-                <div class="avatar">{{ userName.charAt(0) }}</div>
-                <div class="details">
-                    <span class="name">{{ userName }}</span>
-                    <span class="role">{{ userRole }}</span>
-                </div>
-            </div>
-            <button class="logout-btn" (click)="logout()">Cerrar sesión</button>
-        </div>
-    </aside>
+    <!-- Shared Sidebar -->
+    <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
     <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-    <div class="main-content-wrapper">
+    <div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen">
         <header class="top-header">
             <div class="header-left">
                 <button class="menu-toggle-btn" (click)="toggleSidebar()">
@@ -124,7 +99,7 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                         <tbody>
                             <tr *ngFor="let equipo of equipos">
                                 <td>{{ equipo.id }}</td>
-                                <td class="nombre-cell">{{ equipo.nombre }}</td>
+                                <td class="nombre-cell" [title]="equipo.nombre">{{ equipo.nombre }}</td>
                                 <td>
                                     <span class="tipo-badge" [class]="'tipo-' + equipo.tipo.toLowerCase()">
                                         {{ getTipoLabel(equipo.tipo) }}
@@ -138,6 +113,9 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                                     </span>
                                 </td>
                                 <td class="actions-cell">
+                                    <button class="btn-icon btn-delete" (click)="confirmDelete(equipo)" title="Eliminar" style="color: #ef4444;">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
                                     <button class="btn-icon btn-view" (click)="viewEquipo(equipo)" title="Ver Detalles">
                                         <mat-icon>visibility</mat-icon>
                                     </button>
@@ -151,9 +129,6 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
                                             [title]="equipo.estado === 'OPERATIVA' ? 'Dar de Baja' : 'Activar'"
                                             [class.active]="equipo.estado === 'OPERATIVA'">
                                         <mat-icon>{{ equipo.estado === 'OPERATIVA' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-                                    </button>
-                                    <button class="btn-icon btn-delete" (click)="confirmDelete(equipo)" title="Eliminar">
-                                        <mat-icon>delete</mat-icon>
                                     </button>
                                 </td>
                             </tr>
@@ -306,7 +281,8 @@ import { EquipoMantenimiento, EstadoMantenimiento as MaintenanceStatus } from '.
     </div>
 
     <!-- Modal de Confirmación de Eliminación -->
-    <div class="modal" *ngIf="showDeleteModal">
+    <div class="modal-backdrop" *ngIf="showDeleteModal" (click)="cancelDelete()"></div>
+    <div class="modal delete-modal" *ngIf="showDeleteModal">
         <div class="modal-header">
             <h3>Confirmar Eliminación</h3>
             <button class="modal-close" (click)="cancelDelete()">×</button>
@@ -453,8 +429,15 @@ export class EquipoListComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.checkScreenSize();
     this.loadEquipos();
     this.loadUserData();
+  }
+
+  checkScreenSize() {
+    if (window.innerWidth >= 1024) {
+      this.sidebarOpen = true;
+    }
   }
 
   loadEquipos(): void {

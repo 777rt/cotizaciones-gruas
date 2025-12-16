@@ -4,44 +4,35 @@ import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ClientsService, Client } from '../../services/clients.service';
+import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
+import { MatMenuModule } from '@angular/material/menu';
+import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.component';
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
+import { MatSortModule } from '@angular/material/sort';
 import { RutFormatPipe } from '../../../../shared/pipes/rut-format.pipe';
 import { AuthService } from '../../../../auth/services/auth.service';
 
 @Component({
     selector: 'app-client-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, FormsModule, RutFormatPipe, MatIconModule],
+    imports: [
+        CommonModule,
+        RouterModule,
+        FormsModule,
+        RutFormatPipe,
+        MatTableModule,
+        MatButtonModule,
+        MatIconModule,
+        MatInputModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatMenuModule,
+        SidebarComponent
+    ],
     template: `
-    <!-- Sidebar Menu - Fijo y siempre visible -->
-    <aside class="sidebar-menu" [class.open]="sidebarOpen">
-        <div class="sidebar-header">
-            <h2>Menú Admin</h2>
-        </div>
-        <nav class="sidebar-nav">
-            <ul>
-                <li><a (click)="navigateTo('/admin/home')"><span class="icon">🏠</span> Dashboard</a></li>
-                <li><a (click)="navigateTo('/usuarios')"><span class="icon">👥</span> Usuarios</a></li>
-                <li><a (click)="navigateTo('/clientes')" class="active"><span class="icon">🏢</span> Clientes</a></li>
-                <li><a (click)="navigateTo('/equipos')"><span class="icon">🏗️</span> Equipos</a></li>
-                <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
-                <li class="divider"></li>
-                <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
-                <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
-            </ul>
-        </nav>
-        <div class="sidebar-footer">
-            <div class="user-info">
-                <div class="avatar">{{ userName.charAt(0) }}</div>
-                <div class="details">
-                    <span class="name">{{ userName }}</span>
-                    <span class="role">{{ userRole }}</span>
-                </div>
-            </div>
-            <button class="logout-btn" (click)="logout()">
-                <mat-icon>logout</mat-icon> Cerrar Sesión
-            </button>
-        </div>
-    </aside>
+    <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
     <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
     <div class="main-content-wrapper">
@@ -189,186 +180,53 @@ import { AuthService } from '../../../../auth/services/auth.service';
             </div>
         </section>
     </div>
-</div>
     `,
     styles: [`
-        :host { display: block; background: var(--bg-light); min-height: 100vh; padding: 0; }
-
-        /* Main Wrapper */
+        /* Layout System */
         .main-content-wrapper {
-            margin-left: 280px;
-            width: calc(100% - 280px);
+            width: 100%;
             min-height: 100vh;
             padding: 24px;
             box-sizing: border-box;
-            background: var(--bg-light);
+            background: var(--bg-light, #f3f4f6);
+            transition: margin-left 0.3s ease;
         }
 
-        /* Sidebar Styles - Fijo */
-        .sidebar-menu {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 280px;
-            height: 100vh;
-            background: var(--bg-white);
-            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
-            z-index: 999;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
+        /* DESKTOP (>= 1024px) */
+        @media (min-width: 1024px) {
+            .main-content-wrapper {
+                margin-left: 280px !important;
+                width: calc(100% - 280px) !important;
+            }
+            .sidebar-backdrop { display: none !important; }
+            .menu-toggle-btn { display: none !important; }
         }
 
-        .sidebar-backdrop { display: none; }
-        
-        .menu-toggle-btn {
-            display: none;
-            background: #3b82f6; 
-            color: white; 
-            border: none;
-            width: 44px; 
-            height: 44px; 
-            border-radius: 8px; 
-            cursor: pointer;
-            align-items: center; 
-            justify-content: center;
-            margin-right: 12px;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .main-content-wrapper { margin-left: 0; width: 100%; padding: 16px; }
-            /* Sidebar hidden by default on mobile */
-             .sidebar-menu { transform: translateX(-100%); transition: transform 0.3s ease; }
-             .sidebar-menu.open { transform: translateX(0); }
-             .sidebar-backdrop {
-                display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        /* MOBILE (< 1024px) */
+        @media (max-width: 1023px) {
+            .main-content-wrapper.sidebar-open { margin-left: 0; }
+            
+            .sidebar-backdrop {
+                display: block;
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
                 background: rgba(0, 0, 0, 0.5); z-index: 998;
-             }
-             .menu-toggle-btn { display: flex !important; }
+            }
+
+            .menu-toggle-btn {
+                display: flex !important;
+                background: var(--primary); color: white; border: none;
+                width: 44px; height: 44px; border-radius: 8px; cursor: pointer;
+                align-items: center; justify-content: center; margin-right: 12px;
+            }
         }
 
-        .sidebar-header {
-            padding: 2rem 1.5rem;
-            border-bottom: 1px solid var(--border-light);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .sidebar-header h2 { color: var(--text-dark); margin: 0; font-size: 1.5rem; }
-
-        .close-btn {
-            background: none;
-            border: none;
-            color: var(--text-secondary, #374151);
-            font-size: 2rem;
-            cursor: pointer;
-            padding: 0;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--radius-sm, 4px);
-            transition: background var(--transition-fast, 0.2s);
-        }
-
-        .close-btn:hover { background: var(--bg-light); color: var(--primary); }
-
-        .sidebar-nav { flex: 1; padding: 1rem 0; }
-        .sidebar-nav ul { list-style: none; padding: 0; margin: 0; }
-        .sidebar-nav li { margin: 0; }
-        .sidebar-nav li.divider { height: 1px; background: var(--border-light); margin: 1rem 0; }
-
-        .sidebar-nav a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            color: var(--text-secondary, #374151);
-            text-decoration: none;
-            transition: all var(--transition-fast, 0.2s);
-            cursor: pointer;
-            border-left: 3px solid transparent;
-        }
-
-        .sidebar-nav a:hover { background: rgba(71, 101, 162, 0.08); color: var(--primary); border-left-color: var(--primary); }
-        .sidebar-nav a.active { background: rgba(71, 101, 162, 0.12); color: var(--primary); font-weight: 600; border-left-color: var(--primary); }
-        .sidebar-nav .icon { margin-right: 0.75rem; font-size: 1.2rem; color: var(--text-muted); }
-        .sidebar-nav a:hover .icon, .sidebar-nav a.active .icon { color: var(--primary); }
-
-        .sidebar-footer { padding: 1.5rem; border-top: 1px solid var(--border-light); }
-
-        .sidebar-footer .user-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
-            padding: 0.75rem;
-            background: var(--bg-light);
-            border-radius: var(--radius-md, 8px);
-            border: 1px solid var(--border-light);
-        }
-
-        .sidebar-footer .user-info .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: var(--text-light);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.2rem;
-        }
-
-        .sidebar-footer .user-info .details { display: flex; flex-direction: column; color: var(--text-dark); }
-        .sidebar-footer .user-info .name { font-weight: 600; font-size: 0.95rem; color: var(--text-dark); }
-        .sidebar-footer .user-info .role { font-size: 0.8rem; color: var(--text-muted); }
-
-        .logout-btn {
-            width: 100%;
-            padding: 0.75rem;
-            background: var(--bg-white);
-            border: 1px solid var(--border-light);
-            color: var(--text-secondary, #374151);
-            border-radius: var(--radius-md, 8px);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            transition: all var(--transition-fast, 0.2s);
-            font-weight: 500;
-        }
-
-        .logout-btn:hover { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
-
-        /* Menu Toggle Button */
-        /* Menu Toggle Button */
-        /* Menu Toggle Button */
+        /* Menu Toggle Genérico */
         .menu-toggle-btn {
-            display: none !important; /* Hidden by default */
-            background: var(--primary);
-            color: var(--text-light);
-            border: none;
-            padding: 0.75rem 1rem;
-            border-radius: var(--radius-md, 8px);
-            cursor: pointer;
-            align-items: center;
-            justify-content: center;
-            transition: all var(--transition-fast, 0.2s);
-            margin-right: 1rem;
-        }
-        @media (max-width: 768px) {
-            .menu-toggle-btn { display: flex !important; }
+             display: none; 
         }
 
-        .menu-toggle-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 12px rgba(71, 101, 162, 0.3)); }
-        .menu-toggle-btn .icon { font-size: 1.5rem; }
         .header-left { display: flex; align-items: center; }
-
+        
         /* Main Container */
         .clients-container { max-width: 1400px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
@@ -377,39 +235,30 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .header-content h1 { font-size: 28px; font-weight: 700; color: var(--text-dark); margin: 0 0 4px 0; }
         .header-content p { color: var(--text-muted); margin: 0; font-size: 14px; }
 
+        /* Primary Button */
         .btn-primary {
-            background: var(--primary);
-            color: var(--text-light);
-            border: none;
-            padding: 12px 24px;
-            border-radius: var(--radius-md, 8px);
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all var(--transition-fast, 0.2s);
-            text-decoration: none;
+            background: var(--primary); color: var(--text-light); border: none;
+            padding: 12px 24px; border-radius: var(--radius-md, 8px);
+            font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;
+            transition: all 0.2s; text-decoration: none;
         }
-
-        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg, 0 4px 6px rgba(71, 101, 162, 0.3)); }
-        .btn-primary .icon { color: var(--text-light); }
-        .btn-primary mat-icon { color: var(--text-light); font-size: 20px; width: 20px; height: 20px; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 6px rgba(71, 101, 162, 0.3); }
+        .btn-primary mat-icon { font-size: 20px; width: 20px; height: 20px; }
 
         /* Filters */
-        .filters-section { background: var(--bg-white); padding: 20px; border-radius: var(--radius-lg, 12px); margin-bottom: 24px; box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)); }
+        .filters-section { background: var(--bg-white); padding: 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
         .search-box { position: relative; display: flex; align-items: center; }
         .search-icon { position: absolute; left: 16px; font-size: 18px; color: var(--text-muted); }
-        .search-box input { width: 100%; padding: 12px 16px 12px 44px; border: 1px solid var(--border-light); border-radius: var(--radius-md, 8px); font-size: 14px; background: var(--bg-white); }
+        .search-box input { width: 100%; padding: 12px 16px 12px 44px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; background: var(--bg-white); }
         .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(71, 101, 162, 0.15); }
 
         /* Table */
-        .clients-table { background: var(--bg-white); border-radius: var(--radius-lg, 12px); box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)); overflow: visible; }
+        .clients-table { background: var(--bg-white); border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); overflow: visible; }
         .table-responsive { overflow-x: auto; overflow-y: visible; }
         table { width: 100%; border-collapse: collapse; }
         thead { background: var(--bg-light); }
-        th { text-align: left; padding: 12px 24px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
-        td { padding: 16px 24px; border-top: 1px solid var(--border-light); font-size: 14px; color: var(--text-secondary, #374151); vertical-align: middle; position: relative; }
+        th { text-align: left; padding: 12px 24px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
+        td { padding: 16px 24px; border-top: 1px solid var(--border-light); font-size: 14px; color: var(--text-secondary); vertical-align: middle; position: relative; }
 
         .client-name { display: flex; flex-direction: column; }
         .client-name strong { color: var(--text-dark); font-weight: 600; }
@@ -417,157 +266,54 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .contact-info { display: flex; flex-direction: column; }
         .contact-info small { color: var(--text-muted); font-size: 12px; }
 
-        /* Status Badges */
-        .status-badge { padding: 4px 12px; border-radius: var(--radius-full, 9999px); font-size: 12px; font-weight: 500; }
+        /* Status badges */
+        .status-badge { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; }
         .status-badge.activo { background: var(--success-light); color: var(--success); }
         .status-badge.inactivo { background: var(--danger-light); color: var(--danger); }
         .status-badge.bloqueado { background: var(--bg-light); color: var(--text-muted); }
 
-        /* Quick Actions Dropdown */
-        .actions-wrapper { 
-            position: relative; 
-            z-index: 1;
-        }
-        
-        .quick-actions-dropdown { 
-            position: relative; 
-            display: inline-block; 
-        }
-        
+        /* Quick Actions */
+        .quick-actions-dropdown { position: relative; display: inline-block; }
         .btn-actions {
-            background: var(--bg-white);
-            border: 1px solid var(--border-light);
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all var(--transition-fast, 0.2s);
-            color: var(--text-secondary);
-            position: relative;
-            z-index: 1;
+            background: var(--bg-white); border: 1px solid var(--border-light);
+            width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; color: var(--text-secondary);
         }
-        
         .btn-actions:hover {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(71, 101, 162, 0.2);
+            background: var(--primary); border-color: var(--primary); color: white;
+            transform: translateY(-2px); box-shadow: 0 4px 8px rgba(71, 101, 162, 0.2);
         }
         
-        .btn-actions mat-icon {
-            font-size: 20px;
-            width: 20px;
-            height: 20px;
-        }
-        
-        /* Menu positioned to show upwards */
+        /* Menu positioning handled by TS via fixed coordinates */
         .actions-menu {
-            position: fixed;
-            background: var(--bg-white);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
-            min-width: 220px;
-            max-width: 280px;
-            z-index: 10000;
-            animation: slideUpFade 0.2s ease-out;
-            transform-origin: bottom right;
+             position: fixed;
+             width: 220px; background: white; border-radius: 12px;
+             box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid var(--border-light);
+             z-index: 1000; overflow: hidden; animation: fadeIn 0.2s ease-out;
+             display: flex; flex-direction: column; padding: 5px;
         }
-        
-        @keyframes slideUpFade {
-            from {
-                opacity: 0;
-                transform: translateY(10px) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-        
+
         .action-item {
-            width: 100%;
-            padding: 12px 16px;
-            background: none;
-            border: none;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            transition: all var(--transition-fast, 0.2s);
-            color: var(--text-secondary);
-            font-size: 14px;
-            font-weight: 500;
-            text-align: left;
+             width: 100%; padding: 10px 12px; background: none; border: none;
+             display: flex; align-items: center; gap: 10px; cursor: pointer;
+             color: var(--text-secondary); font-size: 14px; text-align: left;
+             border-radius: 6px;
         }
-        
-        .action-item mat-icon {
-            font-size: 20px;
-            width: 20px;
-            height: 20px;
-            color: var(--text-muted);
-            transition: color var(--transition-fast, 0.2s);
-        }
-        
-        .action-item:hover {
-            background: var(--bg-light);
-            color: var(--primary);
-        }
-        
-        .action-item:hover mat-icon {
-            color: var(--primary);
-        }
-        
-        .action-item.warning:hover {
-            background: var(--warning-light);
-            color: var(--warning);
-        }
-        
-        .action-item.warning:hover mat-icon {
-            color: var(--warning);
-        }
-        
-        .action-item.danger:hover {
-            background: var(--danger-light);
-            color: var(--danger);
-        }
-        
-        .action-item.danger:hover mat-icon {
-            color: var(--danger);
-        }
-        
-        .action-item:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        .action-item:disabled:hover {
-            background: none;
-            color: var(--text-secondary);
-        }
-        
-        .actions-menu .divider {
-            height: 1px;
-            background: var(--border-light);
-            margin: 4px 0;
-        }
+        .action-item:hover { background: var(--bg-light); color: var(--primary); }
+        .action-item.warning:hover { color: #f59e0b; background: #fef3c7; }
+        .action-item.danger:hover { color: #ef4444; background: #fee2e2; }
 
-        /* Pagination */
-        .pagination { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 20px; border-top: 1px solid var(--border-light); }
-        .page-btn { padding: 8px 16px; background: var(--bg-white); border: 1px solid var(--border-light); border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text-secondary, #374151); }
-        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .divider { height: 1px; background: var(--border-light); margin: 4px 0; width: 100%; }
 
-        /* Loading */
-        .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--text-muted); }
-        .spinner { width: 40px; height: 40px; border: 4px solid var(--border-light); border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px; }
-
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    `]
+        /* Pagination & Loading */
+        .pagination { display: flex; justify-content: center; link-items: center; gap: 16px; padding: 20px; border-top: 1px solid var(--border-light); }
+        .loading-state { display: flex; flex-direction: column; align-items: center; padding: 80px 0; color: var(--text-muted); }
+        .spinner { width: 40px; height: 40px; border: 4px solid var(--border-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+`]
 })
 export class ClientListComponent implements OnInit {
     clients: Client[] = [];
@@ -593,12 +339,19 @@ export class ClientListComponent implements OnInit {
     ) { }
 
     ngOnInit() {
+        this.checkScreenSize();
         this.loadClients();
         const user = this.authService.currentUserValue;
         this.canEdit = ['administrador', 'comercial'].includes(user?.rol || '');
         this.canDelete = ['administrador', 'comercial'].includes(user?.rol || '');
         this.userName = user?.nombre_usuario || 'Usuario';
         this.userRole = user?.rol || '';
+    }
+
+    checkScreenSize() {
+        if (window.innerWidth >= 1024) {
+            this.sidebarOpen = true;
+        }
     }
 
     @HostListener('document:click', ['$event'])
@@ -730,8 +483,8 @@ export class ClientListComponent implements OnInit {
                 const menuTop = buttonRect.top - menu.offsetHeight - 8;
                 const menuLeft = buttonRect.right - menu.offsetWidth;
 
-                this.renderer.setStyle(menu, 'top', `${menuTop}px`);
-                this.renderer.setStyle(menu, 'left', `${menuLeft}px`);
+                this.renderer.setStyle(menu, 'top', `${menuTop} px`);
+                this.renderer.setStyle(menu, 'left', `${menuLeft} px`);
             }
         }, 0);
     }
@@ -745,9 +498,9 @@ export class ClientListComponent implements OnInit {
         this.activeMenuId = null;
         const email = client.contactoEmail || client.email;
         if (email) {
-            const subject = encodeURIComponent(`Contacto - ${client.nombreFantasia}`);
-            const body = encodeURIComponent(`Estimado/a ${client.contactoNombre || 'Cliente'},\n\n`);
-            window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+            const subject = encodeURIComponent(`Contacto - ${client.nombreFantasia} `);
+            const body = encodeURIComponent(`Estimado / a ${client.contactoNombre || 'Cliente'}, \n\n`);
+            window.location.href = `mailto:${email}?subject = ${subject}& body=${body} `;
         } else {
             alert('Este cliente no tiene un email registrado.');
         }
@@ -756,7 +509,7 @@ export class ClientListComponent implements OnInit {
     viewTransactions(client: Client) {
         this.activeMenuId = null;
         // TODO: Implementar navegación a transacciones/cotizaciones del cliente
-        alert(`Función "Ver Transacciones" para ${client.nombreFantasia} estará disponible próximamente.\n\nAquí podrás ver:\n- Cotizaciones\n- Proyectos\n- Historial de servicios`);
+        alert(`Función "Ver Transacciones" para ${client.nombreFantasia} estará disponible próximamente.\n\nAquí podrás ver: \n - Cotizaciones\n - Proyectos\n - Historial de servicios`);
     }
 
     toggleAccountStatus(client: Client) {
@@ -794,7 +547,7 @@ export class ClientListComponent implements OnInit {
                 region: client.region || 'N/A'
             },
             auditoria: {
-                creadoPor: client.creadoPor ? `${client.creadoPor.nombre} ${client.creadoPor.apellido}` : 'N/A',
+                creadoPor: client.creadoPor ? `${client.creadoPor.nombre} ${client.creadoPor.apellido} ` : 'N/A',
                 fechaCreacion: client.createdAt,
                 ultimaActualizacion: client.updatedAt
             },

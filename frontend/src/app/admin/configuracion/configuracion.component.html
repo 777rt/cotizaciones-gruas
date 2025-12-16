@@ -1,0 +1,204 @@
+<app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+<div class="config-container main-content" [class.sidebar-open]="sidebarOpen">
+
+    <!-- Header Section with Command Center Feel -->
+    <header class="config-header">
+        <div class="header-content">
+            <button class="menu-toggle-btn" (click)="toggleSidebar()">
+                <mat-icon>menu</mat-icon>
+            </button>
+            <h1><mat-icon>settings_suggest</mat-icon> Sistema Central</h1>
+            <p>Centro de mando operativo y administrativo</p>
+        </div>
+        <div class="system-status-pills">
+            <div class="status-pill success">
+                <span class="dot"></span> Sistema: {{ systemHealth.status }}
+            </div>
+            <div class="status-pill info">
+                <mat-icon>backup</mat-icon> Respaldo: {{ systemHealth.lastBackup }}
+            </div>
+            <div class="status-pill warning">
+                <mat-icon>memory</mat-icon> CPU: {{ systemHealth.cpuLoad }}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Grid Layout -->
+    <div class="dashboard-grid">
+
+        <!-- Module 1: System & Governance -->
+        <mat-card class="dashboard-card infrastructure-card">
+            <mat-card-header>
+                <mat-icon mat-card-avatar>dns</mat-icon>
+                <mat-card-title>Infraestructura y Hosting</mat-card-title>
+                <mat-card-subtitle>Control de servidor y entorno</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <div class="metrics-row">
+                    <div class="metric">
+                        <span class="label">Memoria</span>
+                        <div class="progress-bar">
+                            <div class="fill" [style.width.%]="getMemoryPercent()"></div>
+                        </div>
+                        <span class="value">{{ systemHealth.memoryUsage }}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="label">Almacenamiento</span>
+                        <div class="progress-bar">
+                            <div class="fill" [style.width.%]="getStoragePercent()"></div>
+                        </div>
+                        <span class="value">{{ storageUsage }}</span>
+                    </div>
+                </div>
+                <div class="actions-grid">
+                    <button mat-stroked-button color="primary" (click)="restartServices()">
+                        <mat-icon>restart_alt</mat-icon> Reiniciar Servicios
+                    </button>
+                    <button mat-stroked-button color="warn" (click)="clearCache()">
+                        <mat-icon>cleaning_services</mat-icon> Limpiar Caché
+                    </button>
+                    <button mat-stroked-button (click)="openNetworkConfig()">
+                        <mat-icon>settings_ethernet</mat-icon> Configurar Red
+                    </button>
+                </div>
+            </mat-card-content>
+        </mat-card>
+
+        <!-- Module 2: Security & Backups -->
+        <mat-card class="dashboard-card security-card">
+            <mat-card-header>
+                <mat-icon mat-card-avatar>security</mat-icon>
+                <mat-card-title>Seguridad y Respaldos</mat-card-title>
+                <mat-card-subtitle>Integridad de datos y acceso</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <div class="security-status" [class.good]="securityStatus.firewallEnabled"
+                    [class.warn]="!securityStatus.firewallEnabled">
+                    <mat-icon>{{ securityStatus.firewallEnabled ? 'verified_user' : 'warning' }}</mat-icon>
+                    <span>{{ securityStatus.firewallEnabled ? 'Todos los protocolos activos' : 'Algunos protocolos
+                        desactivados' }}</span>
+                </div>
+                <div class="action-list">
+                    <div class="action-item">
+                        <span>Última Copia: <strong>{{ lastBackupInfo || systemHealth.lastBackup }}</strong></span>
+                        <button mat-flat-button color="accent" class="small-btn" (click)="createManualBackup()"
+                            [disabled]="creatingBackup">
+                            <mat-icon>{{ creatingBackup ? 'hourglass_empty' : 'cloud_upload' }}</mat-icon>
+                            {{ creatingBackup ? 'Creando...' : 'Backup Manual' }}
+                        </button>
+                    </div>
+                    <div class="action-item">
+                        <span>Firewall de Aplicación</span>
+                        <button mat-button [color]="securityStatus.firewallEnabled ? 'warn' : 'primary'"
+                            class="toggle-btn" [class.active]="securityStatus.firewallEnabled"
+                            (click)="toggleFirewall()">
+                            {{ securityStatus.firewallEnabled ? 'ACTIVO' : 'INACTIVO' }}
+                        </button>
+                    </div>
+                </div>
+            </mat-card-content>
+        </mat-card>
+
+
+
+        <!-- Module 4: Global Settings -->
+        <mat-card class="dashboard-card global-card">
+            <mat-card-header>
+                <mat-icon mat-card-avatar>tune</mat-icon>
+                <mat-card-title>Variables Globales</mat-card-title>
+                <mat-card-subtitle>Reglas de negocio y ERP</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <div class="settings-list">
+                    <div class="setting-item" *ngFor="let config of globalConfigs">
+                        <span [title]="config.description || config.key">{{ config.key | titlecase }}</span>
+                        <span class="val">{{ config.value }}</span>
+                    </div>
+                    <div *ngIf="globalConfigs.length === 0" class="text-muted"
+                        style="padding: 10px; text-align: center;">
+                        <small>No hay variables globales definidas.</small>
+                    </div>
+                </div>
+                <button mat-stroked-button class="full-width" (click)="openGlobalVariablesDialog()">
+                    <mat-icon>edit</mat-icon>
+                    Editar Variables
+                </button>
+            </mat-card-content>
+        </mat-card>
+
+    </div> <!-- End Dashboard Grid -->
+
+    <!-- New Section: Hierarchy Configuration -->
+    <div class="config-section">
+        <h2 class="section-title">Gestión de Configuración y Jerarquía</h2>
+        <app-scope-selector (scopeChanged)="onScopeChanged($event)"></app-scope-selector>
+
+        <div class="config-grid">
+            <div class="config-col">
+                <h3 class="col-title">General</h3>
+                <app-config-field key="general.country.default" label="País por Defecto" [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+                <app-config-field key="general.locale.timezone" label="Zona Horaria" [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+            </div>
+            <div class="config-col">
+                <h3 class="col-title">Ventas</h3>
+                <app-config-field key="sales.tax.calculation_method" label="Cálculo de Impuestos" [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+                <app-config-field key="sales.orders.send_email" label="Enviar Email Pedido" [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+            </div>
+        </div>
+        <div class="config-section">
+            <h2 class="section-title">Infraestructura y Rendimiento</h2>
+            <app-performance-manager></app-performance-manager>
+        </div>
+
+        <!-- New Section: System Maintenance -->
+        <div class="config-section">
+            <h2 class="section-title">Mantenimiento y Continuidad</h2>
+            <app-maintenance-manager></app-maintenance-manager>
+        </div>
+
+
+
+        <!-- New Section: Asset Management (Technical Config) -->
+        <div class="config-section">
+            <h2 class="section-title">Configuración Técnica de Flota</h2>
+            <app-asset-manager></app-asset-manager>
+        </div>
+
+        <!-- New Section: Pricing & Costs -->
+        <div class="config-section">
+            <h2 class="section-title">Motor de Configuración de Costos y Precios</h2>
+            <app-pricing-manager></app-pricing-manager>
+        </div>
+
+        <!-- New Section: Commercial & B2B -->
+        <div class="config-section">
+            <h2 class="section-title">Gestión Comercial y B2B (Clientes y Descuentos)</h2>
+            <app-commercial-manager></app-commercial-manager>
+        </div>
+
+        <!-- New Section: Integrations & Data Flow -->
+        <div class="config-section">
+            <h2 class="section-title">Administración de Integraciones y Flujos de Datos (CRM-ERP)</h2>
+            <app-integrations-manager></app-integrations-manager>
+        </div>
+
+        <!-- New Section: Analytics & Performance -->
+        <div class="config-section">
+            <h2 class="section-title">Monitoreo de Rendimiento, Analítica y Optimización</h2>
+            <app-analytics-manager></app-analytics-manager>
+        </div>
+
+        <!-- New Section: Governance & Audit -->
+        <div class="config-section">
+            <h2 class="section-title">Gobernanza, Trazabilidad y Seguridad Estratégica</h2>
+            <app-governance-manager></app-governance-manager>
+        </div>
+
+    </div>
+</div>

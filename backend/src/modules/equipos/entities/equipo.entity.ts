@@ -23,6 +23,11 @@ export enum EstadoComercialEquipo {
   NO_DISPONIBLE = 'NO_DISPONIBLE', // Mantenimiento o Baja
 }
 
+export enum NivelTrabajo {
+  A1 = 'A1', A2 = 'A2', A3 = 'A3', A4 = 'A4',
+  A5 = 'A5', A6 = 'A6', A7 = 'A7', A8 = 'A8',
+}
+
 @Entity('equipos')
 export class Equipo {
   @PrimaryGeneratedColumn()
@@ -37,15 +42,34 @@ export class Equipo {
   @Column({ length: 100, nullable: true })
   modelo: string; // Ej. 11LC-160
 
-
   @Column({
     type: 'enum',
     enum: TipoEquipo,
   })
   tipo: TipoEquipo;
 
+  // --- DATOS MAESTROS TECNICOS (Ficha Técnica) ---
+  @Column({ name: 'peso_elevacion_nominal', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  pesoElevacionNominal: number; // T
+
+  @Column({ name: 'peso_efectivo_elevacion', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  pesoEfectivoElevacion: number; // T
+
   @Column({ name: 'altura_max', type: 'decimal', precision: 8, scale: 2 })
-  alturaMax: number;
+  alturaMax: number; // m
+
+  @Column({ name: 'amplitud_max', type: 'decimal', precision: 8, scale: 2, default: 0 })
+  amplitudMax: number; // m (Alcance)
+
+  @Column({ name: 'momento_nominal', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  momentoNominal: number; // Ton-m
+
+  @Column({
+    type: 'enum',
+    enum: NivelTrabajo,
+    default: NivelTrabajo.A4
+  })
+  nivelTrabajo: NivelTrabajo;
 
   @Column({ name: 'capacidad_max', type: 'decimal', precision: 8, scale: 2 })
   capacidadMax: number;

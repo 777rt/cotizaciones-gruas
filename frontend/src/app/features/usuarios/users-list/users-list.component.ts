@@ -7,11 +7,12 @@ import { RutFormatPipe } from '../../../shared/pipes/rut-format.pipe';
 import { AuthService } from '../../../auth/services/auth.service';
 import { NgChartsModule } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
+import { SidebarComponent } from '../../../shared/components/sidebar/sidebar.component';
 
 @Component({
     selector: 'app-users-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, RutFormatPipe, MatIconModule, NgChartsModule],
+    imports: [CommonModule, RouterModule, SidebarComponent, RutFormatPipe, MatIconModule, NgChartsModule],
     templateUrl: './users-list.component.html',
     styleUrls: ['./users-list.component.css'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -148,12 +149,19 @@ export class UsersListComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        this.checkScreenSize(); // Auto-open sidebar on desktop
         this.loadUsers();
         this.loadDashboardStats();
         const user = this.authService.currentUserValue;
         this.userName = user?.nombre_usuario || 'Usuario';
         this.userRole = user?.rol || '';
         this.cdr.markForCheck();
+    }
+
+    checkScreenSize() {
+        if (window.innerWidth >= 1024) {
+            this.sidebarOpen = true;
+        }
     }
 
     toggleSidebar() {

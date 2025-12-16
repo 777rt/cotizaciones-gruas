@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { CotizacionesService, Cotizacion } from '../../services/cotizaciones.service';
 import { AuthService } from '../../../../auth/services/auth.service';
@@ -10,6 +10,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { TemplateRef, ViewChild } from '@angular/core';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatSelectModule } from '@angular/material/select';
+import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.component';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { MatInputModule } from '@angular/material/input';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 
 @Component({
     selector: 'app-cotizaciones-list',
@@ -18,11 +28,21 @@ import { TemplateRef, ViewChild } from '@angular/core';
         CommonModule,
         RouterModule,
         FormsModule,
-        MatIconModule,
+        ReactiveFormsModule,
         DragDropModule,
+        MatTableModule,
+        MatPaginatorModule,
+        MatSortModule,
+        MatInputModule,
         MatButtonModule,
-        MatTooltipModule,
-        MatDialogModule
+        MatIconModule,
+        MatChipsModule,
+        MatMenuModule,
+        MatDialogModule,
+        MatDatepickerModule,
+        MatNativeDateModule,
+        MatSelectModule,
+        SidebarComponent
     ],
     templateUrl: './cotizaciones-list.component.html',
     styleUrls: ['./cotizaciones-list.component.css']
@@ -76,6 +96,7 @@ export class CotizacionesListComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        this.checkScreenSize(); // Auto-open sidebar on desktop
         this.cargarCotizaciones();
         const user = this.authService.currentUserValue;
         this.userName = user?.nombre_usuario || 'Usuario';
@@ -86,6 +107,12 @@ export class CotizacionesListComponent implements OnInit {
             this.columnSearch[c.id] = '';
             this.showColumnSearch[c.id] = false;
         });
+    }
+
+    checkScreenSize() {
+        if (window.innerWidth >= 1024) {
+            this.sidebarOpen = true;
+        }
     }
 
     openQuickView(cotizacion: Cotizacion, event?: Event): void {

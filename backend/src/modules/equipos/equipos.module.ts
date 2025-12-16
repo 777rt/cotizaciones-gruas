@@ -9,6 +9,7 @@ import { EquipoUbicacion } from './entities/equipo-ubicacion.entity';
 import { EquipoEvento } from './entities/equipo-evento.entity';
 import { MovimientoEquipo } from './entities/movimiento-equipo.entity';
 import { EquipoReserva } from './entities/equipo-reserva.entity';
+import { EquipoComponente } from './entities/equipo-componente.entity';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { EquipoReserva } from './entities/equipo-reserva.entity';
       EquipoEvento,
       MovimientoEquipo,
       EquipoReserva,
+      EquipoComponente
     ]),
   ],
   controllers: [EquiposController],
