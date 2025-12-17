@@ -116,54 +116,32 @@ import { AuthService } from '../../../../auth/services/auth.service';
                             <td>
                                 <div class="actions-wrapper">
                                     <!-- Quick Actions Dropdown -->
-                                    <div class="quick-actions-dropdown">
-                                        <button class="btn-actions" (click)="toggleActionsMenu(client.id, $event)" title="Acciones Rápidas">
-                                            <mat-icon>more_vert</mat-icon>
+                                    <!-- Direct Actions Buttons -->
+                                    <div class="actions-wrapper">
+                                        <button class="btn-icon btn-delete" (click)="deleteClient(client)" *ngIf="canDelete" title="Eliminar Cliente">
+                                            <mat-icon>delete_forever</mat-icon>
                                         </button>
                                         
-                                        <div class="actions-menu" *ngIf="activeMenuId === client.id">
-                                            <button class="action-item" (click)="viewProfile(client)" title="Ver Perfil">
-                                                <mat-icon>person</mat-icon>
-                                                <span>Ver Perfil</span>
-                                            </button>
-                                            
-                                            <button class="action-item" (click)="contactClient(client)" 
-                                                    [disabled]="!client.contactoEmail && !client.email" 
-                                                    title="Contactar por Email">
-                                                <mat-icon>email</mat-icon>
-                                                <span>Contactar</span>
-                                            </button>
-                                            
-                                            <button class="action-item" (click)="viewTransactions(client)" title="Ver Transacciones">
-                                                <mat-icon>receipt_long</mat-icon>
-                                                <span>Ver Transacciones</span>
-                                            </button>
-                                            
-                                            <div class="divider"></div>
-                                            
-                                            <button class="action-item warning" 
-                                                    (click)="toggleAccountStatus(client)" 
-                                                    *ngIf="canEdit"
-                                                    [title]="client.estado === 'activo' ? 'Suspender Cuenta' : 'Activar Cuenta'">
-                                                <mat-icon>{{ client.estado === 'activo' ? 'block' : 'check_circle' }}</mat-icon>
-                                                <span>{{ client.estado === 'activo' ? 'Suspender' : 'Activar' }}</span>
-                                            </button>
-                                            
-                                            <button class="action-item" (click)="exportClientInfo(client)" title="Exportar Información">
-                                                <mat-icon>download</mat-icon>
-                                                <span>Exportar Info</span>
-                                            </button>
-                                            
-                                            <div class="divider" *ngIf="canDelete"></div>
-                                            
-                                            <button class="action-item danger" 
-                                                    (click)="deleteClient(client)" 
-                                                    *ngIf="canDelete"
-                                                    title="Eliminar Permanentemente">
-                                                <mat-icon>delete_forever</mat-icon>
-                                                <span>Eliminar</span>
-                                            </button>
-                                        </div>
+                                        <button class="btn-icon btn-view" (click)="viewTransactions(client)" title="Ver Transacciones">
+                                            <mat-icon>visibility</mat-icon>
+                                        </button>
+
+                                        <button class="btn-icon btn-edit" (click)="viewProfile(client)" *ngIf="canEdit" title="Editar Perfil">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+
+                                        <button class="btn-icon btn-email" (click)="contactClient(client)" 
+                                                [disabled]="!client.contactoEmail && !client.email" 
+                                                title="Contactar">
+                                            <mat-icon>email</mat-icon>
+                                        </button>
+
+                                        <button class="btn-icon btn-status" (click)="toggleAccountStatus(client)"
+                                                *ngIf="canEdit"
+                                                [title]="client.estado === 'activo' ? 'Desactivar' : 'Activar'"
+                                                [class.active]="client.estado === 'activo'">
+                                            <mat-icon>{{ client.estado === 'activo' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                                        </button>
                                     </div>
                                 </div>
                             </td>
@@ -272,37 +250,22 @@ import { AuthService } from '../../../../auth/services/auth.service';
         .status-badge.inactivo { background: var(--danger-light); color: var(--danger); }
         .status-badge.bloqueado { background: var(--bg-light); color: var(--text-muted); }
 
-        /* Quick Actions */
-        .quick-actions-dropdown { position: relative; display: inline-block; }
-        .btn-actions {
-            background: var(--bg-white); border: 1px solid var(--border-light);
-            width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s; color: var(--text-secondary);
+        /* Action Buttons */
+        .actions-wrapper { display: flex; gap: 4px; justify-content: flex-start; }
+        .btn-icon {
+            background: none; border: none; cursor: pointer; padding: 6px; border-radius: 6px;
+            transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;
         }
-        .btn-actions:hover {
-            background: var(--primary); border-color: var(--primary); color: white;
-            transform: translateY(-2px); box-shadow: 0 4px 8px rgba(71, 101, 162, 0.2);
-        }
-        
-        /* Menu positioning handled by TS via fixed coordinates */
-        .actions-menu {
-             position: fixed;
-             width: 220px; background: white; border-radius: 12px;
-             box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid var(--border-light);
-             z-index: 1000; overflow: hidden; animation: fadeIn 0.2s ease-out;
-             display: flex; flex-direction: column; padding: 5px;
-        }
+        .btn-icon:hover { background-color: rgba(0,0,0,0.05); transform: translateY(-1px); }
+        .btn-icon mat-icon { font-size: 20px; width: 20px; height: 20px; color: #64748b; }
 
-        .action-item {
-             width: 100%; padding: 10px 12px; background: none; border: none;
-             display: flex; align-items: center; gap: 10px; cursor: pointer;
-             color: var(--text-secondary); font-size: 14px; text-align: left;
-             border-radius: 6px;
-        }
-        .action-item:hover { background: var(--bg-light); color: var(--primary); }
-        .action-item.warning:hover { color: #f59e0b; background: #fef3c7; }
-        .action-item.danger:hover { color: #ef4444; background: #fee2e2; }
+        .btn-view mat-icon { color: #3b82f6; } /* Azul para Ver/Transacciones */
+        .btn-edit mat-icon { color: #6366f1; } /* Indigo para Editar */
+        .btn-status mat-icon { color: #94a3b8; }
+        .btn-status.active mat-icon { color: #10b981; } /* Verde para Activo */
+        .btn-delete mat-icon { color: #ef4444; } /* Rojo para Eliminar */
+        .btn-email mat-icon { color: #f59e0b; } /* Ambar para Email */
+
 
         .divider { height: 1px; background: var(--border-light); margin: 4px 0; width: 100%; }
 
@@ -327,7 +290,7 @@ export class ClientListComponent implements OnInit {
     sidebarOpen = false;
     userName = '';
     userRole = '';
-    activeMenuId: number | null = null;
+    // activeMenuId removed
 
     constructor(
         private clientsService: ClientsService,
@@ -351,14 +314,6 @@ export class ClientListComponent implements OnInit {
     checkScreenSize() {
         if (window.innerWidth >= 1024) {
             this.sidebarOpen = true;
-        }
-    }
-
-    @HostListener('document:click', ['$event'])
-    onDocumentClick(event: MouseEvent) {
-        const target = event.target as HTMLElement;
-        if (!target.closest('.quick-actions-dropdown')) {
-            this.activeMenuId = null;
         }
     }
 
@@ -449,7 +404,6 @@ export class ClientListComponent implements OnInit {
             this.clientsService.deleteClient(client.id).subscribe({
                 next: () => {
                     this.loadClients();
-                    this.activeMenuId = null;
                 },
                 error: (err) => {
                     console.error('Error deleting client', err);
@@ -461,41 +415,13 @@ export class ClientListComponent implements OnInit {
         }
     }
 
-    // Quick Actions Methods
-    toggleActionsMenu(clientId: number, event?: MouseEvent) {
-        if (this.activeMenuId === clientId) {
-            this.activeMenuId = null;
-            return;
-        }
 
-        this.activeMenuId = clientId;
-
-        // Wait for the menu to be rendered
-        setTimeout(() => {
-            const button = event?.target as HTMLElement;
-            const buttonElement = button?.closest('.btn-actions') as HTMLElement;
-            const menu = this.elementRef.nativeElement.querySelector('.actions-menu') as HTMLElement;
-
-            if (buttonElement && menu) {
-                const buttonRect = buttonElement.getBoundingClientRect();
-
-                // Position menu above the button, aligned to the right
-                const menuTop = buttonRect.top - menu.offsetHeight - 8;
-                const menuLeft = buttonRect.right - menu.offsetWidth;
-
-                this.renderer.setStyle(menu, 'top', `${menuTop} px`);
-                this.renderer.setStyle(menu, 'left', `${menuLeft} px`);
-            }
-        }, 0);
-    }
 
     viewProfile(client: Client) {
-        this.activeMenuId = null;
         this.router.navigate(['/clientes/editar', client.id]);
     }
 
     contactClient(client: Client) {
-        this.activeMenuId = null;
         const email = client.contactoEmail || client.email;
         if (email) {
             const subject = encodeURIComponent(`Contacto - ${client.nombreFantasia} `);
@@ -507,13 +433,11 @@ export class ClientListComponent implements OnInit {
     }
 
     viewTransactions(client: Client) {
-        this.activeMenuId = null;
         // TODO: Implementar navegación a transacciones/cotizaciones del cliente
-        alert(`Función "Ver Transacciones" para ${client.nombreFantasia} estará disponible próximamente.\n\nAquí podrás ver: \n - Cotizaciones\n - Proyectos\n - Historial de servicios`);
+        alert(`Función "Ver Transacciones" para ${client.nombreFantasia} estará disponible próximamente.`);
     }
 
     toggleAccountStatus(client: Client) {
-        this.activeMenuId = null;
         if (client.estado === 'activo') {
             this.deactivateClient(client);
         } else {
@@ -522,7 +446,6 @@ export class ClientListComponent implements OnInit {
     }
 
     exportClientInfo(client: Client) {
-        this.activeMenuId = null;
 
         // Prepare client data for export
         const exportData = {

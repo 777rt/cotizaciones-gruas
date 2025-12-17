@@ -1,44 +1,16 @@
+<app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
 <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-<!-- Sidebar Menu -->
-<aside class="sidebar-menu" [class.open]="sidebarOpen">
-    <div class="sidebar-header">
-        <h2>Menú Admin</h2>
-        <button class="close-btn" (click)="toggleSidebar()">×</button>
-    </div>
-    <nav class="sidebar-nav">
-        <ul>
-            <li><a (click)="navigateTo('/admin/home')"><span class="icon">🏠</span> Dashboard</a></li>
-            <li><a (click)="navigateTo('/usuarios')"><span class="icon">👥</span> Usuarios</a></li>
-            <li><a (click)="navigateTo('/clientes')"><span class="icon">🏢</span> Clientes</a></li>
-            <li><a (click)="navigateTo('/equipos')" class="active"><span class="icon">🏗️</span> Equipos</a></li>
-            <li><a (click)="navigateTo('/cotizaciones')"><span class="icon">📄</span> Cotizaciones</a></li>
-            <li class="divider"></li>
-            <li><a (click)="navigateTo('/configuracion')"><span class="icon">⚙️</span> Configuración</a></li>
-            <li><a (click)="navigateTo('/logs')"><span class="icon">📋</span> Logs del Sistema</a></li>
-        </ul>
-    </nav>
-    <div class="sidebar-footer">
-        <div class="user-info">
-            <div class="avatar">{{ userName.charAt(0) }}</div>
-            <div class="details">
-                <span class="name">{{ userName }}</span>
-                <span class="role">{{ userRole }}</span>
-            </div>
-        </div>
-        <button class="logout-btn" (click)="logout()">Cerrar sesión</button>
-    </div>
-</aside>
-
-<!-- Main Content -->
-<main class="main-content">
+<div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen">
     <header class="top-header">
-        <button class="menu-toggle-btn" (click)="toggleSidebar()">
-            <mat-icon>menu</mat-icon>
-        </button>
-        <div class="header-title">
-            <h1><mat-icon>map</mat-icon> Disponibilidad y Ubicación</h1>
-            <p class="subtitle">Gestión de ubicaciones y eventos de equipos</p>
+        <div class="header-left">
+            <button class="menu-toggle-btn" (click)="toggleSidebar()">
+                <mat-icon>menu</mat-icon>
+            </button>
+            <div class="header-title">
+                <h1><mat-icon>map</mat-icon> Disponibilidad y Ubicación</h1>
+                <p class="subtitle">Gestión de ubicaciones y eventos de equipos</p>
+            </div>
         </div>
         <div class="header-actions">
             <button class="btn-secondary" (click)="navigateTo('/equipos')">
@@ -94,5 +66,4 @@
             </div>
         </div>
     </section>
-
-</main>
+</div>

@@ -113,8 +113,8 @@ import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.
                                     </span>
                                 </td>
                                 <td class="actions-cell">
-                                    <button class="btn-icon btn-delete" (click)="confirmDelete(equipo)" title="Eliminar" style="color: #ef4444;">
-                                        <mat-icon>delete</mat-icon>
+                                    <button class="btn-icon" (click)="confirmDelete(equipo)" title="Eliminar Equipo" style="color: #ef4444 !important; min-width: 30px; display: inline-flex !important;">
+                                        <mat-icon>delete_forever</mat-icon>
                                     </button>
                                     <button class="btn-icon btn-view" (click)="viewEquipo(equipo)" title="Ver Detalles">
                                         <mat-icon>visibility</mat-icon>

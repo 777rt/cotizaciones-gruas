@@ -34,14 +34,30 @@ export class ClientsService {
     const client = this.clientRepository.create({
       ...createClientDto,
       rut: cleanRut,
+      estado: createClientDto.estado || 'activo',
       creadoPor: { id: user.id } as User,
       actualizadoPor: { id: user.id } as User,
     });
 
-    const saved = await this.clientRepository.save(client);
+    try {
+      const saved = await this.clientRepository.save(client);
 
-    // 5) Devolver con relaciones cargadas (útil para mostrar en front)
-    return this.findOne(saved.id);
+      // 5) Devolver con relaciones cargadas
+      return this.findOne(saved.id);
+    } catch (error) {
+      console.error('Error Creating Client:', error);
+      // Manejar errores específicos de SQL
+      if (error.code === 'ER_NO_DEFAULT_FOR_FIELD') {
+        throw new BadRequestException(`Faltan datos obligatorios: ${error.sqlMessage}`);
+      }
+      if (error.code === 'ER_bad_null_error') {
+        throw new BadRequestException(`Columna no puede ser nula: ${error.sqlMessage}`);
+      }
+      if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+        throw new BadRequestException(`Error de referencia (Usuario/Creador no existe): ${error.sqlMessage}. Intente cerrar sesión y volver a entrar.`);
+      }
+      throw error;
+    }
   }
 
   async findAll(page: number = 1, limit: number = 10, search?: string): Promise<{ data: Client[]; total: number }> {

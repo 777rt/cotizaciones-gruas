@@ -282,10 +282,18 @@ export class EquiposService {
   }
 
   async cerrarUbicacion(equipoId: number): Promise<void> {
-    const ubicacionActiva = await this.getUbicacionActiva(equipoId);
-    if (ubicacionActiva) {
-      ubicacionActiva.fechaFin = new Date();
-      await this.ubicacionRepository.save(ubicacionActiva);
+    // Buscar TODAS las ubicaciones activas para corregir posibles inconsistencias
+    const ubicacionesActivas = await this.ubicacionRepository.find({
+      where: { equipoId, fechaFin: IsNull() }
+    });
+
+    if (ubicacionesActivas.length > 0) {
+      const fechaFin = new Date();
+      // Cerrarlas todas
+      for (const ubicacion of ubicacionesActivas) {
+        ubicacion.fechaFin = fechaFin;
+        await this.ubicacionRepository.save(ubicacion);
+      }
     }
   }
 

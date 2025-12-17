@@ -453,7 +453,8 @@ export class UbicacionMapaComponent implements OnInit, AfterViewInit, OnDestroy 
 
 
   private searchAddress(query: string, resultsDiv: HTMLElement): void {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cl&limit=5`;
+    // Usar el endpoint del backend como proxy para evitar problemas de CORS
+    const url = `http://localhost:3000/api/v1/geocoding/search?q=${encodeURIComponent(query)}`;
 
     fetch(url)
       .then(response => response.json())

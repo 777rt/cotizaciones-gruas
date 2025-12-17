@@ -76,6 +76,11 @@ export interface Equipo {
   amplitudMax?: number;
   momentoNominal?: number;
   nivelTrabajo?: NivelTrabajo;
+  alimentacion?: string;
+  tipoCombustible?: string;
+  potenciaNominal?: number;
+  espacioMontaje?: string;
+  anioFabricacion?: number;
 
   // Datos Financieros
   valorAdquisicion?: number;
@@ -107,6 +112,11 @@ export interface CreateEquipoRequest {
   amplitudMax?: number;
   momentoNominal?: number;
   nivelTrabajo?: string; // string or enum
+  alimentacion?: string;
+  tipoCombustible?: string;
+  potenciaNominal?: number;
+  espacioMontaje?: string;
+  anioFabricacion?: number;
 
   // Datos Financieros
   valorAdquisicion?: number;

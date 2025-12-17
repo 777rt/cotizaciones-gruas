@@ -13,6 +13,7 @@ export class ClientsController {
 
     @Post()
     create(@Body() createClientDto: CreateClientDto, @GetUser() user: User) {
+        console.log('Recibiendo payload cliente:', JSON.stringify(createClientDto));
         return this.clientsService.create(createClientDto, user);
     }
 

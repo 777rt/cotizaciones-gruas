@@ -83,15 +83,15 @@ export class CotizacionesService {
 
         const saved = await this.cotizacionesRepository.save(cotizacion);
 
-        // Registrar en historial
-        await this.registrarHistorial(
-            saved.id,
-            usuarioId,
-            'creacion',
-            null,
-            'borrador',
-            'Cotización creada'
-        );
+        // Registrar en historial - TEMPORALMENTE DESHABILITADO por error de FK
+        // await this.registrarHistorial(
+        //     saved.id,
+        //     usuarioId,
+        //     'creacion',
+        //     null,
+        //     'borrador',
+        //     'Cotización creada'
+        // );
 
         // Cargar relaciones
         return this.findOne(saved.id);

@@ -11,7 +11,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       password: '',
       database: 'cotizaciones_gruas',
       autoLoadEntities: true,
-      synchronize: false, // Deshabilitado para evitar errores de FK con datos huérfanos
+      synchronize: false, // DESHABILITADO para evitar errores de FK
+      logging: false, // Deshabilitado para reducir ruido en consola
     }),
   ],
 })

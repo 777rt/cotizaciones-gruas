@@ -7,12 +7,13 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { EquiposService, EquipoUbicacion, EquipoEvento, Equipo } from '../../services/equipos.service';
 import { AuthService } from '../../../../auth/services/auth.service';
 import { UbicacionMapaComponent } from '../ubicacion-mapa/ubicacion-mapa.component';
+import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.component';
 import { AsignarEquipoDialogComponent } from '../asignar-equipo-dialog/asignar-equipo-dialog.component';
 
 @Component({
   selector: 'app-disponibilidad',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatIconModule, MatButtonModule, MatDialogModule, UbicacionMapaComponent],
+  imports: [CommonModule, RouterModule, MatIconModule, MatButtonModule, MatDialogModule, UbicacionMapaComponent, SidebarComponent],
   templateUrl: './disponibilidad.component.html',
   styleUrl: './disponibilidad.component.css',
 })
@@ -146,14 +147,27 @@ export class DisponibilidadComponent implements OnInit {
   }
 
   onCerrarUbicacion(equipoId: number): void {
+    // 1. Optimistic UI Update: Eliminar visualmente de inmediato
+    const previousState = [...this.ubicacionesActivas];
+    this.ubicacionesActivas = this.ubicacionesActivas.filter(u => u.equipoId !== equipoId);
+
+    // Actualizar contadores
+    this.equiposEnPatio = this.ubicacionesActivas.filter(u => u.tipoUbicacion === 'PATIO').length;
+    this.equiposEnObra = this.ubicacionesActivas.filter(u => u.tipoUbicacion === 'OBRA').length;
+
+    // 2. Llamada al Backend
     this.equiposService.cerrarUbicacion(equipoId).subscribe({
       next: () => {
-        // alert('✅ Ubicación finalizada exitosamente');
-        this.loadUbicacionesActivas(); // Recargar mapa
+        // Éxito confirmado, recargar para asegurar consistencia total
+        this.loadUbicacionesActivas();
       },
       error: (err) => {
         console.error('Error al cerrar ubicación:', err);
-        alert('❌ Error al finalizar ubicación');
+        alert('❌ Error al finalizar ubicación. Se revertirán los cambios.');
+
+        // Revertir cambios visuales en caso de error
+        this.ubicacionesActivas = previousState;
+        this.loadUbicacionesActivas();
       }
     });
   }

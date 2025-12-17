@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormControl } 
 import { HttpClient } from '@angular/common/http';
 import { CotizacionesService, CreateCotizacionDto } from '../../services/cotizaciones.service';
 import { ClientsService } from '../../../clientes/services/clients.service';
+import { EquiposService, Equipo } from '../../../equipos/services/equipos.service';
 import { Subject, of, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, tap } from 'rxjs/operators';
 import { AuthService } from '../../../../auth/services/auth.service';
@@ -27,6 +28,7 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     // Listas para selects
     clientes: any[] = [];
     obras: any[] = [];
+    equipos: Equipo[] = [];
 
     // Archivos
     selectedFiles: File[] = [];
@@ -152,8 +154,10 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         private route: ActivatedRoute,
         private http: HttpClient,
         private authService: AuthService,
-        private clientsService: ClientsService
+        private clientsService: ClientsService,
+        private equiposService: EquiposService
     ) {
+
         this.form = this.fb.group({
             cliente_id: [null, Validators.required],
             obra_id: [null],
@@ -342,6 +346,8 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         this.userName = user?.nombre_usuario || 'Usuario';
         this.userRole = user?.rol || '';
 
+        this.loadEquiposList();
+
         // Load clients first to ensure selects are populated before patching
         this.cargarClientes(() => {
             // Check for ID only after clients are loaded
@@ -352,6 +358,46 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                 this.loadCotizacion(this.cotizacionId);
             }
         });
+    }
+
+    loadEquiposList(): void {
+        this.equiposService.findAll(1, 1000).subscribe({ // Load all for now
+            next: (resp) => {
+                this.equipos = resp.data;
+            },
+            error: (err) => console.error('Error loading equipos', err)
+        });
+    }
+
+    onEquipoChange(event: any): void {
+        const equipoId = event.target.value;
+        const equipo = this.equipos.find(e => e.id == equipoId);
+        if (equipo) {
+            console.log('Equipo seleccionado:', equipo);
+
+            // Calcular antigüedad
+            let antiguedad = null;
+            if (equipo.anioFabricacion) {
+                const currentYear = new Date().getFullYear();
+                antiguedad = currentYear - equipo.anioFabricacion;
+            }
+
+            this.form.patchValue({
+                tipo_grua: equipo.tipo,
+                modelo_grua: equipo.modelo || equipo.nombre,
+                capacidad_grua: equipo.capacidadMax,
+                altura_maxima: equipo.alturaMax,
+                alcance_maximo: equipo.amplitudMax,
+
+                // Nuevos campos mapeados
+                alimentacion: equipo.alimentacion,
+                tipo_combustible: equipo.tipoCombustible,
+                potencia_nominal: equipo.potenciaNominal,
+                espacio_montaje: equipo.espacioMontaje,
+                anio_fabricacion: equipo.anioFabricacion,
+                antiguedad_equipo: antiguedad
+            });
+        }
     }
 
     loadCotizacion(id: number): void {
@@ -561,9 +607,8 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                     return of([]);
                 }
 
-                // Usar directamente la API de Nominatim como en UbicacionMapaComponent
-                // "mediante la api que esta en ubiccaiones de equipo"
-                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cl&limit=5`;
+                // Usar el endpoint del backend como proxy para evitar problemas de CORS
+                const url = `http://localhost:3000/api/v1/geocoding/search?q=${encodeURIComponent(query)}`;
 
                 return this.http.get<any[]>(url).pipe(
                     catchError(error => {
@@ -605,13 +650,19 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                 console.log('Cliente seleccionado para snapshot:', cliente);
                 // Pre-llenar datos de facturación (snapshot)
                 this.form.patchValue({
+                    // Snapshot fields
                     cliente_rut: cliente.rut,
                     cliente_razon_social: cliente.razonSocial || cliente.razon_social, // Manejar ambas nomenclaturas posibles
                     cliente_giro: cliente.giro,
                     cliente_direccion: cliente.direccion,
                     cliente_contacto_nombre: cliente.contactoNombre || cliente.contacto_nombre,
                     cliente_contacto_email: cliente.contactoEmail || cliente.contacto_email,
-                    cliente_contacto_fono: cliente.contactoTelefono || cliente.contacto_telefono
+                    cliente_contacto_fono: cliente.contactoTelefono || cliente.contacto_telefono,
+
+                    // Main Quote Contact fields (as per user request)
+                    contacto_nombre: cliente.contactoNombre || cliente.contacto_nombre,
+                    contacto_email: cliente.contactoEmail || cliente.contacto_email,
+                    contacto_fono: cliente.contactoTelefono || cliente.contacto_telefono
                 });
             }
 
@@ -706,20 +757,29 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         });
 
         const formValue = this.form.value;
-        const dto: any = {
-            ...formValue,
-            cliente_id: Number(formValue.cliente_id),
-            obra_id: formValue.obra_id ? Number(formValue.obra_id) : undefined,
-            iva: Number(formValue.iva),
-            validez_dias: Number(formValue.validez_dias),
+
+        // Helper function to clean empty values
+        const cleanValue = (value: any) => {
+            if (value === '' || value === null || value === 'null') {
+                return undefined;
+            }
+            return value;
         };
 
-        // Limpiar campos opcionales vacíos
-        if (!dto.obra_id) delete dto.obra_id;
-        if (!dto.forma_pago) delete dto.forma_pago;
-        if (!dto.plazo_entrega) delete dto.plazo_entrega;
-        if (!dto.garantia) delete dto.garantia;
-        if (!dto.notas) delete dto.notas;
+        // Clean and prepare DTO
+        const dto: any = {};
+        Object.keys(formValue).forEach(key => {
+            const value = cleanValue(formValue[key]);
+            if (value !== undefined) {
+                dto[key] = value;
+            }
+        });
+
+        // Ensure required numeric fields are numbers
+        if (dto.cliente_id) dto.cliente_id = Number(dto.cliente_id);
+        if (dto.obra_id) dto.obra_id = Number(dto.obra_id);
+        if (dto.iva) dto.iva = Number(dto.iva);
+        if (dto.validez_dias) dto.validez_dias = Number(dto.validez_dias);
 
         console.log('Enviando DTO:', dto);
 

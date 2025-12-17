@@ -1,5 +1,8 @@
 import { IsNotEmpty, IsNumber, IsString, IsOptional, IsBoolean, Min, Max } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
+
+// Helper to transform empty strings to undefined
+const TransformEmptyToUndefined = () => Transform(({ value }) => value === '' ? undefined : value);
 
 export class CreateCotizacionDto {
     @IsNotEmpty({ message: 'El cliente es obligatorio' })
@@ -7,6 +10,7 @@ export class CreateCotizacionDto {
     cliente_id: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     obra_id?: number;
 
@@ -43,6 +47,7 @@ export class CreateCotizacionDto {
     requiere_factura?: boolean;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     @Min(0)
     @Max(100)
@@ -62,6 +67,7 @@ export class CreateCotizacionDto {
 
     // Términos y condiciones
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     validez_dias?: number;
 
@@ -120,14 +126,17 @@ export class CreateCotizacionDto {
     modelo_grua?: string;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     capacidad_grua?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     altura_maxima?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     alcance_maximo?: number;
 
@@ -140,6 +149,7 @@ export class CreateCotizacionDto {
     tipo_combustible?: string;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     potencia_nominal?: number;
 
@@ -148,10 +158,12 @@ export class CreateCotizacionDto {
     espacio_montaje?: string;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     anio_fabricacion?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     antiguedad_equipo?: number;
 
@@ -165,6 +177,7 @@ export class CreateCotizacionDto {
 
     // --- INFORMACIÓN LOGÍSTICA Y OPERATIVA ---
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     transporte_costo?: number;
 
@@ -181,14 +194,17 @@ export class CreateCotizacionDto {
     transporte_regreso_incluido?: boolean;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     transporte_recargo_finde?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     montaje_costo?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     desmontaje_costo?: number;
 
@@ -197,22 +213,27 @@ export class CreateCotizacionDto {
     montaje_tiempo_estimado?: string;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     montaje_altura_base?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     montaje_recargo_altura?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     montaje_recargo_finde?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     viaticos_cuadrilla?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     viaticos_dias?: number;
 
@@ -222,18 +243,22 @@ export class CreateCotizacionDto {
     incluye_operador?: boolean;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     operador_tarifa_diaria?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     operador_tarifa_mensual?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     operador_hora_extra_lv?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     operador_hora_extra_finde?: number;
 
@@ -256,46 +281,57 @@ export class CreateCotizacionDto {
 
     // Desglose de Costos - Tarifas
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     tarifa_diaria?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     tarifa_semanal?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     tarifa_mensual?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     descuento_semanal?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     descuento_mensual?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     hora_extra_lv?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     hora_extra_sabado?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     hora_extra_domingo_festivo?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     tarifa_sabado_manana?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     recargo_nocturno?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     recargo_festivo?: number;
 
@@ -309,6 +345,7 @@ export class CreateCotizacionDto {
     seguro_operador_incluido?: boolean;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     seguro_responsabilidad_civil?: number;
 
@@ -318,14 +355,17 @@ export class CreateCotizacionDto {
 
     // Extras
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     combustible_costo_estimado?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     combustible_consumo_diario?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     generador_electrico_costo?: number;
 
@@ -335,10 +375,12 @@ export class CreateCotizacionDto {
     permite_reajuste_tarifa?: boolean;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     recargo_altura_extra?: number;
 
     @IsOptional()
+    @TransformEmptyToUndefined()
     @IsNumber()
     metros_altura_extra?: number;
 

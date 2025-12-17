@@ -4,67 +4,61 @@ import { Transform } from 'class-transformer';
 export class CreateClientDto {
     @IsString()
     @IsNotEmpty()
-    @Length(8, 12)
+    @Length(3, 20)
+    @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
     rut: string;
 
     @IsString()
     @IsNotEmpty()
+    @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
     nombreFantasia: string;
+
+    @IsOptional()
+    @Transform(({ value }) => value === '' ? null : value)
+    estado?: string;
 
     @IsString()
     @IsNotEmpty()
+    @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
     razonSocial: string;
 
-    @IsString()
     @IsOptional()
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value)
     giro?: string;
 
-    @IsEmail()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value?.trim())
     email?: string;
 
-    @IsString()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value?.trim())
     telefono?: string;
 
-    @IsString()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value)
     direccion?: string;
 
-    @IsString()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value)
     comuna?: string;
 
-    @IsString()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value)
     ciudad?: string;
 
-    @IsString()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value)
     region?: string;
 
-    @IsString()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value)
     contactoNombre?: string;
 
-    @IsEmail()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value?.trim())
     contactoEmail?: string;
 
-    @IsString()
     @IsOptional()
-    @Transform(({ value }) => value === '' ? null : value)
+    @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? null : value?.trim())
     contactoTelefono?: string;
-
-    @IsEnum(['activo', 'inactivo', 'bloqueado'])
-    @IsOptional()
-    estado?: string;
 }

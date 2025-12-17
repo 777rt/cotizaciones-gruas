@@ -112,6 +112,32 @@ import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.
                             </select>
                         </div>
                     </div>
+                    
+                    <div class="form-row three-cols">
+                        <div class="form-group">
+                             <label for="anioFabricacion">Año Fabricación</label>
+                             <input type="number" id="anioFabricacion" formControlName="anioFabricacion" placeholder="Ej: 2022" min="1900">
+                        </div>
+                        <div class="form-group">
+                             <label for="potencia">Potencia Nom. (kW)</label>
+                             <input type="number" id="potencia" formControlName="potenciaNominal" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="combustible">Tipo Energía / Combustible</label>
+                            <input type="text" id="combustible" formControlName="tipoCombustible" placeholder="Ej: Eléctrico, Diesel">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alimentacion">Alimentación Eléctrica</label>
+                            <input type="text" id="alimentacion" formControlName="alimentacion" placeholder="Ej: 380V Trifásico">
+                        </div>
+                         <div class="form-group">
+                            <label for="espacio">Espacio Montaje</label>
+                            <input type="text" id="espacio" formControlName="espacioMontaje" placeholder="Ej: 6x6m">
+                        </div>
+                    </div>
 
                     <div class="form-row">
                         <div class="form-group">
@@ -216,8 +242,8 @@ import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.
         .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
         .form-group.full-width { grid-column: 1 / -1; }
         
-        .form-group label { font-weight: 500; font-size: 14px; color: var(--text-dark); }
-        .form-group input, .form-group select, .form-group textarea { padding: 10px 14px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 14px; width: 100%; box-sizing: border-box; }
+        .form-group label { font-weight: 600; font-size: 18px; color: var(--text-dark); }
+        .form-group input, .form-group select, .form-group textarea { padding: 12px 14px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 18px; width: 100%; box-sizing: border-box; }
         .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(71, 101, 162, 0.1); }
         .error { color: var(--danger); font-size: 12px; margin-top: 4px; }
 
@@ -272,6 +298,11 @@ export class EquipoFormComponent implements OnInit {
             amplitudMax: [0, [Validators.min(0)]],
             momentoNominal: [0, [Validators.min(0)]],
             nivelTrabajo: [''],
+            alimentacion: [''],
+            tipoCombustible: [''],
+            potenciaNominal: [0, [Validators.min(0)]],
+            espacioMontaje: [''],
+            anioFabricacion: [null, [Validators.min(1900), Validators.max(2100)]],
 
             // Financieros
             valorAdquisicion: [0, [Validators.min(0)]],
@@ -322,6 +353,11 @@ export class EquipoFormComponent implements OnInit {
                     amplitudMax: equipo.amplitudMax || 0,
                     momentoNominal: equipo.momentoNominal || 0,
                     nivelTrabajo: equipo.nivelTrabajo || '',
+                    alimentacion: equipo.alimentacion || '',
+                    tipoCombustible: equipo.tipoCombustible || '',
+                    potenciaNominal: equipo.potenciaNominal || 0,
+                    espacioMontaje: equipo.espacioMontaje || '',
+                    anioFabricacion: equipo.anioFabricacion || null,
 
                     valorAdquisicion: equipo.valorAdquisicion || 0,
                     vidaUtilAnios: equipo.vidaUtilAnios || 10,
@@ -365,10 +401,13 @@ export class EquipoFormComponent implements OnInit {
         if (formData.foto) data.foto = formData.foto;
         if (formData.descripcion) data.descripcion = formData.descripcion;
         if (formData.nivelTrabajo) data.nivelTrabajo = formData.nivelTrabajo;
+        if (formData.alimentacion) data.alimentacion = formData.alimentacion;
+        if (formData.tipoCombustible) data.tipoCombustible = formData.tipoCombustible;
+        if (formData.espacioMontaje) data.espacioMontaje = formData.espacioMontaje;
 
         // Numéricos opcionales (evitar nulls si están vacíos)
         const numericFloatFields = [
-            'pesoElevacionNominal', 'pesoEfectivoElevacion', 'amplitudMax', 'momentoNominal',
+            'pesoElevacionNominal', 'pesoEfectivoElevacion', 'amplitudMax', 'momentoNominal', 'potenciaNominal',
             'valorAdquisicion', 'costoSeguroAnual', 'costoMantenimientoMensual', 'costoOperadorMensual'
         ];
 
@@ -380,6 +419,10 @@ export class EquipoFormComponent implements OnInit {
 
         if (formData.vidaUtilAnios !== null && formData.vidaUtilAnios !== '' && formData.vidaUtilAnios !== undefined) {
             data.vidaUtilAnios = parseInt(formData.vidaUtilAnios, 10);
+        }
+
+        if (formData.anioFabricacion !== null && formData.anioFabricacion !== '' && formData.anioFabricacion !== undefined) {
+            data.anioFabricacion = parseInt(formData.anioFabricacion, 10);
         }
 
         const request = this.isEditMode && this.equipoId

@@ -74,6 +74,21 @@ export class Equipo {
   @Column({ name: 'capacidad_max', type: 'decimal', precision: 8, scale: 2 })
   capacidadMax: number;
 
+  @Column({ length: 150, nullable: true })
+  alimentacion: string; // Ej. 380V Trifásico
+
+  @Column({ name: 'tipo_combustible', length: 50, nullable: true })
+  tipoCombustible: string; // Ej. Diesel, Eléctrico
+
+  @Column({ name: 'potencia_nominal', type: 'decimal', precision: 10, scale: 2, nullable: true })
+  potenciaNominal: number; // kW
+
+  @Column({ name: 'espacio_montaje', length: 255, nullable: true })
+  espacioMontaje: string; // Ej. Losa de hormigón 6x6m
+
+  @Column({ name: 'anio_fabricacion', type: 'int', nullable: true })
+  anioFabricacion: number;
+
   @Column({ length: 500, nullable: true })
   descripcion?: string;
 

@@ -59,6 +59,29 @@ export class CreateEquipoDto {
   @IsOptional()
   nivelTrabajo?: NivelTrabajo;
 
+  @IsString()
+  @IsOptional()
+  alimentacion?: string;
+
+  @IsString()
+  @IsOptional()
+  tipoCombustible?: string;
+
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  potenciaNominal?: number;
+
+  @IsString()
+  @IsOptional()
+  espacioMontaje?: string;
+
+  @IsNumber()
+  @IsOptional()
+  @Min(1900)
+  @Max(2100)
+  anioFabricacion?: number;
+
   // --- Datos Financieros ---
 
   @IsNumber()

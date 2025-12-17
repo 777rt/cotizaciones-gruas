@@ -269,6 +269,21 @@
                                 la cotización final.</p>
 
                             <div class="form-grid">
+                                <!-- Selector de Equipo Base (Autocompletar) -->
+                                <div class="form-group full-width"
+                                    style="background: #eff6ff; padding: 10px; border-radius: 6px; border: 1px dashed #bfdbfe; margin-bottom: 20px;">
+                                    <label style="color: #1e3a8a; font-weight: 600;">🤖 Cargar Datos desde Inventario
+                                        (Opcional)</label>
+                                    <select class="form-control" (change)="onEquipoChange($event)">
+                                        <option value="">-- Seleccionar Equipo del Sistema --</option>
+                                        <option *ngFor="let eq of equipos" [value]="eq.id">
+                                            {{ eq.nombre }} ({{ eq.tipo }}) - Cap: {{ eq.capacidadMax }}t
+                                        </option>
+                                    </select>
+                                    <small class="form-text" style="color: #1e40af;">Seleccionar un equipo rellenará
+                                        automáticamente los campos técnicos a continuación.</small>
+                                </div>
+
                                 <!-- Tipo de Grúa -->
                                 <div class="form-group">
                                     <label>Tipo de Grúa</label>
