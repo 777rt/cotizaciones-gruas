@@ -124,6 +124,12 @@ export const routes: Routes = [
         data: { roles: ['administrador'] }
     },
     {
+        path: 'logs',
+        loadComponent: () => import('./features/logs/logs-list/logs-list').then(m => m.LogsListComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador'] }
+    },
+    {
         path: '**',
         redirectTo: 'auth'
     }

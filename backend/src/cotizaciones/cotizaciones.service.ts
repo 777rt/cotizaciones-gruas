@@ -507,14 +507,16 @@ export class CotizacionesService {
         cotizacion.deleted_at = new Date();
         await this.cotizacionesRepository.save(cotizacion);
 
-        await this.registrarHistorial(
-            id,
-            usuarioId,
-            'eliminacion',
-            cotizacion.estado,
-            null,
-            'Cotización eliminada'
-        );
+
+        // Registrar en historial - TEMPORALMENTE DESHABILITADO por error de FK
+        // await this.registrarHistorial(
+        //     id,
+        //     usuarioId,
+        //     'eliminacion',
+        //     cotizacion.estado,
+        //     null,
+        //     'Cotización eliminada'
+        // );
     }
 
     /**
