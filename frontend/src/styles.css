@@ -370,3 +370,29 @@ a:hover {
 .mat-calendar-next-button:hover {
     background: #f3f4f6 !important;
 }
+
+/* ============================================
+   Material Tooltip Customization
+   ============================================ */
+.mat-mdc-tooltip .mdc-tooltip__surface {
+    background-color: white !important;
+    color: #1f2937 !important;
+    /* Dark text for contrast */
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid #e5e7eb !important;
+    font-size: 0.8rem !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    font-weight: 500 !important;
+    max-width: 250px !important;
+    line-height: 1.4 !important;
+}
+
+/* For older Material versions or if MDC classes differ */
+.mat-tooltip {
+    background-color: white !important;
+    color: #1f2937 !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid #e5e7eb !important;
+    font-size: 0.8rem !important;
+}

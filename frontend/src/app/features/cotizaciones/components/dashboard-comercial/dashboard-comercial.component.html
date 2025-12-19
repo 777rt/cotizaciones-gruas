@@ -1,0 +1,287 @@
+<div class="commercial-dashboard">
+    <!-- Header Section -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="title-section">
+                <h1>
+                    <mat-icon class="title-icon">analytics</mat-icon>
+                    Dashboard Comercial
+                </h1>
+                <p class="subtitle">Panel de control y métricas de ventas</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-action btn-primary" (click)="navigateToNuevaCotizacion()">
+                    <mat-icon>add_circle_outline</mat-icon>
+                    Nueva Cotización
+                </button>
+                <button class="btn-action btn-secondary" (click)="navigateToCotizaciones()">
+                    <mat-icon>list_alt</mat-icon>
+                    Ver Todas
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+        <div class="spinner">
+            <mat-icon class="spin">sync</mat-icon>
+        </div>
+        <p>Cargando métricas comerciales...</p>
+    </div>
+
+    <!-- Main Content -->
+    <main class="dashboard-content" *ngIf="!isLoading && stats">
+
+        <!-- KPI Cards Section -->
+        <section class="kpi-section">
+            <h2 class="section-title">
+                <mat-icon>assessment</mat-icon>
+                Indicadores Clave de Rendimiento
+            </h2>
+
+            <div class="kpi-grid">
+                <!-- Pipeline Value -->
+                <div class="kpi-card pipeline-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon pipeline-icon">
+                            <mat-icon>trending_up</mat-icon>
+                        </div>
+                        <div class="kpi-badge">En Juego</div>
+                    </div>
+                    <div class="kpi-body">
+                        <h3>Pipeline Activo</h3>
+                        <p class="kpi-value">{{ formatCurrency(stats.financials?.pipelineValue || 0) }}</p>
+                        <span class="kpi-label">Valor total en negociación</span>
+                    </div>
+                    <div class="kpi-footer">
+                        <div class="progress-bar">
+                            <div class="progress-fill pipeline-progress" [style.width.%]="75"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Won Value -->
+                <div class="kpi-card won-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon won-icon">
+                            <mat-icon>check_circle</mat-icon>
+                        </div>
+                        <div class="kpi-badge success">Cerradas</div>
+                    </div>
+                    <div class="kpi-body">
+                        <h3>Ventas Ganadas</h3>
+                        <p class="kpi-value">{{ formatCurrency(stats.financials?.wonValue || 0) }}</p>
+                        <span class="kpi-label">Contratos generados</span>
+                    </div>
+                    <div class="kpi-footer">
+                        <div class="metric-row">
+                            <mat-icon class="metric-icon">attach_money</mat-icon>
+                            <span>Ticket promedio: {{ formatCurrency(stats.financials?.avgDealSize || 0) }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Win Rate -->
+                <div class="kpi-card rate-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon rate-icon">
+                            <mat-icon>pie_chart</mat-icon>
+                        </div>
+                        <div class="kpi-badge info">Eficiencia</div>
+                    </div>
+                    <div class="kpi-body">
+                        <h3>Tasa de Cierre</h3>
+                        <p class="kpi-value">{{ formatPercent(stats.financials?.winRate || 0) }}</p>
+                        <span class="kpi-label">Ratio de conversión</span>
+                    </div>
+                    <div class="kpi-footer">
+                        <div class="circular-progress">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle"
+                                    [attr.stroke-dasharray]="(stats.financials?.winRate || 0) + ', 100'" d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Quotations -->
+                <div class="kpi-card quotations-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon quotations-icon">
+                            <mat-icon>request_quote</mat-icon>
+                        </div>
+                        <div class="kpi-badge" [class.positive]="(stats.quotations?.growth || 0) > 0"
+                            [class.negative]="(stats.quotations?.growth || 0) < 0">
+                            <mat-icon>{{ (stats.quotations?.growth || 0) >= 0 ? 'arrow_upward' : 'arrow_downward'
+                                }}</mat-icon>
+                            {{ formatPercent(Math.abs(stats.quotations?.growth || 0)) }}
+                        </div>
+                    </div>
+                    <div class="kpi-body">
+                        <h3>Cotizaciones</h3>
+                        <p class="kpi-value">{{ formatNumber(stats.quotations?.total || 0) }}</p>
+                        <span class="kpi-label">Total histórico</span>
+                    </div>
+                    <div class="kpi-footer">
+                        <div class="comparison-row">
+                            <div class="comparison-item">
+                                <span class="label">Este mes</span>
+                                <span class="value">{{ formatNumber(stats.quotations?.thisMonth || 0) }}</span>
+                            </div>
+                            <div class="comparison-divider"></div>
+                            <div class="comparison-item">
+                                <span class="label">Mes anterior</span>
+                                <span class="value">{{ formatNumber(stats.quotations?.lastMonth || 0) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Avg Cycle Time -->
+                <div class="kpi-card cycle-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon cycle-icon">
+                            <mat-icon>schedule</mat-icon>
+                        </div>
+                        <div class="kpi-badge">Velocidad</div>
+                    </div>
+                    <div class="kpi-body">
+                        <h3>Ciclo de Venta</h3>
+                        <p class="kpi-value">{{ (stats.financials?.avgCycleTime || 0) | number:'1.0-0' }} <span
+                                class="unit">días</span></p>
+                        <span class="kpi-label">Tiempo promedio de cierre</span>
+                    </div>
+                    <div class="kpi-footer">
+                        <div class="timeline-indicator">
+                            <div class="timeline-dot start"></div>
+                            <div class="timeline-line"></div>
+                            <div class="timeline-dot end"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lost Value -->
+                <div class="kpi-card lost-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon lost-icon">
+                            <mat-icon>cancel</mat-icon>
+                        </div>
+                        <div class="kpi-badge danger">Perdidas</div>
+                    </div>
+                    <div class="kpi-body">
+                        <h3>Oportunidades Perdidas</h3>
+                        <p class="kpi-value">{{ formatCurrency(stats.financials?.lostValue || 0) }}</p>
+                        <span class="kpi-label">Valor de cotizaciones rechazadas</span>
+                    </div>
+                    <div class="kpi-footer">
+                        <div class="alert-row">
+                            <mat-icon class="alert-icon">info</mat-icon>
+                            <span>Analizar causas de rechazo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="charts-grid">
+
+                <!-- Revenue Trend Chart -->
+                <div class="chart-card large-chart">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <mat-icon>show_chart</mat-icon>
+                            <h3>Tendencia de Ingresos</h3>
+                        </div>
+                        <div class="chart-actions">
+                            <button class="btn-chart-action">
+                                <mat-icon>file_download</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas baseChart [data]="revenueTrendData" [options]="revenueTrendOptions" [type]="'line'">
+                        </canvas>
+                    </div>
+                </div>
+
+                <!-- Status Distribution Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <mat-icon>donut_large</mat-icon>
+                            <h3>Distribución por Estado</h3>
+                        </div>
+                    </div>
+                    <div class="chart-body centered">
+                        <canvas baseChart [data]="statusDistData" [options]="statusDistOptions" [type]="'doughnut'">
+                        </canvas>
+                    </div>
+                </div>
+
+                <!-- Conversion Funnel Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <mat-icon>filter_list</mat-icon>
+                            <h3>Embudo de Conversión</h3>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas baseChart [data]="funnelData" [options]="funnelOptions" [type]="'bar'">
+                        </canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Top Clients Section -->
+        <section class="clients-section" *ngIf="stats.topClients && stats.topClients.length > 0">
+            <h2 class="section-title">
+                <mat-icon>stars</mat-icon>
+                Clientes Principales
+            </h2>
+
+            <div class="clients-grid">
+                <div class="client-card" *ngFor="let client of stats.topClients; let i = index">
+                    <div class="client-rank">
+                        <span class="rank-number" [class.top-rank]="i < 3">#{{ i + 1 }}</span>
+                    </div>
+                    <div class="client-info">
+                        <h4>{{ client.name }}</h4>
+                        <div class="client-stats">
+                            <div class="stat-item">
+                                <mat-icon>request_quote</mat-icon>
+                                <span>{{ client.quotations }} cotizaciones</span>
+                            </div>
+                            <div class="stat-item revenue">
+                                <mat-icon>attach_money</mat-icon>
+                                <span>{{ formatCurrency(client.revenue) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && !stats" class="empty-state">
+        <mat-icon>analytics</mat-icon>
+        <h3>No hay datos disponibles</h3>
+        <p>Comienza creando tu primera cotización</p>
+        <button class="btn-primary" (click)="navigateToNuevaCotizacion()">
+            <mat-icon>add</mat-icon>
+            Crear Cotización
+        </button>
+    </div>
+</div>

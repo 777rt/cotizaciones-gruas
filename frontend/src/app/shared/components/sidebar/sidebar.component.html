@@ -1,21 +1,18 @@
 <aside class="sidebar-menu" [class.open]="isOpen">
     <div class="sidebar-header">
-        <h2><mat-icon>admin_panel_settings</mat-icon> Admin Panel</h2>
+        <h2><mat-icon>{{ titleIcon }}</mat-icon> {{ title }}</h2>
     </div>
     <nav class="sidebar-nav">
         <ul>
-            <li><a routerLink="/admin/home" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{exact: true}"><mat-icon>dashboard</mat-icon> Dashboard</a></li>
-            <li><a routerLink="/usuarios" routerLinkActive="active"><mat-icon>people</mat-icon> Usuarios</a></li>
-            <li><a routerLink="/clientes" routerLinkActive="active"><mat-icon>business</mat-icon> Clientes</a></li>
-            <li><a routerLink="/equipos" routerLinkActive="active"><mat-icon>precision_manufacturing</mat-icon>
-                    Equipos</a></li>
-            <li><a routerLink="/cotizaciones" routerLinkActive="active"><mat-icon>receipt_long</mat-icon>
-                    Cotizaciones</a></li>
-            <li class="divider"></li>
-            <li><a routerLink="/configuracion" routerLinkActive="active"><mat-icon>settings</mat-icon> Configuración</a>
-            </li>
-            <li><a routerLink="/logs" routerLinkActive="active"><mat-icon>list_alt</mat-icon> Logs</a></li>
+            <ng-container *ngFor="let item of menuItems">
+                <li *ngIf="item.label === 'divider'" class="divider"></li>
+                <li *ngIf="item.label !== 'divider'">
+                    <a [routerLink]="item.route" routerLinkActive="active"
+                        [routerLinkActiveOptions]="{exact: item.route === '/admin/home' || item.route === '/comercial/dashboard'}">
+                        <mat-icon>{{ item.icon }}</mat-icon> {{ item.label }}
+                    </a>
+                </li>
+            </ng-container>
         </ul>
     </nav>
     <div class="sidebar-footer">

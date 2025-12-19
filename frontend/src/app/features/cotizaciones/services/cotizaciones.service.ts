@@ -11,6 +11,7 @@ export interface Cotizacion {
     obra_id?: number;
     fecha_emision: string;
     fecha_vigencia: string;
+    version: number;
     estado: 'draft' | 'enviada' | 'revision_interna' | 'aprobacion_gerencial' | 'cliente_revisando' | 'aceptada' | 'cerrada' | 'perdida' | 'borrador';
     subtotal: number;
     total: number;
@@ -21,6 +22,8 @@ export interface Cotizacion {
     items?: CotizacionItem[];
     comentarios?: any[];
     historial?: any[];
+    createdAt?: string;
+    updatedAt?: string;
 
     // Additional fields
     direccion_obra?: string;

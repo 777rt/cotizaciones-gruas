@@ -129,6 +129,60 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         data: { roles: ['administrador'] }
     },
+    // Área Comercial
+    {
+        path: 'comercial',
+        loadComponent: () => import('./features/cotizaciones/components/comercial-layout/comercial-layout.component').then(m => m.ComercialLayoutComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'comercial', 'gerente_comercial'] },
+        children: [
+            {
+                path: '',
+                redirectTo: 'dashboard',
+                pathMatch: 'full'
+            },
+            {
+                path: 'dashboard',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            },
+            {
+                path: 'pipeline',
+                loadComponent: () => import('./features/cotizaciones/pages/pipeline/pipeline.component').then(m => m.PipelineComponent)
+            },
+            {
+                path: 'cotizador',
+                loadComponent: () => import('./features/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent)
+            },
+            {
+                path: 'cotizaciones',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            },
+            {
+                path: 'inventario',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            },
+            {
+                path: 'logistica',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            },
+            {
+                path: 'clientes',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            },
+            {
+                path: 'contactos',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            },
+            {
+                path: 'comisiones',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            },
+            {
+                path: 'biblioteca',
+                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+            }
+        ]
+    },
     {
         path: '**',
         redirectTo: 'auth'

@@ -1,0 +1,84 @@
+<aside class="sidebar-comercial" [class.open]="isOpen">
+    <!-- Header -->
+    <div class="sidebar-header">
+        <div class="brand">
+            <div class="brand-icon">
+                <mat-icon>precision_manufacturing</mat-icon>
+            </div>
+            <div class="brand-text">
+                <h2>Área Comercial</h2>
+                <span class="brand-subtitle">Sistema de Grúas</span>
+            </div>
+        </div>
+        <button class="close-btn" (click)="closeSidebar()" aria-label="Cerrar menú">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+        <div class="nav-section" *ngFor="let section of menuSections">
+            <h3 class="section-title" *ngIf="section.title">{{ section.title }}</h3>
+
+            <ul class="nav-list">
+                <li *ngFor="let item of section.items">
+                    <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{exact: false}"
+                        class="nav-item" [title]="item.description">
+
+                        <div class="nav-item-content">
+                            <div class="nav-icon">
+                                <mat-icon>{{ item.icon }}</mat-icon>
+                            </div>
+                            <div class="nav-text">
+                                <span class="nav-label">{{ item.label }}</span>
+                                <span class="nav-description" *ngIf="item.description">{{ item.description }}</span>
+                            </div>
+                        </div>
+
+                        <span *ngIf="item.badge" class="nav-badge" [class.badge-primary]="item.badgeColor === 'primary'"
+                            [class.badge-success]="item.badgeColor === 'success'"
+                            [class.badge-warning]="item.badgeColor === 'warning'"
+                            [class.badge-danger]="item.badgeColor === 'danger'">
+                            {{ item.badge }}
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+        <!-- User Info Card -->
+        <div class="user-card">
+            <div class="user-avatar">
+                <span>{{ userInitials }}</span>
+                <div class="status-indicator online"></div>
+            </div>
+            <div class="user-details">
+                <span class="user-name">{{ userName }}</span>
+                <span class="user-role">{{ userRole }}</span>
+            </div>
+            <button class="user-menu-btn" title="Opciones de usuario">
+                <mat-icon>more_vert</mat-icon>
+            </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="action-btn" title="Notificaciones">
+                <mat-icon>notifications</mat-icon>
+                <span class="notification-dot"></span>
+            </button>
+            <button class="action-btn" title="Configuración">
+                <mat-icon>settings</mat-icon>
+            </button>
+            <button class="action-btn logout" (click)="logout()" title="Cerrar sesión">
+                <mat-icon>logout</mat-icon>
+            </button>
+        </div>
+    </div>
+</aside>
+
+<!-- Overlay para móvil -->
+<div class="sidebar-overlay" [class.visible]="isOpen" (click)="closeSidebar()"></div>

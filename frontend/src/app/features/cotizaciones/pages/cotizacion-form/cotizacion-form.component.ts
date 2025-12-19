@@ -794,9 +794,14 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
 
                     this.loading = false;
                     console.log('Actualizado correctamente');
-                    this.router.navigate(['/cotizaciones']); // Go back to list, or stay? User said "se pueda editar", usually implies back to list or showing success.
+
+                    if (this.router.url.includes('/comercial/') || this.userRole.includes('comercial')) {
+                        this.router.navigate(['/comercial/pipeline']);
+                    } else {
+                        this.router.navigate(['/cotizaciones']);
+                    }
                 },
-                error: (err) => {
+                error: (err: any) => {
                     this.loading = false;
                     console.error('Error updating cotizacion:', err);
                     this.error = 'Error al actualizar la cotización';
@@ -815,16 +820,27 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                         }
 
                         this.loading = false;
-                        this.router.navigate(['/cotizaciones', cotizacion.id]).then(success => {
-                            if (!success) {
-                                console.error('Fallo en navegación post-creación, redirigiendo a lista');
-                                this.router.navigate(['/cotizaciones']);
-                            }
-                        });
+                        this.loading = false;
+
+                        if (this.router.url.includes('/comercial/') || this.userRole.includes('comercial')) {
+                            this.router.navigate(['/comercial/pipeline']);
+                        } else {
+                            this.router.navigate(['/cotizaciones', cotizacion.id]).then(success => {
+                                if (!success) {
+                                    console.error('Fallo en navegación post-creación, redirigiendo a lista');
+                                    this.router.navigate(['/cotizaciones']);
+                                }
+                            });
+                        }
                     } else {
                         this.loading = false;
                         console.error('La cotización creada no tiene ID, volviendo a lista');
-                        this.router.navigate(['/cotizaciones']);
+                        console.error('La cotización creada no tiene ID, volviendo a lista');
+                        if (this.router.url.includes('/comercial/') || this.userRole.includes('comercial')) {
+                            this.router.navigate(['/comercial/pipeline']);
+                        } else {
+                            this.router.navigate(['/cotizaciones']);
+                        }
                     }
                 },
                 error: (err) => {

@@ -1,0 +1,140 @@
+<div class="pipeline-container">
+
+    <header class="pipeline-header">
+        <div class="header-title">
+            <h1><mat-icon>view_kanban</mat-icon> Pipeline de Oportunidades</h1>
+            <p>Gestión visual del ciclo de venta de grúas torre</p>
+        </div>
+        <div class="header-actions">
+            <!-- MUESTRA DE KPIs ESTRATÉGICOS -->
+            <div class="stats-summary">
+                <div class="stat-item" matTooltip="Valor Promedio de Contrato">
+                    <span class="label">Ticket Medio</span>
+                    <span class="value">{{ avgTicketSize | number:'1.2-2' }} UF</span>
+                </div>
+                <div class="stat-item" matTooltip="Días promedio de cierre">
+                    <span class="label">Velocidad Venta</span>
+                    <span class="value">{{ salesVelocity }} días</span>
+                </div>
+                <div class="stat-item warning" matTooltip="Tasa de pérdida de oportunidades">
+                    <span class="label">Tasa Abandono</span>
+                    <span class="value">{{ churnRate }}%</span>
+                </div>
+            </div>
+
+            <button mat-flat-button color="primary" class="add-btn" (click)="createOpportunity()">
+                <mat-icon>add</mat-icon> Nueva Oportunidad
+            </button>
+        </div>
+    </header>
+
+    <div class="kanban-board" cdkDropListGroup>
+
+        <div class="kanban-column" *ngFor="let col of columns">
+            <div class="column-header" [ngClass]="col.colorClass">
+                <div class="header-top">
+                    <h3>{{ col.title }}</h3>
+                    <span class="count-badge">{{ col.items.length }}</span>
+                </div>
+                <div class="header-info" [matTooltip]="col.description">
+                    <div class="prob-indicator">Avg. {{ col.baseProbability }}%</div>
+                    <span class="total-value">{{ getTotalValue(col.items) | number:'1.2-2' }} UF</span>
+                </div>
+                <div class="progress-bar"></div>
+            </div>
+
+            <div class="column-content" cdkDropList [cdkDropListData]="col.items" (cdkDropListDropped)="drop($event)">
+
+                <div class="opportunity-card" *ngFor="let item of col.items" cdkDrag
+                    [ngClass]="{'stagnant-alert': item.status === 'stagnant'}">
+
+                    <!-- Alerta de Estancamiento -->
+                    <div class="stagnant-banner" *ngIf="item.status === 'stagnant'">
+                        <mat-icon>warning</mat-icon> Estancado ({{ item.daysInStage }} días)
+                    </div>
+
+                    <div class="card-status-strip" [ngClass]="item.status"></div>
+
+                    <div class="card-header">
+                        <span class="project-name">{{ item.projectName }}</span>
+                        <span class="prob-badge" [class.high]="item.probability > 60"
+                            [class.med]="item.probability > 30 && item.probability <= 60"
+                            [class.low]="item.probability <= 30">
+                            {{ item.probability }}%
+                        </span>
+                    </div>
+
+                    <div class="client-name">
+                        <mat-icon>business</mat-icon> {{ item.clientName }}
+                    </div>
+
+                    <div class="location-info" *ngIf="item.location">
+                        <mat-icon>place</mat-icon> {{ item.location }}
+                    </div>
+
+                    <!-- Valores Financieros -->
+                    <div class="financial-breakdown">
+                        <div class="finance-row main">
+                            <span>Total:</span>
+                            <strong>{{ item.totalValue | number:'1.2-2' }} UF</strong>
+                        </div>
+                        <div class="finance-row sub">
+                            <span matTooltip="Arriendo Mensual">📅 {{ item.monthlyRental | number:'1.2-2' }}
+                                UF/mes</span>
+                        </div>
+                    </div>
+
+                    <!-- Tags Técnicos -->
+                    <div class="tech-tags">
+                        <span class="tech-badge" *ngIf="item.craneModel">
+                            🏗️ {{ item.craneModel }}
+                        </span>
+                        <span class="tech-badge" *ngIf="item.techSpecs" [matTooltip]="item.techSpecs">
+                            📏 Specs
+                        </span>
+                    </div>
+
+                    <!-- Inteligencia: Decisores y Competencia -->
+                    <div class="intel-row">
+                        <div class="intel-item" *ngIf="item.decisionMakers.length > 0"
+                            [matTooltip]="'Decisores identificados: ' + item.decisionMakers.length">
+                            <mat-icon>groups</mat-icon> {{ item.decisionMakers.length }}
+                        </div>
+                        <div class="intel-item warning" *ngIf="item.competitors.length > 0"
+                            [matTooltip]="'Competencia: ' + item.competitors.join(', ')">
+                            <mat-icon>swords</mat-icon> {{ item.competitors.length }}
+                        </div>
+                        <div class="intel-item tasks" *ngIf="item.tasks.length > 0"
+                            [matTooltip]="item.tasks.length + ' tareas pendientes'">
+                            <mat-icon>task_alt</mat-icon> {{ item.tasks.length }}
+                        </div>
+                        <div class="intel-item versions" *ngIf="item.versions > 1"
+                            [matTooltip]="item.versions + ' versiones de cotización'">
+                            <mat-icon>history</mat-icon> V{{ item.versions }}
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <span class="activity">Hace {{ item.lastActivity }}</span>
+
+                        <!-- Acciones Rápidas -->
+                        <div class="quick-actions">
+                            <button mat-icon-button class="action-btn sign-btn" *ngIf="item.probability >= 75"
+                                (click)="sendToSign($event, item)" matTooltip="Enviar a Firma Digital">
+                                <mat-icon>edit_document</mat-icon>
+                            </button>
+                            <button mat-icon-button class="more-btn"><mat-icon>more_horiz</mat-icon></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-placeholder" *ngIf="col.items.length === 0">
+                    <mat-icon>inbox_customize</mat-icon>
+                    <span>Sin oportunidades</span>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>

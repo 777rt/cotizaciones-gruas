@@ -23,6 +23,7 @@ import { B2bModule } from './modules/b2b/b2b.module';
 import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { GovernanceModule } from './modules/governance/governance.module';
+import { ChatbotModule } from './chatbot/chatbot.module';
 
 
 @Module({
@@ -50,7 +51,8 @@ import { GovernanceModule } from './modules/governance/governance.module';
         B2bModule,
         IntegrationsModule,
         AnalyticsModule,
-        GovernanceModule
+        GovernanceModule,
+        ChatbotModule
     ],
     controllers: [],
     providers: [],
