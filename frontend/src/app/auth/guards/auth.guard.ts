@@ -26,8 +26,8 @@ export class AuthGuard implements CanActivate {
                 const hasRole = this.authService.hasAnyRole(requiredRoles);
 
                 if (!hasRole) {
-                    // No tiene el rol necesario, redirigir al dashboard
-                    this.router.navigate(['/dashboard']);
+                    // No tiene el rol necesario, redirigir al home
+                    this.router.navigate(['/home']);
                     return false;
                 }
             }

@@ -63,12 +63,10 @@ export class SidebarComercialComponent {
                     description: 'Configurador de grúas'
                 },
                 {
-                    label: 'Mis Cotizaciones',
-                    icon: 'request_quote',
-                    route: '/comercial/cotizaciones',
-                    badge: '5',
-                    badgeColor: 'success',
-                    description: 'Historial de propuestas'
+                    label: 'Calendario de Flota',
+                    icon: 'calendar_month',
+                    route: '/comercial/calendario-flota',
+                    description: 'Disponibilidad en tiempo real'
                 }
             ]
         },

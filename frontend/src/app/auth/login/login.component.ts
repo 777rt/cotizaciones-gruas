@@ -40,8 +40,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (this.authService.isAuthenticated) {
       if (this.authService.hasRole('administrador')) {
         this.router.navigate(['/admin/home']);
+      } else if (this.authService.hasRole('comercial')) {
+        this.router.navigate(['/comercial/dashboard']);
       } else {
-        this.router.navigate(['/dashboard']);
+        this.router.navigate(['/home']);
       }
     }
   }
@@ -96,8 +98,10 @@ export class LoginComponent implements OnInit, OnDestroy {
           // Redirigir según el rol
           if (this.authService.hasRole('administrador')) {
             this.router.navigate(['/admin/home']);
+          } else if (this.authService.hasRole('comercial')) {
+            this.router.navigate(['/comercial/dashboard']);
           } else {
-            this.router.navigate(['/dashboard']);
+            this.router.navigate(['/home']);
           }
         },
         error: (error) => {

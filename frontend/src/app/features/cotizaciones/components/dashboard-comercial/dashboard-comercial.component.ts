@@ -141,8 +141,7 @@ export class DashboardComercialComponent implements OnInit {
             y: {
                 beginAtZero: true,
                 grid: {
-                    color: '#f3f4f6',
-                    drawBorder: false
+                    color: '#f3f4f6'
                 },
                 ticks: {
                     callback: (value) => {

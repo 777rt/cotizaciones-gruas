@@ -1,8 +1,10 @@
-<!-- Shared Sidebar Component -->
-<app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
-<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+<!-- Shared Sidebar Component (Solo en área admin) -->
+<ng-container *ngIf="!isCommercialArea">
+  <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+  <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+</ng-container>
 
-<div class="main-content-wrapper main-content" [class.sidebar-open]="sidebarOpen">
+<div class="main-content-wrapper main-content" [class.sidebar-open]="sidebarOpen && !isCommercialArea">
   <div class="cotizaciones-container">
     <!-- Quick View Dialog -->
     <ng-template #quickViewDialog>
@@ -65,7 +67,7 @@
     <div class="page-header">
       <div class="header-content">
         <div class="header-left">
-          <button class="menu-toggle-btn" (click)="toggleSidebar()">
+          <button *ngIf="!isCommercialArea" class="menu-toggle-btn" (click)="toggleSidebar()">
             <mat-icon>menu</mat-icon>
           </button>
           <h1>Cotizaciones</h1>
@@ -83,7 +85,7 @@
               <span>Kanban</span>
             </button>
           </div>
-          <button class="btn btn-primary" routerLink="/cotizaciones/nueva">
+          <button class="btn btn-primary" [routerLink]="getNewQuoteRoute()">
             <mat-icon>add</mat-icon>
             Nueva Cotización
           </button>
@@ -156,7 +158,7 @@
         <mat-icon>description</mat-icon>
         <h3>No hay cotizaciones</h3>
         <p>Crea tu primera cotización para comenzar</p>
-        <button class="btn btn-primary" routerLink="/cotizaciones/nueva">
+        <button class="btn btn-primary" [routerLink]="getNewQuoteRoute()">
           <mat-icon>add</mat-icon>
           Nueva Cotización
         </button>
@@ -208,7 +210,7 @@
                     <mat-icon>visibility</mat-icon>
                   </button>
                   <button *ngIf="canEdit(cotizacion)" class="btn-icon"
-                    [routerLink]="['/cotizaciones', cotizacion.id, 'editar']" title="Editar">
+                    [routerLink]="['/cotizaciones/editar', cotizacion.id]" title="Editar">
                     <mat-icon>edit</mat-icon>
                   </button>
                   <button *ngIf="canDelete(cotizacion)" class="btn-icon btn-danger" (click)="eliminar(cotizacion.id)"

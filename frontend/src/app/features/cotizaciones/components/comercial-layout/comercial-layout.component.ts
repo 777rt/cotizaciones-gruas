@@ -49,7 +49,7 @@ export class ComercialLayoutComponent implements OnInit {
         { label: 'divider', icon: '', route: '' },
         { label: 'Pipeline de Oportunidades', icon: 'view_kanban', route: '/comercial/pipeline' },
         { label: 'Cotizador CPQ', icon: 'calculate', route: '/comercial/cotizador' },
-        { label: 'Mis Cotizaciones', icon: 'request_quote', route: '/comercial/cotizaciones' },
+        { label: 'Calendario de Flota', icon: 'calendar_month', route: '/comercial/calendario-flota' },
         { label: 'divider', icon: '', route: '' },
         { label: 'Inventario y Disponibilidad', icon: 'inventory_2', route: '/comercial/inventario' },
         { label: 'Logística y Seguimiento', icon: 'local_shipping', route: '/comercial/logistica' },

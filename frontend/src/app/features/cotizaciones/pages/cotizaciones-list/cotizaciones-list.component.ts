@@ -79,6 +79,8 @@ export class CotizacionesListComponent implements OnInit {
     sidebarOpen = false;
     userName = '';
     userRole = '';
+    isCommercialArea = false; // Detecta si estamos en el área comercial
+
 
     // Search per column
     columnSearch: { [key: string]: string } = {};
@@ -96,6 +98,9 @@ export class CotizacionesListComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        // Detectar si estamos en el área comercial
+        this.isCommercialArea = this.router.url.includes('/comercial/');
+
         this.checkScreenSize(); // Auto-open sidebar on desktop
         this.cargarCotizaciones();
         const user = this.authService.currentUserValue;
@@ -107,6 +112,15 @@ export class CotizacionesListComponent implements OnInit {
             this.columnSearch[c.id] = '';
             this.showColumnSearch[c.id] = false;
         });
+    }
+
+    getNewQuoteRoute(): string {
+        // Si estamos en el área comercial, usar la ruta del CPQ
+        if (this.router.url.includes('/comercial/')) {
+            return '/comercial/cotizador/nueva';
+        }
+        // Si estamos en el área admin, usar la ruta estándar
+        return '/cotizaciones/nueva';
     }
 
     checkScreenSize() {

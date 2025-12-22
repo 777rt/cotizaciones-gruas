@@ -24,10 +24,14 @@ import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { GovernanceModule } from './modules/governance/governance.module';
 import { ChatbotModule } from './chatbot/chatbot.module';
+import { ActividadesCrmModule } from './actividades-crm/actividades-crm.module';
 
+
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
     imports: [
+        ConfigModule.forRoot({ isGlobal: true }),
         DatabaseModule,
         AuthModule,
         UsersModule,
@@ -52,7 +56,8 @@ import { ChatbotModule } from './chatbot/chatbot.module';
         IntegrationsModule,
         AnalyticsModule,
         GovernanceModule,
-        ChatbotModule
+        ChatbotModule,
+        ActividadesCrmModule
     ],
     controllers: [],
     providers: [],

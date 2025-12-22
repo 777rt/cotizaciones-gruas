@@ -16,11 +16,7 @@ export const routes: Routes = [
         loadComponent: () => import('./home/home.component').then(m => m.HomeComponent),
         canActivate: [AuthGuard]
     },
-    {
-        path: 'dashboard',
-        loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent),
-        canActivate: [AuthGuard]
-    },
+
     {
         path: 'admin/home',
         loadComponent: () => import('./admin/home-admin/home-admin.component').then(m => m.HomeAdminComponent),
@@ -107,7 +103,7 @@ export const routes: Routes = [
     },
     {
         path: 'cotizaciones/editar/:id',
-        loadComponent: () => import('./features/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent),
+        loadComponent: () => import('./features/cotizaciones/pages/cotizador-cpq/cotizador-cpq.component').then(m => m.CotizadorCpqComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'comercial', 'oficina_tecnica'] }
     },
@@ -151,15 +147,23 @@ export const routes: Routes = [
             },
             {
                 path: 'cotizador',
-                loadComponent: () => import('./features/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent)
+                loadComponent: () => import('./features/cotizaciones/pages/cotizaciones-list/cotizaciones-list.component').then(m => m.CotizacionesListComponent)
             },
             {
-                path: 'cotizaciones',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                path: 'cotizador/nueva',
+                loadComponent: () => import('./features/cotizaciones/pages/cotizador-cpq/cotizador-cpq.component').then(m => m.CotizadorCpqComponent)
+            },
+            {
+                path: 'cotizador/editar/:id',
+                loadComponent: () => import('./features/cotizaciones/pages/cotizador-cpq/cotizador-cpq.component').then(m => m.CotizadorCpqComponent)
+            },
+            {
+                path: 'calendario-flota',
+                loadComponent: () => import('./features/cotizaciones/pages/calendario-flota/calendario-flota.component').then(m => m.CalendarioFlotaComponent)
             },
             {
                 path: 'inventario',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                loadComponent: () => import('./features/equipos/components/equipo-list/equipo-list.component').then(m => m.EquipoListComponent)
             },
             {
                 path: 'logistica',
@@ -167,7 +171,7 @@ export const routes: Routes = [
             },
             {
                 path: 'clientes',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                loadComponent: () => import('./features/clientes/components/client-list/client-list.component').then(m => m.ClientListComponent)
             },
             {
                 path: 'contactos',

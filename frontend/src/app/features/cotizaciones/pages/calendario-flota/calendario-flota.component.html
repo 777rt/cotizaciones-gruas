@@ -1,0 +1,566 @@
+<div class="calendario-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-left">
+                <mat-icon class="header-icon">calendar_month</mat-icon>
+                <div class="header-text">
+                    <h1>Calendario de Disponibilidad</h1>
+                    <p class="header-subtitle">📍 Cada fila = 1 equipo | Cada columna = 1 día | 🖱️ Arrastra para mover
+                        fechas</p>
+                </div>
+            </div>
+            <div class="header-actions" style="display:flex; gap:12px; margin-top: 28px;">
+                <button class="filter-toggle-btn" (click)="togglePanelActividades()"
+                    [class.active]="mostrarPanelActividades">
+                    <mat-icon style="font-size: 18px;">event_note</mat-icon>
+                    Actividades
+                    <span class="badge-count" *ngIf="getRecordatoriosNoLeidos() > 0"
+                        style="background:#ef4444; color:white; font-size:10px; padding:2px 6px; border-radius:10px; margin-left:4px;">
+                        {{ getRecordatoriosNoLeidos() }}
+                    </span>
+                </button>
+                <button class="filter-toggle-btn" (click)="cargarEquipos()">
+                    <mat-icon style="font-size: 18px;">refresh</mat-icon>
+                    Actualizar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y Controles -->
+    <div class="controls-card">
+        <!-- Búsqueda Principal (Search-First) -->
+        <div class="search-primary-row">
+            <div class="search-box-large">
+                <mat-icon>search</mat-icon>
+                <input type="text" placeholder="Buscar equipo..." [formControl]="searchControl" [matAutocomplete]="auto"
+                    (keyup.enter)="buscarEquipos()">
+
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn"
+                    (optionSelected)="onEquipoSelected($event)">
+                    <mat-option *ngFor="let equipo of equiposFiltrados$ | async" [value]="equipo">
+                        {{ equipo.nombre }}
+                        <small *ngIf="equipo.modelo" style="color: #64748b; margin-left: 4px;">({{ equipo.modelo
+                            }})</small>
+                    </mat-option>
+                </mat-autocomplete>
+
+                <button class="btn-search-go" (click)="buscarEquipos()" [disabled]="!searchControl.value">
+                    Buscar
+                </button>
+                <!-- Ajustamos limpiarBusqueda para que limpie el control -->
+                <button mat-icon-button *ngIf="searchControl.value" (click)="limpiarBusqueda()">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+
+            <!-- Selector de Modo de Visualización -->
+            <!-- Selector de Modo de Visualización (Estilo Unificado) -->
+            <div class="view-mode-switch" style="display:flex; gap: 12px;">
+                <button class="filter-toggle-btn" [class.active]="modoVisualizacion === 'gantt'"
+                    (click)="cambiarModoVisualizacion('gantt')" matTooltip="Vista Comparativa (Cronograma)">
+                    <mat-icon style="font-size: 18px;">timeline</mat-icon>
+                    Gantt
+                </button>
+                <button class="filter-toggle-btn" [class.active]="modoVisualizacion === 'calendario'"
+                    (click)="cambiarModoVisualizacion('calendario')" matTooltip="Vista Mensual (Calendario)">
+                    <mat-icon style="font-size: 18px;">calendar_month</mat-icon>
+                    Mes
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtros Secundarios (Solo visible si ya buscó) -->
+        <!-- Toolbar: Navegación + Toggle Filtros -->
+        <div class="filters-row header-toolbar" style="justify-content: space-between; margin-top: 12px;">
+            <!-- Navegación de Fecha -->
+            <div class="date-nav-controls">
+                <button class="btn-icon-nav" (click)="navigatePrevious()"><mat-icon>chevron_left</mat-icon></button>
+                <span class="current-period">{{ getMonthYearLabel() }}</span>
+                <button class="btn-icon-nav" (click)="navigateNext()"><mat-icon>chevron_right</mat-icon></button>
+                <button class="btn-today" (click)="goToToday()"
+                    style="margin-left: 8px; border:none; background:transparent; font-weight:600; cursor:pointer; color:#2563eb;">Hoy</button>
+            </div>
+
+            <!-- Botón Filtros Avanzados -->
+            <button class="filter-toggle-btn" (click)="toggleFiltrosAvanzados()"
+                [class.active]="mostrarFiltrosAvanzados">
+                <mat-icon style="font-size: 18px;">tune</mat-icon>
+                {{ mostrarFiltrosAvanzados ? 'Ocultar Filtros' : 'Filtros Avanzados' }}
+            </button>
+        </div>
+
+        <!-- Panel Colapsable de Filtros Avanzados -->
+        <!-- Panel Colapsable de Filtros Avanzados (Unified Style) -->
+        <div class="filters-advanced-panel" *ngIf="mostrarFiltrosAvanzados">
+
+            <div class="filter-group">
+                <mat-icon>search</mat-icon>
+                <input type="text" class="filter-select" placeholder="Buscar en resultados..."
+                    [(ngModel)]="filtros.search" (keyup.enter)="aplicarFiltros()">
+            </div>
+
+            <div class="filter-group">
+                <select class="filter-select" [(ngModel)]="filtros.tipo" (change)="aplicarFiltros()">
+                    <option *ngFor="let tipo of tiposEquipo" [value]="tipo.value">{{ tipo.label }}</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <select class="filter-select" [(ngModel)]="filtros.estado" (change)="aplicarFiltros()">
+                    <option *ngFor="let estado of estadosDisponibles" [value]="estado.value">{{ estado.label }}</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <input type="number" class="filter-select" style="width: 70px; min-width:auto;" placeholder="Min t"
+                    [(ngModel)]="filtros.capacidadMin" (change)="aplicarFiltros()">
+                <span style="color:#cbd5e1">-</span>
+                <input type="number" class="filter-select" style="width: 70px; min-width:auto;" placeholder="Max t"
+                    [(ngModel)]="filtros.capacidadMax" (change)="aplicarFiltros()">
+            </div>
+
+            <button class="btn-clean-filters" (click)="limpiarBusqueda()">
+                Limpiar todo
+            </button>
+        </div>
+
+        <!-- Leyenda Interactiva (Chips/Pills) -->
+        <div class="legend-row"
+            style="margin-top: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span
+                style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Filtrar
+                por estado:</span>
+
+            <div class="legend-item-pill" *ngFor="let estado of estadosDisponibles.slice(1)"
+                (click)="toggleFiltroLeyenda(estado.value)"
+                [style.opacity]="filtroLeyendaActivo && filtroLeyendaActivo !== estado.value ? '0.4' : '1'"
+                [style.border]="filtroLeyendaActivo === estado.value ? '1px solid ' + estado.color : '1px solid transparent'"
+                [style.background]="filtroLeyendaActivo === estado.value ? '#ffffff' : 'transparent'"
+                style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; cursor: pointer; transition: all 0.2s; font-size: 12px; font-weight: 500; color: #475569;">
+
+                <div class="legend-dot" [style.background-color]="estado.color"
+                    style="width: 8px; height: 8px; border-radius: 50%;"></div>
+                <span>{{ estado.label }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-container">
+        <div class="spinner"></div>
+        <p>Cargando disponibilidad de flota...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger">
+        {{ error }}
+    </div>
+
+    <!-- 1. Estado Inicial (Búsqueda requerida) -->
+    <div *ngIf="!busquedaRealizada && !loading" class="initial-search-state">
+        <div class="search-prompt-content">
+            <mat-icon class="search-icon-gigantic">travel_explore</mat-icon>
+            <h2>Explorar Disponibilidad de Flota</h2>
+            <p>Utilice el buscador superior para encontrar equipos específicos y ver su cronograma o calendario mensual.
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. Vista Calendario Mensual (NUEVO) -->
+
+
+    <!-- 3. Vista Gantt (Original, ahora condicional) -->
+    <div *ngIf="busquedaRealizada && modoVisualizacion === 'gantt' && !loading && !error" class="timeline-container">
+        <div *ngIf="equiposTimeline.length === 0" class="empty-state">
+            <mat-icon>inventory_2</mat-icon>
+            <h3>No hay equipos que mostrar</h3>
+            <p>Ajusta los filtros o verifica que existan equipos en el sistema</p>
+        </div>
+
+        <div *ngIf="equiposTimeline.length > 0" class="gantt-wrapper">
+            <!-- Header de Fechas -->
+            <div class="gantt-header">
+                <div class="equipment-column-header">
+                    <span>Equipo</span>
+                </div>
+                <div class="timeline-header">
+                    <div class="day-cell" *ngFor="let day of visibleDays" [class.today]="isToday(day)"
+                        [class.weekend]="isWeekend(day)">
+                        <div class="day-number">{{ getDayLabel(day) }}</div>
+                        <div class="day-name" *ngIf="viewMode !== 'month'">
+                            {{ day.toLocaleDateString('es-ES', { weekday: 'short' }) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filas de Equipos -->
+            <div class="gantt-body">
+                <div class="gantt-row" *ngFor="let equipoTimeline of equiposTimeline">
+                    <!-- Columna de Equipo -->
+                    <div class="equipment-column">
+                        <div class="equipment-info">
+                            <div class="equipment-header">
+                                <mat-icon class="equipment-type-icon">precision_manufacturing</mat-icon>
+                                <div class="equipment-details">
+                                    <h4 class="equipment-name">{{ equipoTimeline.equipo.nombre }}</h4>
+                                    <p class="equipment-meta">
+                                        <span class="equipment-serie">{{ equipoTimeline.equipo.modelo ||
+                                            equipoTimeline.equipo.marca || 'N/A' }}</span>
+                                        <span class="equipment-capacity">{{ equipoTimeline.equipo.capacidadMax || 0
+                                            }}t</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <!-- ACCIONES DE EQUIPO (Iconos Unificados & Perfect Size) -->
+                            <div class="equipment-actions-row">
+                                <!-- Ver Detalle (Ojo) -->
+                                <button class="action-btn view" (click)="verDetalleEquipo(equipoTimeline.equipo)"
+                                    matTooltip="Ficha Técnica">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+
+                                <!-- Reserva (Reloj/Bolsa) -->
+                                <button class="action-btn reserve" (click)="reservarEquipo(equipoTimeline.equipo)"
+                                    matTooltip="Reservar Equipo">
+                                    <mat-icon>lock_clock</mat-icon>
+                                </button>
+
+                                <!-- Hitos (Martillo/Construcción) -->
+                                <button class="action-btn hitos" (click)="agregarHito(equipoTimeline.equipo.id)"
+                                    matTooltip="Hitos de Instalación">
+                                    <mat-icon>construction</mat-icon>
+                                </button>
+
+                                <!-- Logística (Camión) -->
+                                <button class="action-btn logistica"
+                                    (click)="programarLogistica(equipoTimeline.equipo.id)"
+                                    matTooltip="Logística & Transporte">
+                                    <mat-icon>local_shipping</mat-icon>
+                                </button>
+
+                                <!-- Operador (Casco) -->
+                                <button class="action-btn operador" (click)="asignarOperador(equipoTimeline.equipo.id)"
+                                    matTooltip="Operadores">
+                                    <mat-icon>engineering</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline del Equipo -->
+                    <div class="timeline-row">
+                        <div class="day-slot" *ngFor="let day of visibleDays" [class.today]="isToday(day)"
+                            [class.weekend]="isWeekend(day)"
+                            [class.drag-target]="isDragTarget(day, equipoTimeline.equipo)"
+                            (dragover)="onDragOver($event, day, equipoTimeline.equipo)" (dragleave)="onDragLeave()"
+                            (drop)="onDayDrop(day, equipoTimeline.equipo)">
+
+                            <!-- Iconos Restaurados -->
+                            <div class="event-cell" *ngIf="getEventoEnFecha(equipoTimeline.eventos, day) as evento"
+                                [style.background-color]="getEstadoColor(evento.tipo)"
+                                [matTooltip]="evento.cliente || evento.observaciones || evento.tipo"
+                                [attr.draggable]="evento.tipo !== 'disponible'" (dragstart)="onEventDragStart(evento)"
+                                (click)="verDetalleEvento(evento)" [class.draggable]="evento.tipo !== 'disponible'">
+
+                                <mat-icon *ngIf="evento.tipo === 'disponible'"
+                                    style="font-size:16px;">check_circle</mat-icon>
+                                <mat-icon *ngIf="evento.tipo === 'alquilado'"
+                                    style="font-size:16px;">business_center</mat-icon>
+                                <mat-icon *ngIf="evento.tipo === 'mantenimiento'"
+                                    style="font-size:16px;">build</mat-icon>
+                                <mat-icon *ngIf="evento.tipo === 'instalacion'"
+                                    style="font-size:16px;">construction</mat-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA CALENDARIO MENSUAL (FULLCALENDAR) -->
+    <div class="calendar-wrapper" *ngIf="busquedaRealizada && modoVisualizacion === 'calendario' && !loading"
+        style="margin-top: 24px; background:white; padding: 24px; border-radius:12px; border:1px solid #e2e8f0; min-height: 600px;">
+        <full-calendar [options]="calendarOptions"></full-calendar>
+    </div>
+
+    <!-- DASHBOARD STATS (4 COLUMNAS BALANCEADAS) -->
+    <div class="dashboard-stats" *ngIf="!loading && equiposTimeline.length > 0"
+        style="margin-top: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+
+        <!-- Disponibles -->
+        <div class="stat-card"
+            style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div
+                style="background: #dcfce7; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <mat-icon style="color: #166534;">check_circle</mat-icon>
+            </div>
+            <div>
+                <div style="font-size: 24px; font-weight: 800; color: #1e293b; line-height: 1;">{{
+                    getDashboardStats().disp }}</div>
+                <div style="font-size: 13px; font-weight: 500; color: #64748b; margin-top: 4px;">Disponibles</div>
+            </div>
+        </div>
+
+        <!-- Alquilados -->
+        <div class="stat-card"
+            style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div
+                style="background: #dbeafe; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <mat-icon style="color: #1e40af;">business_center</mat-icon>
+            </div>
+            <div>
+                <div style="font-size: 24px; font-weight: 800; color: #1e293b; line-height: 1;">{{
+                    getDashboardStats().alquiler }}</div>
+                <div style="font-size: 13px; font-weight: 500; color: #64748b; margin-top: 4px;">En Alquiler</div>
+            </div>
+        </div>
+
+        <!-- Mantenimiento -->
+        <div class="stat-card"
+            style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div
+                style="background: #ffedd5; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <mat-icon style="color: #9a3412;">build</mat-icon>
+            </div>
+            <div>
+                <div style="font-size: 24px; font-weight: 800; color: #1e293b; line-height: 1;">{{
+                    getDashboardStats().mant }}</div>
+                <div style="font-size: 13px; font-weight: 500; color: #64748b; margin-top: 4px;">Mantenimiento</div>
+            </div>
+        </div>
+
+        <!-- Reservados (NUEVO) -->
+        <div class="stat-card"
+            style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div
+                style="background: #f3e8ff; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <mat-icon style="color: #7e22ce;">lock_clock</mat-icon>
+            </div>
+            <div>
+                <div style="font-size: 24px; font-weight: 800; color: #1e293b; line-height: 1;">{{
+                    getDashboardStats().reservado }}</div>
+                <div style="font-size: 13px; font-weight: 500; color: #64748b; margin-top: 4px;">Reservados</div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Panel Lateral de Actividades CRM -->
+    <div class="crm-panel" [class.open]="mostrarPanelActividades">
+        <div class="crm-panel-header">
+            <h3>
+                <mat-icon>event_note</mat-icon>
+                Actividades Comerciales
+            </h3>
+            <button class="btn-close" (click)="togglePanelActividades()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+
+        <div class="crm-panel-body">
+            <!-- Recordatorios Automáticos -->
+            <div class="crm-section" *ngIf="recordatoriosAutomaticos.length > 0">
+                <h4 class="section-title">
+                    <mat-icon>notifications_active</mat-icon>
+                    Recordatorios Automáticos
+                    <span class="badge-alert" *ngIf="getRecordatoriosNoLeidos() > 0">
+                        {{ getRecordatoriosNoLeidos() }}
+                    </span>
+                </h4>
+                <div class="recordatorios-list">
+                    <div class="recordatorio-item" *ngFor="let recordatorio of recordatoriosAutomaticos"
+                        [class.leido]="recordatorio.leido" (click)="marcarRecordatorioLeido(recordatorio)">
+                        <div class="recordatorio-icon" [ngClass]="'prioridad-' + recordatorio.prioridad">
+                            <mat-icon>alarm</mat-icon>
+                        </div>
+                        <div class="recordatorio-content">
+                            <p class="recordatorio-mensaje">{{ recordatorio.mensaje }}</p>
+                            <p class="recordatorio-accion">💡 {{ recordatorio.accionSugerida }}</p>
+                            <span class="recordatorio-tiempo">Hace {{ recordatorio.horasDesdeEvento }}h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actividades de Hoy -->
+            <div class="crm-section">
+                <h4 class="section-title">
+                    <mat-icon>today</mat-icon>
+                    Actividades de Hoy
+                    <span class="badge-info">{{ actividadesHoy.length }}</span>
+                </h4>
+                <div class="actividades-list" *ngIf="actividadesHoy.length > 0">
+                    <div class="actividad-item" *ngFor="let actividad of actividadesHoy">
+                        <div class="actividad-header">
+                            <mat-icon class="actividad-icon" [style.color]="getActividadColor(actividad.tipo)">
+                                {{ getActividadIcon(actividad.tipo) }}
+                            </mat-icon>
+                            <div class="actividad-info">
+                                <h5>{{ actividad.titulo }}</h5>
+                                <p class="actividad-descripcion">{{ actividad.descripcion }}</p>
+                            </div>
+                            <span class="prioridad-badge" [ngClass]="'prioridad-' + actividad.prioridad">
+                                {{ actividad.prioridad }}
+                            </span>
+                        </div>
+                        <div class="actividad-detalles">
+                            <span class="detalle-item" *ngIf="actividad.ubicacion">
+                                <mat-icon>place</mat-icon>
+                                {{ actividad.ubicacion }}
+                            </span>
+                            <span class="detalle-item" *ngIf="actividad.duracionEstimada">
+                                <mat-icon>schedule</mat-icon>
+                                {{ formatearDuracion(actividad.duracionEstimada) }}
+                            </span>
+                            <span class="detalle-item" *ngIf="actividad.sincronizado">
+                                <mat-icon class="sync-icon">sync</mat-icon>
+                                Sincronizado
+                            </span>
+                        </div>
+                        <div class="actividad-actions">
+                            <button class="btn-action" (click)="completarActividad(actividad)">
+                                <mat-icon>check_circle</mat-icon>
+                                Completar
+                            </button>
+                            <button class="btn-action" (click)="editarActividad(actividad)">
+                                <mat-icon>edit</mat-icon>
+                                Editar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-activities" *ngIf="actividadesHoy.length === 0">
+                    <mat-icon>event_available</mat-icon>
+                    <p>No tienes actividades programadas para hoy</p>
+                </div>
+            </div>
+
+            <!-- Todas las Actividades Pendientes -->
+            <div class="crm-section">
+                <h4 class="section-title">
+                    <mat-icon>list</mat-icon>
+                    Próximas Actividades
+                    <span class="badge-info">{{ actividadesPendientes.length }}</span>
+                </h4>
+                <div class="actividades-list">
+                    <div class="actividad-item" *ngFor="let actividad of actividadesPendientes.slice(0, 5)"
+                        [class.vencida]="actividad.estado === 'vencida'" (click)="toggleDetalleActividad(actividad.id)"
+                        style="cursor: pointer;">
+
+                        <div class="actividad-header">
+                            <mat-icon class="actividad-icon" [style.color]="getActividadColor(actividad.tipo)">
+                                {{ getActividadIcon(actividad.tipo) }}
+                            </mat-icon>
+                            <div class="actividad-info">
+                                <h5>{{ actividad.titulo }}</h5>
+                                <p class="actividad-fecha">
+                                    {{ actividad.fechaProgramada | date:'dd/MM HH:mm' }}
+                                </p>
+                            </div>
+                            <mat-icon style="margin-left: auto; color: #cbd5e1; transition: transform 0.2s;"
+                                [style.transform]="actividadExpandida === actividad.id ? 'rotate(180deg)' : 'rotate(0)'">
+                                expand_more
+                            </mat-icon>
+                        </div>
+
+                        <!-- Detalle Expandible -->
+                        <div class="actividad-body" *ngIf="actividadExpandida === actividad.id"
+                            (click)="$event.stopPropagation()"
+                            style="border-top:1px solid #f1f5f9; margin-top:16px; padding-top:16px;">
+
+                            <p class="actividad-descripcion" *ngIf="actividad.descripcion">{{ actividad.descripcion }}
+                            </p>
+
+                            <div class="actividad-detalles">
+                                <span class="prioridad-badge" [ngClass]="'prioridad-' + actividad.prioridad">{{
+                                    actividad.prioridad }}</span>
+                                <span class="detalle-item" *ngIf="actividad.ubicacion"><mat-icon>place</mat-icon>
+                                    {{actividad.ubicacion}}</span>
+                                <span class="detalle-item"
+                                    *ngIf="actividad.duracionEstimada"><mat-icon>schedule</mat-icon>
+                                    {{formatearDuracion(actividad.duracionEstimada)}}</span>
+                            </div>
+
+                            <div class="actividad-actions">
+                                <button class="btn-action" (click)="completarActividad(actividad)">
+                                    <mat-icon>check_circle</mat-icon> Completar
+                                </button>
+                                <button class="btn-action edit" (click)="editarActividad(actividad)">
+                                    <mat-icon>edit</mat-icon> Editar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sincronización de Calendarios -->
+            <div class="crm-section">
+                <h4 class="section-title">
+                    <mat-icon>sync</mat-icon>
+                    Sincronización de Calendarios
+                </h4>
+                <div class="sync-options" style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <button class="btn-provider" (click)="configurarSincronizacion('google')">
+                        <mat-icon style="color: #4285F4;">event</mat-icon>
+                        Google Calendar
+                    </button>
+                    <button class="btn-provider" (click)="configurarSincronizacion('outlook')">
+                        <mat-icon style="color: #0078D4;">calendar_today</mat-icon>
+                        Outlook
+                    </button>
+                </div>
+                <div class="sync-status" *ngIf="sincronizacionCalendario">
+                    <p>
+                        <mat-icon class="sync-active">check_circle</mat-icon>
+                        Sincronizado con {{ sincronizacionCalendario.proveedor === 'google' ? 'Google Calendar' :
+                        'Outlook' }}
+                    </p>
+                    <p class="sync-last">
+                        Última sincronización: {{ sincronizacionCalendario.ultimaSincronizacion | date:'dd/MM HH:mm' }}
+                    </p>
+                    <button class="btn-sync-now" (click)="sincronizarAhora()">
+                        <mat-icon>sync</mat-icon>
+                        Sincronizar Ahora
+                    </button>
+                </div>
+            </div>
+
+            <!-- Acciones Rápidas -->
+            <div class="crm-section">
+                <h4 class="section-title">
+                    <mat-icon>add_circle</mat-icon>
+                    Crear Nueva Actividad
+                </h4>
+                <div class="quick-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <button class="btn-provider" (click)="crearActividad('visita_obra')">
+                        <mat-icon style="color: #ef4444;">location_on</mat-icon>
+                        Visita Obra
+                    </button>
+                    <button class="btn-provider" (click)="crearActividad('llamada')">
+                        <mat-icon style="color: #3b82f6;">phone</mat-icon>
+                        Llamada
+                    </button>
+                    <button class="btn-provider" (click)="crearActividad('reunion')">
+                        <mat-icon style="color: #8b5cf6;">groups</mat-icon>
+                        Reunión
+                    </button>
+                    <button class="btn-provider" (click)="crearActividad('recordatorio')">
+                        <mat-icon style="color: #f59e0b;">notifications</mat-icon>
+                        Recordatorio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backdrop para cerrar panel -->
+    <div class="crm-backdrop" *ngIf="mostrarPanelActividades" (click)="togglePanelActividades()"></div>
+
+
+</div>
