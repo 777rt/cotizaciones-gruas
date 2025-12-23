@@ -6,9 +6,9 @@ import { ContactInteraction } from './entities/contact-interaction.entity';
 import { ContactDocument } from './entities/contact-document.entity';
 import { CreateContactDto, UpdateContactDto } from './dto/create-contact.dto';
 import { CreateInteractionDto } from './dto/create-interaction.dto';
-import { Client } from '../../clients/entities/client.entity';
-import { Cuenta } from '../../cuentas/entities/cuenta.entity';
-import { User } from '../../users/user.entity';
+import { Client } from '../clients/entities/client.entity';
+import { Cuenta } from '../cuentas/entities/cuenta.entity';
+import { User } from '../users/user.entity';
 
 @Injectable()
 export class ContactsService {

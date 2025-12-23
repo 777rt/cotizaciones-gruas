@@ -22,24 +22,25 @@ import { LogisticsService, KPIResponse, Shipment, ATPResponse } from '../service
     MatChipsModule
   ],
   template: `
-    <div class="logistics-container fade-in">
+    <div class="dashboard-container">
       <!-- Encyclopedia Header -->
-      <header class="header-section">
-        <div class="header-content">
+      <header class="dashboard-header">
+        <div class="header-left">
           <h1>
-            <mat-icon>explore</mat-icon>
+             <span class="icon-box blue">
+                <mat-icon>explore</mat-icon>
+             </span>
             Torre de Control Logístico
           </h1>
           <p>
-            Sistema de Inteligencia Logística para Equipos Comerciales. 
-            Visibilidad de última milla, ATP dinámico y gestión de excepciones sin dependencias de ERP.
+            Inteligencia logística de última milla, ATP dinámico y gestión de excepciones activo.
           </p>
         </div>
         <div class="header-actions">
-          <button mat-stroked-button color="primary">
+          <button class="btn-secondary">
             <mat-icon>history</mat-icon> Historial
           </button>
-          <button mat-flat-button color="primary">
+          <button class="btn-primary">
             <mat-icon>add_task</mat-icon> Nuevo Reclamo
           </button>
         </div>
@@ -47,169 +48,167 @@ import { LogisticsService, KPIResponse, Shipment, ATPResponse } from '../service
 
       <!-- KPI Grid -->
       <div class="kpi-grid" *ngIf="kpis">
+        
         <!-- KPI 1: OTIF -->
         <div class="kpi-card">
-          <div class="kpi-icon-bg"><mat-icon>verified</mat-icon></div>
-          <div class="kpi-title">OTIF (On-Time In-Full)</div>
-          <div class="kpi-value-container">
-            <span class="kpi-value">{{ kpis.otif.value }}%</span>
-            <span class="trend-badge" [ngClass]="{'positive': kpis.otif.trend! > 0, 'negative': kpis.otif.trend! < 0}">
-              <mat-icon>{{ kpis.otif.trend! > 0 ? 'trending_up' : 'trending_down' }}</mat-icon> 
-              {{ kpis.otif.trend! > 0 ? '+' : ''}}{{ kpis.otif.trend }}%
-            </span>
+          <div class="kpi-icon-wrapper indigo">
+             <mat-icon>verified</mat-icon>
           </div>
-          <div class="progress-container">
-            <div class="progress-bar" [style.width.%]="kpis.otif.value"></div>
+          <div class="kpi-content">
+             <p class="kpi-label">OTIF (On-Time In-Full)</p>
+             <h3 class="kpi-value">{{ kpis.otif.value }}%</h3>
+             <div class="progress-track">
+                   <div class="progress-fill indigo" [style.width.%]="kpis.otif.value"></div>
+             </div>
+             <div class="trend-indicator" [class.positive]="kpis.otif.trend! > 0" [class.negative]="kpis.otif.trend! < 0">
+                <mat-icon>{{ kpis.otif.trend! > 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+                <span>{{ kpis.otif.trend! > 0 ? '+' : ''}}{{ kpis.otif.trend }}% vs mes anterior</span>
+             </div>
           </div>
-          <div class="kpi-footer">Target: >{{ kpis.otif.target }}% (Excelencia Operativa)</div>
         </div>
 
         <!-- KPI 2: Cycle Time -->
         <div class="kpi-card">
-          <div class="kpi-title">Cycle Time Promedio</div>
-          <div class="kpi-value-container">
-            <span class="kpi-value">{{ kpis.cycleTime.value }}</span>
-            <span class="kpi-unit">{{ kpis.cycleTime.unit }}</span>
+          <div class="kpi-icon-wrapper emerald">
+             <mat-icon>timer</mat-icon>
           </div>
-           <span class="trend-badge positive">{{ kpis.cycleTime.trend }} días vs mes anterior</span>
+          <div class="kpi-content">
+             <p class="kpi-label">Cycle Time Promedio</p>
+             <h3 class="kpi-value">{{ kpis.cycleTime.value }} <span>días</span></h3>
+             <div class="trend-indicator positive">
+                <mat-icon>trending_down</mat-icon>
+                <span>{{ kpis.cycleTime.trend }} días optimizados</span>
+             </div>
+          </div>
         </div>
 
         <!-- KPI 3: Excepciones -->
         <div class="kpi-card">
-          <div class="kpi-title">Excepciones Activas</div>
-          <div class="kpi-value-container">
-            <span class="kpi-value text-rose">{{ kpis.exceptions.value }}</span>
-            <span class="kpi-unit">pedidos</span>
+          <div class="kpi-icon-wrapper rose">
+             <mat-icon>warning</mat-icon>
           </div>
-          <div class="kpi-footer text-rose">{{ kpis.exceptions.details }}</div>
-          <button class="action-link mt-2 text-rose">
-            Resolver Ahora <mat-icon>arrow_forward</mat-icon>
-          </button>
+          <div class="kpi-content">
+             <p class="kpi-label">Excepciones Activas</p>
+             <h3 class="kpi-value">{{ kpis.exceptions.value }}</h3>
+             <div class="trend-indicator negative">
+                <span>{{ kpis.exceptions.details }}</span>
+             </div>
+             <button class="link-btn rose">
+                Resolver <mat-icon>arrow_forward</mat-icon>
+             </button>
+          </div>
         </div>
 
         <!-- KPI 4: Devoluciones -->
         <div class="kpi-card">
-          <div class="kpi-title">Devoluciones (RMA)</div>
-          <div class="kpi-value-container">
-            <span class="kpi-value">{{ kpis.rma.value }}%</span>
-            <span class="kpi-unit">tasa global</span>
+          <div class="kpi-icon-wrapper amber">
+             <mat-icon>assignment_return</mat-icon>
           </div>
-          <div class="kpi-footer">{{ kpis.rma.satisfaction }}% Clientes Satisfechos</div>
+          <div class="kpi-content">
+             <p class="kpi-label">Tasa Devoluciones</p>
+             <h3 class="kpi-value">{{ kpis.rma.value }}%</h3>
+             <div class="trend-indicator neutral">
+                <span>{{ kpis.rma.satisfaction }}% satisfacción cliente</span>
+             </div>
+          </div>
         </div>
       </div>
 
-      <div class="main-grid">
+      <div class="main-layout">
         
         <!-- Left Column: Order Orchestration & Tracking -->
-        <div class="left-column">
+        <div class="column-primary">
           
           <!-- Tracking Visualizer -->
           <div class="panel">
             <div class="panel-header">
               <h3>
-                <mat-icon class="text-blue">local_shipping</mat-icon> Visibilidad de Última Milla (En Vivo)
+                <mat-icon class="text-blue">local_shipping</mat-icon> Visibilidad de Última Milla
               </h3>
-              <mat-chip-listbox>
-                <mat-chip-option [selected]="filter === 'all'" (click)="setFilter('all')">Todos</mat-chip-option>
-                <mat-chip-option [selected]="filter === 'transit'" (click)="setFilter('transit')" color="primary">En Tránsito</mat-chip-option>
-                <mat-chip-option [selected]="filter === 'alerts'" (click)="setFilter('alerts')" color="warn">Alertas</mat-chip-option>
-              </mat-chip-listbox>
+              <div class="pill-filter">
+                <button [class.active]="filter === 'all'" (click)="setFilter('all')">Todos</button>
+                <button [class.active]="filter === 'transit'" (click)="setFilter('transit')">En Tránsito</button>
+                <button [class.active]="filter === 'alerts'" (click)="setFilter('alerts')">Alertas</button>
+              </div>
             </div>
 
             <div class="panel-body">
-              <div class="shipment-list">
-                <!-- Data Driven Shipments -->
-                <div *ngFor="let shipment of shipments" class="shipment-item" [ngClass]="{'warning-item': shipment.status === 'RETRASADO'}">
-                  <div class="shipment-header">
+                <!-- Empty State -->
+                <div *ngIf="shipments.length === 0" class="empty-state">
+                    <mat-icon>local_shipping</mat-icon>
+                    <p>No hay envíos activos con estos filtros.</p>
+                </div>
+
+                <!-- Shipment Card -->
+                <div *ngFor="let shipment of shipments" class="shipment-card" [class.delayed]="shipment.status === 'RETRASADO'">
+                  <div class="shipment-top">
                     <div class="shipment-info">
-                      <div class="shipment-icon" [ngClass]="{'text-red': shipment.status === 'RETRASADO'}">
-                        {{ shipment.status === 'RETRASADO' ? '⚠️' : '🚚' }}
+                      <div class="shipment-icon-box" [class.rose]="shipment.status === 'RETRASADO'">
+                        <span>{{ shipment.status === 'RETRASADO' ? '⚠️' : '🚚' }}</span>
                       </div>
-                      <div class="shipment-details">
+                      <div>
                         <h4>{{ shipment.id }}</h4>
                         <p>Cliente: {{ shipment.client }}</p>
                       </div>
                     </div>
-                    <div class="shipment-status">
-                      <span class="status-badge" 
-                        [ngClass]="{
-                            'status-in-transit': shipment.status === 'EN_RUTA',
-                            'status-delayed': shipment.status === 'RETRASADO',
-                            'status-delivered': shipment.status === 'ENTREGADO'
-                        }">
+                    <div class="shipment-meta">
+                      <span class="status-pill" [ngClass]="getBadgeClass(shipment.status)">
                         {{ shipment.status.replace('_', ' ') }}
                       </span>
-                      <div class="eta-text" [ngClass]="{'text-red font-bold': shipment.status === 'RETRASADO'}">
-                        {{ shipment.status === 'RETRASADO' && shipment.exception ? 'Excepción: ' + shipment.exception : 'ETA: ' + shipment.eta }}
+                      <div class="eta-label" [class.text-rose]="shipment.status === 'RETRASADO'">
+                        {{ shipment.status === 'RETRASADO' && shipment.exception ? '⚠ ' + shipment.exception : 'ETA: ' + shipment.eta }}
                       </div>
                     </div>
                   </div>
                   
-                  <!-- Alert Box if Delayed -->
-                   <div *ngIf="shipment.alert" class="alert-box">
-                    <mat-icon class="text-red">info</mat-icon>
-                    <p class="alert-text"><strong>IA Alert:</strong> {{ shipment.alert }}</p>
+                  <!-- Alert Box -->
+                   <div *ngIf="shipment.alert" class="alert-banner">
+                    <mat-icon>info</mat-icon>
+                    <p><strong>IA Alert:</strong> {{ shipment.alert }}</p>
                    </div>
-                   <button *ngIf="shipment.status === 'RETRASADO'" mat-button color="warn" class="w-full" (click)="resolveException(shipment.id)">
+
+                   <button *ngIf="shipment.status === 'RETRASADO'" class="btn-block-danger" (click)="resolveException(shipment.id)">
                      Gestionar Incidencia
                    </button>
 
-                  <!-- Progress for Non-Delayed (Simple view) -->
-                  <div *ngIf="shipment.status !== 'RETRASADO'" class="timeline-track">
-                     <div class="track-line-bg"></div>
-                     <div class="track-line-fill" [style.width.%]="shipment.progress"></div>
+                  <!-- Progress Bar -->
+                  <div *ngIf="shipment.status !== 'RETRASADO'" class="tracking-progress">
+                     <div class="track-bg"></div>
+                     <div class="track-fill" [style.width.%]="shipment.progress"></div>
                      
-                     <div class="milestones">
-                       <div class="milestone" [class.active]="shipment.progress >= 25">
-                         <div class="dot"></div>
-                         <span>Picking</span>
-                       </div>
-                       <div class="milestone" [class.active]="shipment.progress >= 50">
-                         <div class="dot"></div>
-                         <span>Despacho</span>
-                       </div>
-                       <div class="milestone" [class.active]="shipment.progress >= 75" [class.current]="shipment.progress >= 75 && shipment.progress < 100">
-                         <div class="dot"></div>
-                         <span>En Reparto</span>
-                       </div>
-                       <div class="milestone" [class.active]="shipment.progress === 100">
-                          <div class="dot"></div>
-                          <span>Entregado</span>
-                       </div>
+                     <div class="steps-row">
+                       <ng-container *ngFor="let step of ['Picking', 'Despacho', 'En Reparto', 'Entregado']; let i = index">
+                           <div class="step-item">
+                                <div class="step-dot" [class.completed]="(i + 1) * 25 <= shipment.progress"></div>
+                                <span class="step-label" [class.active-text]="(i + 1) * 25 <= shipment.progress">{{ step }}</span>
+                           </div>
+                       </ng-container>
                      </div>
                   </div>
                   
-                  <!-- Actions -->
-                  <div class="shipment-actions">
-                    <button class="action-link">
-                      <mat-icon>map</mat-icon> Ver en Mapa
-                    </button>
-                    <button class="action-link">
-                      <mat-icon>phone</mat-icon> Contactar Conductor
-                    </button>
-                    <button class="action-link">
-                      <mat-icon>receipt</mat-icon> Test de Entrega (PoD)
-                    </button>
+                  <!-- Actions Footer -->
+                  <div class="card-actions">
+                    <button class="action-btn"><mat-icon>map</mat-icon> Mapa</button>
+                    <button class="action-btn"><mat-icon>phone</mat-icon> Contactar</button>
+                    <button class="action-btn"><mat-icon>receipt</mat-icon> PoD</button>
                   </div>
                 </div>
-
-              </div>
             </div>
           </div>
 
           <!-- Reverse Logistics Portal -->
-          <div class="panel reverse-logistics-card">
-             <div class="reverse-bg-icon">
+          <div class="promo-card reverse-logistics">
+             <div class="bg-icon">
                  <mat-icon>autorenew</mat-icon>
              </div>
-             <div class="panel-body reverse-content">
+             <div class="promo-content">
                 <h3>Logística Inversa & RMA</h3>
                 <p>
                     Transforma devoluciones en nuevas oportunidades. Gestiona cambios y reparaciones protegiendo el LTV del cliente.
                 </p>
-                <div class="marketing-buttons">
+                <div class="btn-group">
                     <button class="btn-white">Iniciar Devolución</button>
-                    <button class="btn-glass">Ver Portal de Autoservicio</button>
+                    <button class="btn-glass">Portal Autoservicio</button>
                 </div>
              </div>
           </div>
@@ -217,80 +216,80 @@ import { LogisticsService, KPIResponse, Shipment, ATPResponse } from '../service
         </div>
 
         <!-- Right Column: ATP & Intelligence -->
-        <div class="right-column">
+        <div class="column-secondary">
             
             <!-- ATP Calculator -->
             <div class="panel">
                 <div class="panel-body">
                     <h3 class="panel-title mb-4">
-                        <mat-icon class="text-green">calculate</mat-icon> Calculadora ATP
+                        <mat-icon class="text-emerald">calculate</mat-icon> Calculadora ATP
                     </h3>
-                    <div class="input-group">
-                        <label class="input-label">SKU / Producto</label>
-                        <div class="search-box">
+                    <div class="form-group">
+                        <label>SKU / Producto</label>
+                        <div class="search-input-group">
                              <input type="text" [(ngModel)]="atpSku" (keyup.enter)="calculateATP()" placeholder="Ej: GT-500-MASTIL">
-                             <button class="icon-btn" (click)="calculateATP()"><mat-icon>search</mat-icon></button>
+                             <button class="search-btn" (click)="calculateATP()"><mat-icon>search</mat-icon></button>
                         </div>
                     </div>
                     
-                    <div class="calc-display" *ngIf="atpResult">
-                        <div class="strategy-toggle">
-                            <span class="label">Estrategia</span>
-                            <div class="toggle-group">
-                                <button class="toggle-btn" [class.active]="atpStrategy === 'pull'" (click)="setStrategy('pull')">Pull (Real)</button>
-                                <button class="toggle-btn" [class.active]="atpStrategy === 'push'" (click)="setStrategy('push')">Push (Forecast)</button>
+                    <div class="atp-results" *ngIf="atpResult">
+                        <div class="strategy-header">
+                            <span>Estrategia</span>
+                            <div class="strategy-switch">
+                                <button [class.active-pull]="atpStrategy === 'pull'" (click)="setStrategy('pull')">PULL</button>
+                                <button [class.active-push]="atpStrategy === 'push'" (click)="setStrategy('push')">PUSH</button>
                             </div>
                         </div>
 
-                        <div class="calc-rows">
-                             <div class="calc-row">
-                                 <span class="label">On-Hand (Almacén)</span>
-                                 <span class="val">{{ atpResult.onHand }} un.</span>
+                        <div class="results-list">
+                             <div class="result-row">
+                                 <span class="label">On-Hand</span>
+                                 <span class="value">{{ atpResult.onHand }}</span>
                              </div>
-                              <div class="calc-row">
-                                 <span class="label">Supply (En Tránsito)</span>
-                                 <span class="val text-blue">+ {{ atpResult.supply }} un.</span>
+                              <div class="result-row">
+                                 <span class="label">Supply</span>
+                                 <span class="value blue">+ {{ atpResult.supply }}</span>
                               </div>
-                              <div class="calc-row" *ngIf="atpStrategy === 'push'">
-                                 <span class="label">Forecast (Producción)</span>
-                                 <span class="val text-purple-600">+ {{ atpResult.forecast }} un.</span>
+                              <div class="result-row" *ngIf="atpStrategy === 'push'">
+                                 <span class="label">Forecast</span>
+                                 <span class="value purple">+ {{ atpResult.forecast }}</span>
                               </div>
-                              <div class="calc-row">
-                                 <span class="label">Committed (Reservado)</span>
-                                 <span class="val text-red">- {{ atpResult.committed }} un.</span>
+                              <div class="result-row">
+                                 <span class="label">Committed</span>
+                                 <span class="value rose">- {{ atpResult.committed }}</span>
                               </div>
-                             <div class="divider-line"></div>
+                             <div class="divider"></div>
                              <div class="total-row">
-                                 <span class="total-label">ATP Total</span>
-                                 <span class="total-val" [ngClass]="{'text-red': !atpResult.canPromise}">{{ atpResult.atpTotal }} un.</span>
+                                 <span>ATP Total</span>
+                                 <span class="total-number" [class.success]="atpResult.canPromise" [class.error]="!atpResult.canPromise">{{ atpResult.atpTotal }}</span>
                              </div>
-                             <p class="text-muted text-xs text-center mt-2">{{ atpResult.canPromise ? 'Disponible para promesa inmediata' : 'Stock Insuficiente' }}</p>
+                             <p class="status-msg">{{ atpResult.canPromise ? 'Stock suficiente para promesa' : 'Stock Crítico' }}</p>
                         </div>
                     </div>
                     
-                    <button class="block-btn" [disabled]="!atpResult?.canPromise" [class.opacity-50]="!atpResult?.canPromise">
+                    <button class="btn-block-success" [disabled]="!atpResult?.canPromise">
                         Bloquear Stock para Cliente
                     </button>
                 </div>
             </div>
 
             <!-- AI Intelligence Widget -->
-            <div class="panel ai-card">
+            <div class="panel ai-widget">
                 <div class="panel-body">
-                    <h3 class="ai-header flex items-center gap-2">
+                    <h3 class="panel-title flex-align gap-2 text-blue">
                         <mat-icon>psychology</mat-icon> IA Insights
                     </h3>
-                    <div class="insights-list">
-                        <div class="insight-item">
-                            <span class="insight-title">Oportunidad de Reposición</span>
-                            <p class="insight-text">
-                                El cliente "Constructora Alpha" agotará su stock de Grúas en 5 días basado en su consumo histórico. <strong>Sugerir reorden hoy.</strong>
+                    <div class="insights-container">
+                        <div class="insight-card">
+                            <span class="insight-label">Oportunidad de Reposición</span>
+                            <p>
+                                El cliente "Constructora Alpha" agotará stock en 5 días. <strong>Sugerir reorden hoy.</strong>
                             </p>
                         </div>
-                         <div class="insight-item">
-                            <span class="insight-title">Ruta Optimizada</span>
-                            <p class="insight-text">
-                                Tus visitas de mañana pueden optimizarse ahorrando 45 min si visitas "Obra Centro" antes que "Puerto Norte".
+                         <div class="insight-card">
+                            <span class="insight-label">Ruta Optimizada</span>
+                            <p>
+                                Visita "Obra Centro" antes que "Puerto Norte" para ahorrar 45 min.
                             </p>
                         </div>
                     </div>
@@ -354,5 +353,18 @@ export class LogisticsDashboardComponent implements OnInit {
         this.kpis.exceptions.value -= 1;
       }
     });
+  }
+
+  getBadgeClass(status: string): string {
+    switch (status) {
+      case 'EN_RUTA':
+        return 'status-in-transit';
+      case 'RETRASADO':
+        return 'status-delayed';
+      case 'ENTREGADO':
+        return 'status-delivered';
+      default:
+        return '';
+    }
   }
 }

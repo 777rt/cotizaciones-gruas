@@ -64,32 +64,35 @@
       </div>
     </ng-template>
     <!-- Header -->
-    <div class="page-header">
-      <div class="header-content">
-        <div class="header-left">
-          <button *ngIf="!isCommercialArea" class="menu-toggle-btn" (click)="toggleSidebar()">
-            <mat-icon>menu</mat-icon>
+    <div class="dashboard-header">
+      <div class="header-left">
+        <button *ngIf="!isCommercialArea" class="menu-toggle-btn" (click)="toggleSidebar()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <h1>
+          <span class="icon-box green">
+            <mat-icon>description</mat-icon>
+          </span>
+          Cotizaciones
+        </h1>
+      </div>
+      <div class="header-actions">
+        <div class="view-toggles">
+          <button class="toggle-btn" [class.active]="viewMode === 'list'" (click)="toggleView('list')"
+            title="Vista Lista">
+            <mat-icon>table_chart</mat-icon>
+            <span>Lista</span>
           </button>
-          <h1>Cotizaciones</h1>
-        </div>
-        <div class="header-actions">
-          <div class="view-toggles">
-            <button class="toggle-btn" [class.active]="viewMode === 'list'" (click)="toggleView('list')"
-              title="Vista Lista">
-              <mat-icon>table_chart</mat-icon>
-              <span>Lista</span>
-            </button>
-            <button class="toggle-btn" [class.active]="viewMode === 'kanban'" (click)="toggleView('kanban')"
-              title="Vista Kanban">
-              <mat-icon>view_kanban</mat-icon>
-              <span>Kanban</span>
-            </button>
-          </div>
-          <button class="btn btn-primary" [routerLink]="getNewQuoteRoute()">
-            <mat-icon>add</mat-icon>
-            Nueva Cotización
+          <button class="toggle-btn" [class.active]="viewMode === 'kanban'" (click)="toggleView('kanban')"
+            title="Vista Kanban">
+            <mat-icon>view_kanban</mat-icon>
+            <span>Kanban</span>
           </button>
         </div>
+        <button class="btn-primary" [routerLink]="getNewQuoteRoute()">
+          <mat-icon>add</mat-icon>
+          Nueva Cotización
+        </button>
       </div>
     </div>
 

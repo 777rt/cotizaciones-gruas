@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Comision, EstadoPagoComision, TipoOperacion } from './entities/comision.entity';
 import { Cotizacion } from '../../cotizaciones/entities/cotizacion.entity';
-import { User } from '../../users/user.entity';
+import { User } from '../users/user.entity';
 
 @Injectable()
 export class ComisionesService {

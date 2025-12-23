@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common';
 import { ComisionesService } from './comisiones.service';
-import { GetUser } from '../../auth/decorators/get-user.decorator';
-import { User } from '../../users/user.entity';
+import { GetUser } from '../auth/decorators/get-user.decorator';
+import { User } from '../users/user.entity';
 
 @Controller('comisiones')
 export class ComisionesController {

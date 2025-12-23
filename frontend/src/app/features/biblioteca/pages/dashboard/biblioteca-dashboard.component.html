@@ -1,0 +1,103 @@
+<div class="page-container">
+    <header class="page-header">
+        <div class="header-content">
+            <h1>
+                <mat-icon class="title-icon">library_books</mat-icon>
+                Biblioteca Técnica
+            </h1>
+            <p>Centro de cumplimiento normativo y documentación técnica.</p>
+        </div>
+        <button class="btn-primary" (click)="openUploadModal()">
+            <mat-icon>cloud_upload</mat-icon> Subir Documento
+        </button>
+    </header>
+
+    <!-- Search & Filter -->
+    <section class="filters-section">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input type="text" placeholder="Buscar norma, manual o certificado..." [(ngModel)]="searchTerm"
+                (input)="filterDocs()">
+        </div>
+
+        <div class="category-pills">
+            <button class="pill" [class.active]="selectedCategory === null" (click)="setCategory(null)">Todas</button>
+            <button class="pill" *ngFor="let cat of categories" [class.active]="selectedCategory === cat"
+                (click)="setCategory(cat)">
+                {{ cat }}
+            </button>
+        </div>
+
+        <div class="model-filter">
+            <select [(ngModel)]="selectedModel" (change)="loadDocs()">
+                <option value="">Todos los Modelos</option>
+                <option value="Jaso J36">Jaso J36</option>
+                <option value="Potain MC85">Potain MC85</option>
+                <option value="Liebherr 110">Liebherr 110</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- Suggested Pack (Visible only when model selected) -->
+    <section class="pack-section" *ngIf="selectedModel">
+        <div class="pack-alert">
+            <div class="alert-content">
+                <mat-icon>folder_special</mat-icon>
+                <div>
+                    <strong>Pack Técnico Sugerido: {{ selectedModel }}</strong>
+                    <p>Incluye Manuales, Tablas de Carga y Normativa NCh aplicable.</p>
+                </div>
+            </div>
+            <button class="btn-pack-action">
+                <mat-icon>email</mat-icon> Enviar Pack a Cliente
+            </button>
+        </div>
+    </section>
+
+    <!-- Documents Grid -->
+    <div class="docs-grid" *ngIf="!loading">
+        <div class="doc-card" *ngFor="let doc of filteredDocs">
+            <div class="doc-icon" [ngClass]="getIconClass(doc.tipo_archivo)">
+                <span>{{ doc.tipo_archivo }}</span>
+            </div>
+
+            <div class="doc-info">
+                <div class="doc-meta">
+                    <span class="category-tag">{{ doc.categoria }}</span>
+                    <span class="model-tag" *ngIf="doc.modelo_equipo">{{ doc.modelo_equipo }}</span>
+                </div>
+                <h3>{{ doc.titulo }}</h3>
+                <p>{{ doc.descripcion || 'Sin descripción' }}</p>
+
+                <div class="vigencia" *ngIf="doc.fecha_vigencia" [class.expired]="isExpired(doc.fecha_vigencia)">
+                    <mat-icon>event_available</mat-icon>
+                    <span>
+                        Vence: {{ doc.fecha_vigencia | date:'dd/MM/yyyy' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="doc-actions">
+                <a [href]="doc.url_archivo" target="_blank" class="btn-icon" title="Ver/Descargar">
+                    <mat-icon>visibility</mat-icon>
+                </a>
+                <button class="btn-icon share" title="Compartir">
+                    <mat-icon>share</mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredDocs.length === 0"
+            style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #94a3b8;">
+            <mat-icon
+                style="font-size: 64px; height: 64px; width: 64px; opacity: 0.5; margin-bottom: 16px;">folder_open</mat-icon>
+            <p style="font-size: 16px; margin: 0;">No se encontraron documentos con los criterios de búsqueda.</p>
+        </div>
+    </div>
+
+    <div class="loading" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Cargando biblioteca...</p>
+    </div>
+</div>

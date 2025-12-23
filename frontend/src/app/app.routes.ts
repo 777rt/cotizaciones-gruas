@@ -161,7 +161,7 @@ export const routes: Routes = [
             },
             {
                 path: 'dashboard',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                loadComponent: () => import('./features/dashboard/pages/executive-dashboard/executive-dashboard.component').then(m => m.ExecutiveDashboardComponent)
             },
             {
                 path: 'pipeline',

@@ -31,6 +31,7 @@ import { CuentasModule } from './modules/cuentas/cuentas.module';
 import { ContactsModule } from './modules/contacts/contacts.module';
 import { ComisionesModule } from './modules/comisiones/comisiones.module';
 import { BibliotecaModule } from './modules/biblioteca/biblioteca.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 import { ConfigModule } from '@nestjs/config';
 
@@ -68,7 +69,8 @@ import { ConfigModule } from '@nestjs/config';
         CuentasModule,
         ContactsModule,
         ComisionesModule,
-        BibliotecaModule
+        BibliotecaModule,
+        DashboardModule
     ],
     controllers: [],
     providers: [],

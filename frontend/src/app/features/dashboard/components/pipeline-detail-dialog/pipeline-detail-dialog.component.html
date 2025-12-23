@@ -1,0 +1,191 @@
+<div class="dialog-container">
+    <!-- Header -->
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box blue">
+                <mat-icon>attach_money</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="dialog-content">
+        <mat-tab-group>
+            <!-- Tab 1: Resumen -->
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <!-- Summary Cards -->
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <span class="summary-label">Valor Total</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.totalValue) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Total Cotizaciones</span>
+                            <span class="summary-value">{{ data.summary.totalCount }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Valor Promedio</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.averageValue) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown by Status -->
+                    <div class="section">
+                        <h3>Desglose por Estado</h3>
+                        <div class="status-breakdown">
+                            <div *ngFor="let status of ['borrador', 'enEvaluacion', 'validadaTecnica', 'generada', 'negociacion']"
+                                class="status-item">
+                                <div class="status-header">
+                                    <span class="status-name">{{ getStatusLabel(status) }}</span>
+                                    <span class="status-value">{{ formatCurrency(data.breakdown.byStatus[status].value)
+                                        }}</span>
+                                </div>
+                                <div class="status-details">
+                                    <span class="status-count">{{ data.breakdown.byStatus[status].count }}
+                                        cotizaciones</span>
+                                    <span class="status-percentage">{{
+                                        formatPercent(data.breakdown.byStatus[status].percentage) }}</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill"
+                                        [style.width.%]="data.breakdown.byStatus[status].percentage">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insights -->
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 2: Top Cotizaciones -->
+            <mat-tab label="Top Cotizaciones">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Top 10 Cotizaciones por Valor</h3>
+                        <div class="quotations-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Cliente</th>
+                                        <th>Estado</th>
+                                        <th>Valor</th>
+                                        <th>Fecha Creación</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let quot of data.topQuotations; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td><strong>{{ quot.codigo }}</strong></td>
+                                        <td>{{ quot.cliente }}</td>
+                                        <td>
+                                            <span class="badge">{{ getStatusLabel(quot.estado) }}</span>
+                                        </td>
+                                        <td class="value-cell">{{ formatCurrency(quot.valor) }}</td>
+                                        <td>{{ quot.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 3: Histórico -->
+            <mat-tab label="Histórico">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Evolución del Pipeline (Últimas 4 Semanas)</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="historicalChartData" [options]="historicalChartOptions"
+                                [type]="'line'">
+                            </canvas>
+                        </div>
+
+                        <div class="historical-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Período</th>
+                                        <th>Valor</th>
+                                        <th>Cotizaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let period of data.historical">
+                                        <td>{{ period.period }}</td>
+                                        <td class="value-cell">{{ formatCurrency(period.value) }}</td>
+                                        <td>{{ period.count }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 4: Metadata -->
+            <mat-tab label="Información Técnica">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Definición del KPI</h3>
+                        <div class="metadata-card">
+                            <div class="metadata-item">
+                                <mat-icon>info</mat-icon>
+                                <div>
+                                    <strong>Descripción</strong>
+                                    <p>{{ data.metadata.description }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>calculate</mat-icon>
+                                <div>
+                                    <strong>Fórmula de Cálculo</strong>
+                                    <code>{{ data.metadata.calculation }}</code>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>storage</mat-icon>
+                                <div>
+                                    <strong>Fuente de Datos</strong>
+                                    <p>{{ data.metadata.dataSource }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>update</mat-icon>
+                                <div>
+                                    <strong>Última Actualización</strong>
+                                    <p>{{ data.metadata.lastUpdated | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

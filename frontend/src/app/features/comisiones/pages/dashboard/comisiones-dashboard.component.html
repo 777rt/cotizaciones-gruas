@@ -1,0 +1,132 @@
+<div class="page-container">
+    <header class="page-header">
+        <h1>
+            <mat-icon class="title-icon">payments</mat-icon>
+            Mis Comisiones
+        </h1>
+        <p>Transparencia total sobre tu rendimiento y ganancias.</p>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" *ngIf="summary">
+        <div class="kpi-card highlight">
+            <div class="icon-wrapper money">
+                <mat-icon>attach_money</mat-icon>
+            </div>
+            <div class="kpi-content">
+                <h3>Ganado este Mes</h3>
+                <p class="value">{{ summary.acumuladas | currency:'CLP':'symbol-narrow':'1.0-0' }}</p>
+                <small>Cierres Aprobados</small>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="icon-wrapper pending">
+                <mat-icon>hourglass_empty</mat-icon>
+            </div>
+            <div class="kpi-content">
+                <h3>Por Cobrar</h3>
+                <p class="value">{{ summary.pendientes | currency:'CLP':'symbol-narrow':'1.0-0' }}</p>
+                <small>Esperando pago cliente</small>
+            </div>
+        </div>
+
+        <div class="kpi-card goal-card">
+            <div class="kpi-content full-width">
+                <div class="goal-header">
+                    <h3>Meta Mensual</h3>
+                    <span>{{ summary.progreso_meta | number:'1.0-0' }}%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="summary.progreso_meta"></div>
+                </div>
+                <small>Faltan {{ (summary.meta - summary.acumuladas) | currency:'CLP':'symbol-narrow':'1.0-0' }} para el
+                    100%</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculadora Rápida -->
+    <section class="calculator-section">
+        <div class="calc-card">
+            <h3>🧮 Simulador de Ganancia</h3>
+            <div class="calc-inputs">
+                <div class="input-group">
+                    <label>Monto Neto Negocio</label>
+                    <input type="number" [(ngModel)]="simMonto" placeholder="Ej: 5.000.000">
+                </div>
+                <div class="input-group">
+                    <label>Tipo Operación</label>
+                    <select [(ngModel)]="simTipo">
+                        <option value="Arriendo Mensual">Arriendo Mensual (2%)</option>
+                        <option value="Montaje/Desmontaje">Montaje (3%)</option>
+                        <option value="Servicio Técnico">Servicio Técnico (5%)</option>
+                    </select>
+                </div>
+                <button class="btn-calculate" (click)="calculateSim()">Simular</button>
+            </div>
+            <div class="calc-result" *ngIf="simResult !== null">
+                <span>Comisión Estimada:</span>
+                <strong>{{ simResult | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tabla Detalle -->
+    <section class="table-section">
+        <div class="section-header">
+            <h2>Detalle de Operaciones</h2>
+            <div class="actions">
+                <button class="btn-outline">
+                    <mat-icon>download</mat-icon> Exportar PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>N° Cotización</th>
+                        <th>Proyecto / Obra</th>
+                        <th>Tipo</th>
+                        <th>Monto Base</th>
+                        <th>%</th>
+                        <th>Comisión</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let com of comisiones">
+                        <td>{{ com.fecha_generacion | date:'dd/MM/yyyy' }}</td>
+                        <td>
+                            <a href="javascript:void(0)" class="link-cot">{{ com.cotizacion?.codigo || 'N/A' }}</a>
+                        </td>
+                        <td>{{ com.cuenta?.nombreProyecto || 'N/A' }}</td>
+                        <td>{{ com.tipo_operacion }}</td>
+                        <td>{{ com.monto_base | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+                        <td>{{ com.porcentaje_comision }}%</td>
+                        <td class="font-bold">{{ com.monto_comision | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+                        <td>
+                            <span class="status-badge" [ngClass]="com.estado_pago">
+                                {{ com.estado_pago | titlecase }}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn-icon" title="Reportar Incidencia">⚠️</button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="comisiones.length === 0">
+                        <td colspan="9" class="text-center">
+                            <mat-icon
+                                style="font-size: 48px; height: 48px; width: 48px; opacity: 0.5; margin-bottom: 10px;">receipt_long</mat-icon>
+                            <p>No hay comisiones registradas este periodo.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

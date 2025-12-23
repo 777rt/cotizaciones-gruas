@@ -1,12 +1,19 @@
-<div class="pipeline-container">
+<div class="dashboard-container">
 
-    <header class="pipeline-header">
-        <div class="header-title">
-            <h1><mat-icon>view_kanban</mat-icon> Pipeline de Oportunidades</h1>
-            <p>Gestión visual del ciclo de venta de grúas torre</p>
+    <header class="dashboard-header">
+        <div class="header-left">
+            <h1>
+                <span class="icon-box purple">
+                    <mat-icon>view_kanban</mat-icon>
+                </span>
+                Pipeline de Oportunidades
+            </h1>
+            <p>
+                Gestión visual del ciclo de venta de grúas torre.
+            </p>
         </div>
         <div class="header-actions">
-            <!-- MUESTRA DE KPIs ESTRATÉGICOS -->
+            <!-- KPIs ESTRATÉGICOS -->
             <div class="stats-summary">
                 <div class="stat-item" matTooltip="Valor Promedio de Contrato">
                     <span class="label">Ticket Medio</span>
@@ -22,7 +29,7 @@
                 </div>
             </div>
 
-            <button mat-flat-button color="primary" class="add-btn" (click)="createOpportunity()">
+            <button class="btn-primary" (click)="createOpportunity()">
                 <mat-icon>add</mat-icon> Nueva Oportunidad
             </button>
         </div>

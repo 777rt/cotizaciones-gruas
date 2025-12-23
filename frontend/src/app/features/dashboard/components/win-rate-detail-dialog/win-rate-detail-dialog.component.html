@@ -1,0 +1,262 @@
+<div class="dialog-container">
+    <!-- Header -->
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box green">
+                <mat-icon>percent</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="dialog-content">
+        <mat-tab-group>
+            <!-- Tab 1: Resumen -->
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <!-- Summary Cards -->
+                    <div class="summary-grid">
+                        <div class="summary-card win">
+                            <span class="summary-label">Win Rate</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.winRate) }}</span>
+                            <div class="trend-badge" [ngClass]="getTrendClass(data.summary.trend)">
+                                <mat-icon>{{ getTrendIcon(data.summary.trend) }}</mat-icon>
+                                {{ getTrendLabel(data.summary.trend) }}
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Cotizaciones Ganadas</span>
+                            <span class="summary-value">{{ data.summary.totalGanadas }}</span>
+                            <span class="summary-detail">{{ formatCurrency(data.summary.valorGanado) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Cotizaciones Perdidas</span>
+                            <span class="summary-value">{{ data.summary.totalPerdidas }}</span>
+                            <span class="summary-detail">{{ formatCurrency(data.summary.valorPerdido) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Conversion Funnel -->
+                    <div class="section">
+                        <h3>Embudo de Conversión</h3>
+                        <div class="funnel-container">
+                            <div class="funnel-item">
+                                <div class="funnel-label">Total Cotizaciones</div>
+                                <div class="funnel-value">{{ data.conversionFunnel.total }}</div>
+                                <div class="funnel-bar" style="width: 100%"></div>
+                            </div>
+                            <div class="funnel-item">
+                                <div class="funnel-label">En Proceso</div>
+                                <div class="funnel-value">{{ data.conversionFunnel.enProceso }}</div>
+                                <div class="funnel-bar"
+                                    [style.width.%]="(data.conversionFunnel.enProceso / data.conversionFunnel.total) * 100">
+                                </div>
+                            </div>
+                            <div class="funnel-item">
+                                <div class="funnel-label">Cerradas</div>
+                                <div class="funnel-value">{{ data.conversionFunnel.cerradas }}</div>
+                                <div class="funnel-bar"
+                                    [style.width.%]="(data.conversionFunnel.cerradas / data.conversionFunnel.total) * 100">
+                                </div>
+                            </div>
+                            <div class="funnel-item success">
+                                <div class="funnel-label">Ganadas</div>
+                                <div class="funnel-value">{{ data.conversionFunnel.ganadas }}</div>
+                                <div class="funnel-bar"
+                                    [style.width.%]="(data.conversionFunnel.ganadas / data.conversionFunnel.total) * 100">
+                                </div>
+                            </div>
+                            <div class="funnel-item error">
+                                <div class="funnel-label">Perdidas</div>
+                                <div class="funnel-value">{{ data.conversionFunnel.perdidas }}</div>
+                                <div class="funnel-bar"
+                                    [style.width.%]="(data.conversionFunnel.perdidas / data.conversionFunnel.total) * 100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insights -->
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 2: Victorias -->
+            <mat-tab label="Victorias">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Top 10 Cotizaciones Ganadas</h3>
+                        <div class="quotations-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Cliente</th>
+                                        <th>Valor</th>
+                                        <th>Fecha Creación</th>
+                                        <th>Fecha Aprobación</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let win of data.breakdown.topWins; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td><strong>{{ win.codigo }}</strong></td>
+                                        <td>{{ win.cliente }}</td>
+                                        <td class="value-cell success">{{ formatCurrency(win.valor) }}</td>
+                                        <td>{{ win.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+                                        <td>{{ win.fechaAprobacion | date:'dd/MM/yyyy' }}</td>
+                                    </tr>
+                                    <tr *ngIf="data.breakdown.topWins.length === 0">
+                                        <td colspan="6" class="empty-state">No hay cotizaciones ganadas aún</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 3: Pérdidas -->
+            <mat-tab label="Pérdidas">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Top 10 Cotizaciones Perdidas</h3>
+                        <div class="quotations-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Cliente</th>
+                                        <th>Valor</th>
+                                        <th>Fecha Creación</th>
+                                        <th>Fecha Rechazo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let loss of data.breakdown.topLosses; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td><strong>{{ loss.codigo }}</strong></td>
+                                        <td>{{ loss.cliente }}</td>
+                                        <td class="value-cell error">{{ formatCurrency(loss.valor) }}</td>
+                                        <td>{{ loss.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+                                        <td>{{ loss.fechaRechazo | date:'dd/MM/yyyy' }}</td>
+                                    </tr>
+                                    <tr *ngIf="data.breakdown.topLosses.length === 0">
+                                        <td colspan="6" class="empty-state">No hay cotizaciones perdidas</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Loss Reasons Chart -->
+                    <div class="section">
+                        <h3>Razones de Pérdida</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="lossReasonsChartData" [options]="lossReasonsChartOptions"
+                                [type]="'doughnut'">
+                            </canvas>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 4: Histórico -->
+            <mat-tab label="Histórico">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Evolución del Win Rate (Últimos 6 Meses)</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="historicalChartData" [options]="historicalChartOptions"
+                                [type]="'line'">
+                            </canvas>
+                        </div>
+
+                        <div class="historical-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mes</th>
+                                        <th>Ganadas</th>
+                                        <th>Perdidas</th>
+                                        <th>Total</th>
+                                        <th>Win Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let period of data.historical">
+                                        <td>{{ period.month }}</td>
+                                        <td class="success">{{ period.ganadas }}</td>
+                                        <td class="error">{{ period.perdidas }}</td>
+                                        <td>{{ period.total }}</td>
+                                        <td class="value-cell">{{ formatPercent(period.winRate) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 5: Información Técnica -->
+            <mat-tab label="Información Técnica">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Definición del KPI</h3>
+                        <div class="metadata-card">
+                            <div class="metadata-item">
+                                <mat-icon>info</mat-icon>
+                                <div>
+                                    <strong>Descripción</strong>
+                                    <p>{{ data.metadata.description }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>calculate</mat-icon>
+                                <div>
+                                    <strong>Fórmula de Cálculo</strong>
+                                    <code>{{ data.metadata.calculation }}</code>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>storage</mat-icon>
+                                <div>
+                                    <strong>Fuente de Datos</strong>
+                                    <p>{{ data.metadata.dataSource }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>update</mat-icon>
+                                <div>
+                                    <strong>Última Actualización</strong>
+                                    <p>{{ data.metadata.lastUpdated | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

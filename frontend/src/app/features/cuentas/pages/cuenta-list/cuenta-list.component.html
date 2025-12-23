@@ -1,39 +1,80 @@
-<div class="cuentas-container">
+<div class="page-container">
     <header class="page-header">
-        <div class="header-left">
-            <div class="header-content">
-                <h1>🏗️ Gestión de Cuentas (Obras)</h1>
-                <p>Administra los proyectos y obras de tus clientes</p>
-            </div>
+        <div class="header-content">
+            <h1>
+                <mat-icon class="text-slate-800">business_center</mat-icon>
+                Gestión de Cuentas (Obras)
+            </h1>
+            <p>Administra los proyectos, obras y relaciones comerciales con tus clientes.</p>
         </div>
         <button class="btn-primary" (click)="createCuenta()">
-            <mat-icon>add_business</mat-icon> Nueva Cuenta
+            <mat-icon>add</mat-icon> Nueva Cuenta
         </button>
     </header>
 
-    <!-- Filters -->
-    <section class="filters-section">
-        <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" placeholder="Buscar por proyecto, cliente o dirección..." [(ngModel)]="searchTerm"
-                (input)="onSearch()" />
+    <!-- KPI / Stats Grid (Mockup Data for Visuals) -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon indigo">
+                <mat-icon>domain</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ cuentas.length }}</h3>
+                <p>Cuentas Totales</p>
+            </div>
         </div>
-    </section>
-
-    <!-- Loading -->
-    <div *ngIf="loading" class="loading-state">
-        <div class="spinner"></div>
-        <p>Cargando cuentas...</p>
+        <div class="stat-card">
+            <div class="stat-icon emerald">
+                <mat-icon>check_circle</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ getActiveCount() }}</h3>
+                <p>Obras Activas</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon amber">
+                <mat-icon>pending_actions</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>5</h3>
+                <p>Cotizaciones Pendientes</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <mat-icon>trending_up</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>98%</h3>
+                <p>Cumplimiento SLA</p>
+            </div>
+        </div>
     </div>
 
-    <!-- Table -->
-    <section class="cuentas-table" *ngIf="!loading">
+    <!-- Filters Bar -->
+    <section class="filters-bar">
+        <div class="search-input-wrapper">
+            <mat-icon>search</mat-icon>
+            <input type="text" placeholder="Buscar por proyecto, cliente, RUT o dirección..." [(ngModel)]="searchTerm"
+                (input)="onSearch()" />
+        </div>
+        <!-- Add more filters here if needed: Status Dropdown, Date Range, etc. -->
+    </section>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Sincronizando cuentas...</p>
+    </div>
+
+    <!-- Data Table -->
+    <section class="table-card" *ngIf="!loading">
         <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Proyecto</th>
+                        <th>Proyecto / Obra</th>
                         <th>Cliente Asociado</th>
                         <th>Ubicación</th>
                         <th>Ejecutivo</th>
@@ -43,49 +84,51 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let cuenta of filteredCuentas">
-                        <td>#{{ cuenta.id }}</td>
                         <td>
-                            <div class="project-name">
-                                <strong>{{ cuenta.nombreProyecto }}</strong>
-                                <small>{{ cuenta.contactoAdminNombre ? 'Admin: ' + cuenta.contactoAdminNombre : 'Sin
-                                    contacto' }}</small>
+                            <div class="project-info">{{ cuenta.nombreProyecto }}</div>
+                            <span class="project-sub">ID: #{{ cuenta.id }} • {{ cuenta.contactoAdminNombre || 'Sin
+                                contacto' }}</span>
+                        </td>
+                        <td>
+                            <div class="client-info">
+                                <span>{{ cuenta.cliente?.razonSocial || 'Cliente Excluido' }}</span>
+                                <span class="client-rut">{{ cuenta.cliente?.rut || 'Sin RUT' }}</span>
                             </div>
                         </td>
                         <td>
-                            {{ cuenta.cliente?.razonSocial || 'Cliente Eliminado' }}
-                            <br><small class="text-muted">{{ cuenta.cliente?.rut }}</small>
-                        </td>
-                        <td>
-                            <div class="location-info">
-                                <span>📍 {{ cuenta.direccionObra }}</span>
+                            <div class="location-badge">
+                                <mat-icon>place</mat-icon> {{ cuenta.direccionObra || 'N/A' }}
                             </div>
                         </td>
                         <td>
                             {{ cuenta.ejecutivo?.nombre || 'Sin asignar' }}
                         </td>
                         <td>
-                            <span [class]="'status-badge ' + cuenta.estadoComercial">
-                                {{ cuenta.estadoComercial | uppercase }}
+                            <span class="status-pill" [ngClass]="cuenta.estadoComercial.toLowerCase() || 'pendiente'">
+                                {{ cuenta.estadoComercial || 'PENDIENTE' }}
                             </span>
                         </td>
                         <td>
-                            <div class="actions-wrapper">
-                                <button class="btn-icon btn-view" (click)="viewHistory(cuenta.id)"
-                                    title="Ver Cotizaciones">
+                            <div class="actions-cell">
+                                <button class="btn-icon" (click)="viewHistory(cuenta.id)" title="Ver Historial">
                                     <mat-icon>history</mat-icon>
                                 </button>
-                                <button class="btn-icon btn-edit" (click)="editCuenta(cuenta.id)" title="Editar Ficha">
-                                    <mat-icon>edit_note</mat-icon>
+                                <button class="btn-icon edit" (click)="editCuenta(cuenta.id)" title="Editar">
+                                    <mat-icon>edit</mat-icon>
                                 </button>
-                                <button class="btn-icon btn-delete" (click)="deleteCuenta(cuenta)" title="Eliminar">
-                                    <mat-icon>delete</mat-icon>
+                                <button class="btn-icon delete" (click)="deleteCuenta(cuenta)" title="Eliminar">
+                                    <mat-icon>delete_outline</mat-icon>
                                 </button>
                             </div>
                         </td>
                     </tr>
+
+                    <!-- Empty State -->
                     <tr *ngIf="filteredCuentas.length === 0">
-                        <td colspan="7" class="empty-state">
-                            No se encontraron cuentas activas.
+                        <td colspan="6" class="empty-state">
+                            <mat-icon
+                                style="font-size: 48px; height: 48px; width: 48px; opacity: 0.5; margin-bottom: 10px;">folder_off</mat-icon>
+                            <p>No se encontraron cuentas con los criterios de búsqueda.</p>
                         </td>
                     </tr>
                 </tbody>

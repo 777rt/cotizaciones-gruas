@@ -1,11 +1,19 @@
-<div class="form-container">
-    <div class="form-header">
+<div class="dashboard-container">
+    <div class="dashboard-header">
         <div class="header-left">
-            <h1>{{ isEditMode ? 'Editar Cotización' : 'Nueva Cotización' }}</h1>
-            <span *ngIf="isEditMode"
-                style="margin-left: 10px; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; border: 1px solid #bae6fd;">
-                Versión V{{ currentVersion }}
-            </span>
+            <h1>
+                <span class="icon-box indigo">
+                    <mat-icon>edit_note</mat-icon>
+                </span>
+                {{ isEditMode ? 'Editar Cotización' : 'Nueva Cotización' }}
+                <span *ngIf="isEditMode"
+                    style="margin-left: 10px; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 12px; font-size: 0.6em; border: 1px solid #bae6fd;">
+                    Versión V{{ currentVersion }}
+                </span>
+            </h1>
+            <p>
+                Configure todos los detalles técnicos, comerciales y logísticos de la cotización.
+            </p>
         </div>
 
         <div class="header-actions" style="display: flex; gap: 10px;" *ngIf="isEditMode">
@@ -21,13 +29,11 @@
                 </select>
             </div>
 
-            <button type="button" class="btn btn-secondary" (click)="crearNuevaVersion()"
-                style="background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1;">
+            <button type="button" class="btn-secondary" (click)="crearNuevaVersion()">
                 <mat-icon>content_copy</mat-icon> Nueva Versión
             </button>
 
-            <button type="button" class="btn btn-primary" (click)="generarPropuestaPDF()"
-                style="background: #4f46e5; color: white; border: none; box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);">
+            <button type="button" class="btn-primary" (click)="generarPropuestaPDF()">
                 <mat-icon>picture_as_pdf</mat-icon> Propuesta PDF
             </button>
         </div>

@@ -2,8 +2,8 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } f
 import { ContactsService } from './contacts.service';
 import { CreateContactDto, UpdateContactDto } from './dto/create-contact.dto';
 import { CreateInteractionDto } from './dto/create-interaction.dto';
-import { GetUser } from '../../auth/decorators/get-user.decorator';
-import { User } from '../../users/user.entity';
+import { GetUser } from '../auth/decorators/get-user.decorator';
+import { User } from '../users/user.entity';
 
 @Controller('contacts')
 export class ContactsController {

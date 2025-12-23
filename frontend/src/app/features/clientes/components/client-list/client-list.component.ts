@@ -6,7 +6,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { ClientsService, Client } from '../../services/clients.service';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatMenuModule } from '@angular/material/menu';
-import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.component';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -28,255 +27,10 @@ import { AuthService } from '../../../../auth/services/auth.service';
         MatInputModule,
         MatSortModule,
         MatPaginatorModule,
-        MatMenuModule,
-        SidebarComponent
+        MatMenuModule
     ],
-    template: `
-    <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
-    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
-
-    <div class="main-content-wrapper">
-        <div class="clients-container">
-        <header class="page-header">
-            <div class="header-left">
-                <button class="menu-toggle-btn" (click)="toggleSidebar()" title="Menú">
-                    <mat-icon>menu</mat-icon>
-                </button>
-                <div class="header-content">
-                    <h1>🏢 Gestión de Clientes</h1>
-                    <p>Administra la cartera de clientes</p>
-                </div>
-            </div>
-            <button class="btn-primary" routerLink="/clientes/crear" *ngIf="canEdit">
-                <mat-icon>business</mat-icon> Nuevo Cliente
-            </button>
-        </header>
-
-        <!-- Filters -->
-        <section class="filters-section">
-            <div class="search-box">
-                <span class="search-icon">🔍</span>
-                <input type="text" 
-                       placeholder="Buscar por nombre, RUT o razón social..." 
-                       [(ngModel)]="searchTerm"
-                       (input)="onSearch()" />
-            </div>
-        </section>
-
-        <!-- Loading -->
-        <div *ngIf="loading" class="loading-state">
-            <div class="spinner"></div>
-            <p>Cargando clientes...</p>
-        </div>
-
-        <!-- Table -->
-        <section class="clients-table" *ngIf="!loading">
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>RUT</th>
-                            <th>Nombre Fantasía</th>
-                            <th>Razón Social</th>
-                            <th>Contacto</th>
-                            <th>Creado por</th>
-                            <th>Creado el</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let client of clients">
-                            <td>{{ client.rut | rutFormat }}</td>
-                            <td>
-                                <div class="client-name">
-                                    <strong>{{ client.nombreFantasia }}</strong>
-                                    <small>{{ client.ciudad || 'Sin ciudad' }}</small>
-                                </div>
-                            </td>
-                            <td>{{ client.razonSocial }}</td>
-                            <td>
-                                <div class="contact-info">
-                                    <span>{{ client.contactoNombre || '-' }}</span>
-                                    <small>{{ client.contactoEmail || '-' }}</small>
-                                </div>
-                            </td>
-                            <td>
-                                <ng-container *ngIf="client.creadoPor; else noUser">
-                                    {{ client.creadoPor?.nombre }} {{ client.creadoPor?.apellido }}
-                                </ng-container>
-                                <ng-template #noUser>—</ng-template>
-                            </td>
-                            <td>{{ client.createdAt | date:'dd-MM-yyyy HH:mm' }}</td>
-                            <td>
-                                <span [class]="'status-badge ' + client.estado">
-                                    {{ client.estado | titlecase }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="actions-wrapper">
-                                    <!-- Quick Actions Dropdown -->
-                                    <!-- Direct Actions Buttons -->
-                                    <div class="actions-wrapper">
-                                        <button class="btn-icon btn-delete" (click)="deleteClient(client)" *ngIf="canDelete" title="Eliminar Cliente">
-                                            <mat-icon>delete_forever</mat-icon>
-                                        </button>
-                                        
-                                        <button class="btn-icon btn-view" (click)="viewTransactions(client)" title="Ver Transacciones">
-                                            <mat-icon>visibility</mat-icon>
-                                        </button>
-
-                                        <button class="btn-icon btn-edit" (click)="viewProfile(client)" *ngIf="canEdit" title="Editar Perfil">
-                                            <mat-icon>edit</mat-icon>
-                                        </button>
-
-                                        <button class="btn-icon btn-email" (click)="contactClient(client)" 
-                                                [disabled]="!client.contactoEmail && !client.email" 
-                                                title="Contactar">
-                                            <mat-icon>email</mat-icon>
-                                        </button>
-
-                                        <button class="btn-icon btn-status" (click)="toggleAccountStatus(client)"
-                                                *ngIf="canEdit"
-                                                [title]="client.estado === 'activo' ? 'Desactivar' : 'Activar'"
-                                                [class.active]="client.estado === 'activo'">
-                                            <mat-icon>{{ client.estado === 'activo' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-                                        </button>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination -->
-            <div class="pagination" *ngIf="total > limit">
-                <button class="page-btn" [disabled]="page === 1" (click)="changePage(page - 1)">Anterior</button>
-                <span>Página {{ page }} de {{ totalPages }}</span>
-                <button class="page-btn" [disabled]="page === totalPages" (click)="changePage(page + 1)">Siguiente</button>
-            </div>
-        </section>
-    </div>
-    `,
-    styles: [`
-        /* Layout System */
-        .main-content-wrapper {
-            width: 100%;
-            min-height: 100vh;
-            padding: 24px;
-            box-sizing: border-box;
-            background: var(--bg-light, #f3f4f6);
-            transition: margin-left 0.3s ease;
-        }
-
-        /* DESKTOP (>= 1024px) */
-        @media (min-width: 1024px) {
-            .main-content-wrapper {
-                margin-left: 280px !important;
-                width: calc(100% - 280px) !important;
-            }
-            .sidebar-backdrop { display: none !important; }
-            .menu-toggle-btn { display: none !important; }
-        }
-
-        /* MOBILE (< 1024px) */
-        @media (max-width: 1023px) {
-            .main-content-wrapper.sidebar-open { margin-left: 0; }
-            
-            .sidebar-backdrop {
-                display: block;
-                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-                background: rgba(0, 0, 0, 0.5); z-index: 998;
-            }
-
-            .menu-toggle-btn {
-                display: flex !important;
-                background: var(--primary); color: white; border: none;
-                width: 44px; height: 44px; border-radius: 8px; cursor: pointer;
-                align-items: center; justify-content: center; margin-right: 12px;
-            }
-        }
-
-        /* Menu Toggle Genérico */
-        .menu-toggle-btn {
-             display: none; 
-        }
-
-        .header-left { display: flex; align-items: center; }
-        
-        /* Main Container */
-        .clients-container { max-width: 1400px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-
-        /* Header */
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
-        .header-content h1 { font-size: 28px; font-weight: 700; color: var(--text-dark); margin: 0 0 4px 0; }
-        .header-content p { color: var(--text-muted); margin: 0; font-size: 14px; }
-
-        /* Primary Button */
-        .btn-primary {
-            background: var(--primary); color: var(--text-light); border: none;
-            padding: 12px 24px; border-radius: var(--radius-md, 8px);
-            font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;
-            transition: all 0.2s; text-decoration: none;
-        }
-        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 6px rgba(71, 101, 162, 0.3); }
-        .btn-primary mat-icon { font-size: 20px; width: 20px; height: 20px; }
-
-        /* Filters */
-        .filters-section { background: var(--bg-white); padding: 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
-        .search-box { position: relative; display: flex; align-items: center; }
-        .search-icon { position: absolute; left: 16px; font-size: 18px; color: var(--text-muted); }
-        .search-box input { width: 100%; padding: 12px 16px 12px 44px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; background: var(--bg-white); }
-        .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(71, 101, 162, 0.15); }
-
-        /* Table */
-        .clients-table { background: var(--bg-white); border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); overflow: visible; }
-        .table-responsive { overflow-x: auto; overflow-y: visible; }
-        table { width: 100%; border-collapse: collapse; }
-        thead { background: var(--bg-light); }
-        th { text-align: left; padding: 12px 24px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
-        td { padding: 16px 24px; border-top: 1px solid var(--border-light); font-size: 14px; color: var(--text-secondary); vertical-align: middle; position: relative; }
-
-        .client-name { display: flex; flex-direction: column; }
-        .client-name strong { color: var(--text-dark); font-weight: 600; }
-        .client-name small { color: var(--text-muted); font-size: 12px; }
-        .contact-info { display: flex; flex-direction: column; }
-        .contact-info small { color: var(--text-muted); font-size: 12px; }
-
-        /* Status badges */
-        .status-badge { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; }
-        .status-badge.activo { background: var(--success-light); color: var(--success); }
-        .status-badge.inactivo { background: var(--danger-light); color: var(--danger); }
-        .status-badge.bloqueado { background: var(--bg-light); color: var(--text-muted); }
-
-        /* Action Buttons */
-        .actions-wrapper { display: flex; gap: 4px; justify-content: flex-start; }
-        .btn-icon {
-            background: none; border: none; cursor: pointer; padding: 6px; border-radius: 6px;
-            transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;
-        }
-        .btn-icon:hover { background-color: rgba(0,0,0,0.05); transform: translateY(-1px); }
-        .btn-icon mat-icon { font-size: 20px; width: 20px; height: 20px; color: #64748b; }
-
-        .btn-view mat-icon { color: #3b82f6; } /* Azul para Ver/Transacciones */
-        .btn-edit mat-icon { color: #6366f1; } /* Indigo para Editar */
-        .btn-status mat-icon { color: #94a3b8; }
-        .btn-status.active mat-icon { color: #10b981; } /* Verde para Activo */
-        .btn-delete mat-icon { color: #ef4444; } /* Rojo para Eliminar */
-        .btn-email mat-icon { color: #f59e0b; } /* Ambar para Email */
-
-
-        .divider { height: 1px; background: var(--border-light); margin: 4px 0; width: 100%; }
-
-        /* Pagination & Loading */
-        .pagination { display: flex; justify-content: center; link-items: center; gap: 16px; padding: 20px; border-top: 1px solid var(--border-light); }
-        .loading-state { display: flex; flex-direction: column; align-items: center; padding: 80px 0; color: var(--text-muted); }
-        .spinner { width: 40px; height: 40px; border: 4px solid var(--border-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
-        
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-`]
+    templateUrl: './client-list.component.html',
+    styleUrls: ['./client-list.component.css']
 })
 export class ClientListComponent implements OnInit {
     clients: Client[] = [];
@@ -494,5 +248,13 @@ export class ClientListComponent implements OnInit {
     get totalPages(): number {
         const perPage = this.limit > 0 ? this.limit : 1;
         return Math.ceil(this.total / perPage);
+    }
+
+    getActiveCount(): number {
+        return this.clients.filter(c => c.estado === 'activo').length;
+    }
+
+    getInactiveCount(): number {
+        return this.clients.filter(c => c.estado === 'inactivo' || c.estado === 'bloqueado').length;
     }
 }

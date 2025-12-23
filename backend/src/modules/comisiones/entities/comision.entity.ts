@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { User } from '../../users/user.entity';
-import { Cotizacion } from '../../cotizaciones/entities/cotizacion.entity';
+import { Cotizacion } from '../../../cotizaciones/entities/cotizacion.entity';
 import { Cuenta } from '../../cuentas/entities/cuenta.entity';
 
 export enum TipoOperacion {

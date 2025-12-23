@@ -1,0 +1,124 @@
+<div class="page-container">
+    <header class="page-header">
+        <div class="header-content">
+            <h1>
+                <mat-icon class="title-icon">contacts</mat-icon>
+                Directorio de Contactos
+            </h1>
+            <p>Gestiona los roles clave de tus obras y clientes.</p>
+        </div>
+        <button class="btn-primary" routerLink="/comercial/contactos/nuevo">
+            <mat-icon>person_add</mat-icon> Nuevo Contacto
+        </button>
+    </header>
+
+    <!-- KPI / Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon indigo">
+                <mat-icon>badge</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ contacts.length }}</h3>
+                <p>Total Contactos</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon emerald">
+                <mat-icon>engineering</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ getCountByRole('Jefe') }}</h3>
+                <p>Jefes de Terreno</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon amber">
+                <mat-icon>admin_panel_settings</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ getCountByRole('Administrador') }}</h3>
+                <p>Administradores</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <mat-icon>verified_user</mat-icon>
+            </div>
+            <div class="stat-content">
+                <h3>{{ getCountByRole('Prevencion') }}</h3>
+                <p>Prevención de Riesgos</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <section class="filters-bar">
+        <div class="search-input-wrapper">
+            <mat-icon>search</mat-icon>
+            <input type="text" placeholder="Buscar por nombre, cargo, empresa o proyecto..." [(ngModel)]="searchTerm"
+                (input)="filterContacts()" />
+        </div>
+    </section>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Cargando contactos...</p>
+    </div>
+
+    <!-- Contacts Grid -->
+    <div class="contacts-grid" *ngIf="!loading">
+        <div class="contact-card" *ngFor="let contact of filteredContacts">
+            <div class="card-header-actions">
+                <span class="role-badge" [ngClass]="getRoleClass(contact.cargo)">{{ contact.cargo }}</span>
+                <button class="btn-icon-light" [routerLink]="['/comercial/contactos/editar', contact.id]">
+                    <mat-icon>edit</mat-icon>
+                </button>
+            </div>
+
+            <div class="contact-avatar">
+                {{ getInitials(contact.nombre, contact.apellido) }}
+            </div>
+
+            <div class="contact-info">
+                <h3>{{ contact.nombre }} {{ contact.apellido }}</h3>
+                <p class="company" *ngIf="contact.cliente">
+                    <mat-icon>business</mat-icon> {{ contact.cliente.razonSocial || 'Sin Empresa' }}
+                </p>
+
+                <div class="contact-methods">
+                    <a [href]="getWhatsappLink(contact.telefono)" target="_blank" class="method-btn whatsapp"
+                        *ngIf="contact.telefono" title="Abrir WhatsApp">
+                        <mat-icon>chat</mat-icon> WhatsApp
+                    </a>
+                    <a [href]="'mailto:' + contact.email" class="method-btn email" *ngIf="contact.email"
+                        title="Enviar Correo">
+                        <mat-icon>email</mat-icon>
+                    </a>
+                    <a [href]="'tel:' + contact.telefono" class="method-btn phone" *ngIf="contact.telefono"
+                        title="Llamar">
+                        <mat-icon>call</mat-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="active-projects" *ngIf="contact.cuentas && contact.cuentas.length > 0">
+                <small>Proyectos Activos:</small>
+                <div class="project-tags">
+                    <span class="project-tag" *ngFor="let c of contact.cuentas | slice:0:2">
+                        {{ c.nombreProyecto }}
+                    </span>
+                    <span class="more-tag" *ngIf="contact.cuentas.length > 2">+{{ contact.cuentas.length - 2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredContacts.length === 0" class="empty-state" style="grid-column: 1 / -1;">
+            <mat-icon
+                style="font-size: 48px; height: 48px; width: 48px; opacity: 0.5; margin-bottom: 10px;">person_off</mat-icon>
+            <p>No se encontraron contactos con los criterios de búsqueda.</p>
+        </div>
+    </div>
+</div>

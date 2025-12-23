@@ -54,7 +54,7 @@ export class Contact {
 
     // Relaciones
 
-    @ManyToOne(() => Client, client => client.contactos, { onDelete: 'CASCADE' })
+    @ManyToOne(() => Client, { onDelete: 'CASCADE' })
     cliente: Client;
 
     @ManyToMany(() => Cuenta)

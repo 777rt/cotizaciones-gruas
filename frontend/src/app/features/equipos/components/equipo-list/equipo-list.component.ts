@@ -35,8 +35,8 @@ import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.
                 </div>
             </div>
             <div class="header-actions">
-                <button class="btn-secondary" (click)="navigateTo('/equipos/disponibilidad')">
-                    <mat-icon>map</mat-icon> Disponibilidad y Ubicación
+                <button class="btn-secondary" (click)="navigateToAvailability()">
+                    <mat-icon>calendar_month</mat-icon> Ver Disponibilidad
                 </button>
                 <button class="btn-primary" (click)="navigateTo('/equipos/crear')">
                     <mat-icon>add</mat-icon> Nuevo Equipo
@@ -753,6 +753,14 @@ export class EquipoListComponent implements OnInit {
 
   navigateTo(path: string): void {
     this.router.navigate([path]);
+  }
+
+  navigateToAvailability(): void {
+    if (this.isCommercial) {
+      this.router.navigate(['/comercial/calendario-flota']);
+    } else {
+      this.router.navigate(['/equipos/disponibilidad']);
+    }
   }
 
   logout(): void {

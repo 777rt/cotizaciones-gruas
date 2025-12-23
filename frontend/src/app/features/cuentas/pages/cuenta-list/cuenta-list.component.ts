@@ -100,4 +100,9 @@ export class CuentaListComponent implements OnInit {
             this.cuentasService.delete(cuenta.id).subscribe(() => this.loadCuentas());
         }
     }
+
+    getActiveCount(): number {
+        if (!this.cuentas) return 0;
+        return this.cuentas.filter(c => c.estadoComercial?.toLowerCase() === 'activo').length;
+    }
 }

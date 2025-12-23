@@ -1,65 +1,69 @@
 /* =========================================
    PIPELINE CONTAINER & LAYOUT
    ========================================= */
-.pipeline-container {
+:host {
+    display: block;
+    background-color: #f8fafc;
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+}
+
+.dashboard-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px;
     height: calc(100vh - 80px);
-    /* Adjusted for layout header */
     display: flex;
     flex-direction: column;
-    padding: 1.5rem;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-light, #f3f4f6);
     box-sizing: border-box;
 }
 
 /* =========================================
    HEADER SECTION
    ========================================= */
-.pipeline-header {
+.dashboard-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1.5rem;
+    margin-bottom: 40px;
     flex-shrink: 0;
-    background: white;
-    padding: 1rem 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e5e7eb;
 }
 
-.header-title h1 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-dark, #111);
+.header-left h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
     display: flex;
     align-items: center;
     gap: 12px;
     margin: 0;
-    line-height: 1;
 }
 
-.header-title h1 mat-icon {
-    color: var(--primary, #4765A2);
-    width: 28px;
-    height: 28px;
-    font-size: 28px;
+.icon-box {
+    padding: 8px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.header-title p {
-    color: var(--text-muted, #6b7280);
-    margin: 6px 0 0 40px;
-    /* Aligned with text start */
-    font-size: 0.875rem;
+.icon-box.purple {
+    background-color: #f3e8ff;
+    color: #8b5cf6;
+}
+
+.header-left p {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 16px;
+    max-width: 600px;
 }
 
 .header-actions {
     display: flex;
-    align-items: center;
     gap: 24px;
+    align-items: center;
 }
 
 /* KPIs Header */
@@ -79,7 +83,7 @@
 
 .stat-item .label {
     font-size: 0.7rem;
-    color: var(--text-muted, #85878B);
+    color: #64748b;
     text-transform: uppercase;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -89,7 +93,7 @@
 .stat-item .value {
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--primary-dark, #395182);
+    color: #0f172a;
     line-height: 1;
 }
 
@@ -97,21 +101,33 @@
     color: #dc2626;
 }
 
-.add-btn {
-    background-color: var(--primary, #4765A2) !important;
-    color: white !important;
+/* Buttons */
+button {
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+    outline: none;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+    padding: 10px 20px;
     border-radius: 8px;
-    height: 44px;
-    padding: 0 20px;
-    font-weight: 600;
-    box-shadow: 0 2px 5px rgba(71, 101, 162, 0.25);
+    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 8px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    transition: all 0.2s;
 }
 
-.add-btn mat-icon {
-    margin-right: 0;
+.btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.btn-primary mat-icon {
     font-size: 20px;
     width: 20px;
     height: 20px;
