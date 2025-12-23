@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { Equipo } from './equipo.entity';
+import { CatalogoFalla } from '../../maintenance/entities/catalogo-falla.entity';
 
 export enum TipoMantenimiento {
     PREVENTIVO = 'PREVENTIVO',
@@ -26,6 +27,13 @@ export class EquipoMantenimiento {
     @ManyToOne(() => Equipo, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'equipo_id' })
     equipo: Equipo;
+
+    @Column({ name: 'catalogo_falla_id', nullable: true })
+    catalogoFallaId: number;
+
+    @ManyToOne(() => CatalogoFalla)
+    @JoinColumn({ name: 'catalogo_falla_id' })
+    catalogoFalla: CatalogoFalla;
 
     @Column({ length: 200 })
     titulo: string;

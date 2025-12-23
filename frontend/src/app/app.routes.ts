@@ -119,6 +119,28 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         data: { roles: ['administrador'] }
     },
+    // --- MÓDULO DE INVENTARIO (ADMINISTRACIÓN) ---
+    {
+        path: 'admin/inventory',
+        loadComponent: () => import('./features/inventory/layouts/inventory-admin-layout.component').then(m => m.InventoryAdminLayoutComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador'] }, // STRICT ROLE SEPARATION
+        children: [
+            {
+                path: '',
+                redirectTo: 'dashboard',
+                pathMatch: 'full'
+            },
+            {
+                path: 'dashboard',
+                loadComponent: () => import('./features/inventory/pages/inventory-dashboard.component').then(m => m.InventoryDashboardComponent)
+            },
+            // Placeholders for future routes, redirect to dashboard for now
+            { path: 'stock', redirectTo: 'dashboard' },
+            { path: 'movements', redirectTo: 'dashboard' },
+            { path: 'locations', redirectTo: 'dashboard' }
+        ]
+    },
     {
         path: 'logs',
         loadComponent: () => import('./features/logs/logs-list/logs-list').then(m => m.LogsListComponent),
@@ -167,23 +189,44 @@ export const routes: Routes = [
             },
             {
                 path: 'logistica',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                loadComponent: () => import('./features/logistics/pages/logistics-dashboard.component').then(m => m.LogisticsDashboardComponent)
+            },
+
+            {
+                path: 'cuentas',
+                loadComponent: () => import('./features/cuentas/pages/cuenta-list/cuenta-list.component').then(m => m.CuentaListComponent)
+            },
+            {
+                path: 'cuentas/nueva',
+                loadComponent: () => import('./features/cuentas/pages/cuenta-detail/cuenta-detail.component').then(m => m.CuentaDetailComponent)
+            },
+            {
+                path: 'cuentas/editar/:id',
+                loadComponent: () => import('./features/cuentas/pages/cuenta-detail/cuenta-detail.component').then(m => m.CuentaDetailComponent)
             },
             {
                 path: 'clientes',
-                loadComponent: () => import('./features/clientes/components/client-list/client-list.component').then(m => m.ClientListComponent)
+                loadComponent: () => import('./features/cuentas/pages/comercial-client-list/comercial-client-list.component').then(m => m.ComercialClientListComponent)
             },
             {
                 path: 'contactos',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                loadComponent: () => import('./features/contacts/pages/contact-list/contact-list.component').then(m => m.ContactListComponent)
+            },
+            {
+                path: 'contactos/nuevo',
+                loadComponent: () => import('./features/contacts/pages/contact-form/contact-form.component').then(m => m.ContactFormComponent)
+            },
+            {
+                path: 'contactos/editar/:id',
+                loadComponent: () => import('./features/contacts/pages/contact-form/contact-form.component').then(m => m.ContactFormComponent)
             },
             {
                 path: 'comisiones',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                loadComponent: () => import('./features/comisiones/pages/dashboard/comisiones-dashboard.component').then(m => m.ComisionesDashboardComponent)
             },
             {
                 path: 'biblioteca',
-                loadComponent: () => import('./features/cotizaciones/pages/dashboard-comercial/dashboard-comercial.component').then(m => m.DashboardComercialComponent)
+                loadComponent: () => import('./features/biblioteca/pages/dashboard/biblioteca-dashboard.component').then(m => m.BibliotecaDashboardComponent)
             }
         ]
     },

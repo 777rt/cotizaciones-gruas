@@ -63,6 +63,7 @@
                         <div class="form-group">
                             <label>Obra / Proyecto (Opcional)</label>
                             <input type="text" class="form-control" [formControl]="obraSearch" list="obrasList"
+                                (change)="onObraSelected($event)"
                                 placeholder="Seleccionar o escribir nombre de obra...">
                             <datalist id="obrasList">
                                 <option *ngFor="let obra of obras" [value]="obra.nombre"></option>

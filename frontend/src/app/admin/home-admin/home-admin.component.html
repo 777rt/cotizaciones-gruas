@@ -12,7 +12,7 @@
     <header class="dashboard-header">
       <div class="welcome-text">
         <button class="menu-toggle-btn" (click)="toggleSidebar()">
-            <span class="icon">☰</span>
+          <span class="icon">☰</span>
         </button>
         <h1>Bienvenido, {{ userName }}</h1>
         <p>Panel de Control Integral</p>
@@ -165,6 +165,10 @@
           </button>
           <button class="admin-btn danger" (click)="navigateTo('/cotizaciones?filter=stopped')">
             <span class="icon">🛑</span> Ver Detenidas
+          </button>
+          <button class="admin-btn text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
+            (click)="navigateTo('/admin/inventory')">
+            <span class="icon">🏭</span> Inv. & Logística
           </button>
           <button class="admin-btn" (click)="navigateTo('/configuracion')">
             <span class="icon">⚙️</span> Ajustes Sistema

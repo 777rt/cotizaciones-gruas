@@ -1,5 +1,7 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, RelationId } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, RelationId } from 'typeorm';
 import { User } from '../../users/user.entity';
+import { Centro } from '../../inventario/entities/centro.entity';
+import { Almacen } from '../../inventario/entities/almacen.entity';
 
 export enum TipoEquipo {
   GRUA_TORRE = 'GRUA_TORRE',
@@ -33,6 +35,9 @@ export class Equipo {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column({ type: 'varchar', length: 36, generated: 'uuid', unique: true })
+  uuid: string; // SAP Integration Key
+
   @Column({ length: 150 })
   nombre: string;
 
@@ -47,6 +52,12 @@ export class Equipo {
     enum: TipoEquipo,
   })
   tipo: TipoEquipo;
+
+  @Column({ name: 'numero_serie', length: 50, nullable: true })
+  numeroSerie: string; // SAP EQUNR / GERNR
+
+  @Column({ name: 'id_tecnico', length: 50, nullable: true })
+  idTecnico: string; // SAP TIDNR
 
   // --- DATOS MAESTROS TECNICOS (Ficha Técnica) ---
   @Column({ name: 'peso_elevacion_nominal', type: 'decimal', precision: 10, scale: 2, default: 0 })
@@ -109,12 +120,43 @@ export class Equipo {
   })
   estadoComercial: EstadoComercialEquipo;
 
-  @Column({ name: 'cotizacion_actual_id', nullable: true })
   cotizacionActualId: number;
+
+  // --- JERARQUIA DE EQUIPOS ---
+  @Column({ name: 'equipo_padre_id', nullable: true })
+  equipoPadreId: number;
+
+  @ManyToOne(() => Equipo, (equipo) => equipo.subEquipos)
+  @JoinColumn({ name: 'equipo_padre_id' })
+  equipoPadre: Equipo;
+
+  @OneToMany(() => Equipo, (equipo) => equipo.equipoPadre)
+  subEquipos: Equipo[];
+
+  // --- UBICACION INVENTARIO ---
+  @Column({ name: 'centro_id', nullable: true })
+  centroId: number;
+
+  @ManyToOne(() => Centro)
+  @JoinColumn({ name: 'centro_id' })
+  centro: Centro;
+
+  @Column({ name: 'centro_costo', length: 20, nullable: true })
+  centroCosto: string; // SAP KOSTL
+
+  @Column({ name: 'almacen_id', nullable: true })
+  almacenId: number;
+
+  @ManyToOne(() => Almacen)
+  @JoinColumn({ name: 'almacen_id' })
+  almacen: Almacen;
 
   // --- DATOS FINANCIEROS (TCO) ---
   @Column({ name: 'valor_adquisicion', type: 'decimal', precision: 12, scale: 2, default: 0 })
   valorAdquisicion: number; // Costo de compra
+
+  @Column({ name: 'fecha_arranque', type: 'date', nullable: true })
+  fechaArranque: Date; // SAP INBDT - Start-up Date
 
   @Column({ name: 'vida_util_anios', type: 'int', default: 10 })
   vidaUtilAnios: number;

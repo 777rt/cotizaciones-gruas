@@ -25,7 +25,12 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { GovernanceModule } from './modules/governance/governance.module';
 import { ChatbotModule } from './chatbot/chatbot.module';
 import { ActividadesCrmModule } from './actividades-crm/actividades-crm.module';
-
+import { InventarioModule } from './modules/inventario/inventario.module';
+import { LogisticsModule } from './modules/logistics/logistics.module';
+import { CuentasModule } from './modules/cuentas/cuentas.module';
+import { ContactsModule } from './modules/contacts/contacts.module';
+import { ComisionesModule } from './modules/comisiones/comisiones.module';
+import { BibliotecaModule } from './modules/biblioteca/biblioteca.module';
 
 import { ConfigModule } from '@nestjs/config';
 
@@ -57,7 +62,13 @@ import { ConfigModule } from '@nestjs/config';
         AnalyticsModule,
         GovernanceModule,
         ChatbotModule,
-        ActividadesCrmModule
+        ActividadesCrmModule,
+        InventarioModule,
+        LogisticsModule,
+        CuentasModule,
+        ContactsModule,
+        ComisionesModule,
+        BibliotecaModule
     ],
     controllers: [],
     providers: [],

@@ -18,14 +18,15 @@ import { SidebarComponent } from '../../../../shared/components/sidebar/sidebar.
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule, MatIconModule, EquipoConfiguracionViewComponent, DragDropModule, SidebarComponent],
   template: `
-    <!-- Shared Sidebar -->
-    <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
-    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+    <!-- Shared Sidebar (Solo si NO es comercial) -->
+    <app-sidebar *ngIf="!isCommercial" [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen && !isCommercial" (click)="toggleSidebar()"></div>
 
-    <div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen">
-        <header class="top-header">
+    <div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen && !isCommercial" [class.commercial-view]="isCommercial">
+        <header class="top-header" [class.no-shadow]="isCommercial">
             <div class="header-left">
-                <button class="menu-toggle-btn" (click)="toggleSidebar()">
+                <!-- Toggle button hidden in commercial view, handled by parent -->
+                <button class="menu-toggle-btn" (click)="toggleSidebar()" *ngIf="!isCommercial">
                     <mat-icon>menu</mat-icon>
                 </button>
                 <div>
@@ -428,14 +429,29 @@ export class EquipoListComponent implements OnInit {
     private dialog: MatDialog
   ) { }
 
+
+  isCommercial = false;
+
   ngOnInit(): void {
+    this.checkContext();
     this.checkScreenSize();
     this.loadEquipos();
     this.loadUserData();
   }
 
+  checkContext() {
+    // Detectar si estamos en una ruta comercial o si el usuario es comercial
+    // Esto previene que se renderice el Sidebar de Admin duplicado dentro del Layout Comercial
+    const url = this.router.url;
+    const user = this.authService.currentUserValue;
+    if (url.includes('/comercial') || (user && user.rol === 'comercial')) {
+      this.isCommercial = true;
+      this.sidebarOpen = false; // Forzar cerrado
+    }
+  }
+
   checkScreenSize() {
-    if (window.innerWidth >= 1024) {
+    if (!this.isCommercial && window.innerWidth >= 1024) {
       this.sidebarOpen = true;
     }
   }

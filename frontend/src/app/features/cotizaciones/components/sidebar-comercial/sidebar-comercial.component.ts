@@ -93,10 +93,10 @@ export class SidebarComercialComponent {
             title: 'CRM y Clientes',
             items: [
                 {
-                    label: 'Clientes y Cuentas',
+                    label: 'Gestión de Cuentas',
                     icon: 'business',
-                    route: '/comercial/clientes',
-                    description: 'CRM B2B'
+                    route: '/comercial/cuentas',
+                    description: 'Obras y Proyectos'
                 },
                 {
                     label: 'Contactos',

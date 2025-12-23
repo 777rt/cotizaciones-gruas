@@ -14,6 +14,12 @@ export enum EstadoReserva {
     ACTIVA = 'ACTIVA',
     PROGRAMADA = 'PROGRAMADA',
     CANCELADA = 'CANCELADA',
+    EXPIRADA = 'EXPIRADA',
+}
+
+export enum TipoReserva {
+    BLANDA = 'BLANDA', // Soft Reservation (Quotations)
+    DURA = 'DURA',     // Hard Reservation (Contracts)
 }
 
 @Entity('equipos_reservas')
@@ -41,6 +47,22 @@ export class EquipoReserva {
     @Column({ name: 'fecha_fin', type: 'datetime' })
     @Index()
     fechaFin: Date;
+
+    @Column({
+        type: 'enum',
+        enum: TipoReserva,
+        default: TipoReserva.BLANDA
+    })
+    tipo: TipoReserva;
+
+    @Column({ name: 'fecha_expiracion', type: 'datetime', nullable: true })
+    fechaExpiracion: Date;
+
+    @Column({ name: 'documento_origen_id', nullable: true })
+    documentoOrigenId: number;
+
+    @Column({ name: 'documento_origen_tipo', length: 50, nullable: true })
+    documentoOrigenTipo: string; // 'COTIZACION', 'CONTRATO'
 
     @Column({
         type: 'enum',

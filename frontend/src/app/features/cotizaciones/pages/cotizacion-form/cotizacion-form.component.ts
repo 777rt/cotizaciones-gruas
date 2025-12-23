@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormControl } 
 import { HttpClient } from '@angular/common/http';
 import { CotizacionesService, CreateCotizacionDto } from '../../services/cotizaciones.service';
 import { ClientsService } from '../../../clientes/services/clients.service';
+import { CuentasService, Cuenta } from '../../../cuentas/services/cuentas.service';
 import { EquiposService, Equipo } from '../../../equipos/services/equipos.service';
 import { Subject, of, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, tap } from 'rxjs/operators';
@@ -155,6 +156,7 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
         private http: HttpClient,
         private authService: AuthService,
         private clientsService: ClientsService,
+        private cuentasService: CuentasService,
         private equiposService: EquiposService
     ) {
 
@@ -652,22 +654,70 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                 this.form.patchValue({
                     // Snapshot fields
                     cliente_rut: cliente.rut,
-                    cliente_razon_social: cliente.razonSocial || cliente.razon_social, // Manejar ambas nomenclaturas posibles
+                    cliente_razon_social: cliente.razonSocial || cliente.razon_social,
                     cliente_giro: cliente.giro,
                     cliente_direccion: cliente.direccion,
                     cliente_contacto_nombre: cliente.contactoNombre || cliente.contacto_nombre,
                     cliente_contacto_email: cliente.contactoEmail || cliente.contacto_email,
                     cliente_contacto_fono: cliente.contactoTelefono || cliente.contacto_telefono,
 
-                    // Main Quote Contact fields (as per user request)
+                    // Main Quote Contact fields
                     contacto_nombre: cliente.contactoNombre || cliente.contacto_nombre,
                     contacto_email: cliente.contactoEmail || cliente.contacto_email,
                     contacto_fono: cliente.contactoTelefono || cliente.contacto_telefono
                 });
             }
 
-            // TODO: Cargar obras del cliente si existe endpoint
+            // Cargar Obras/Cuentas del Cliente
+            this.cuentasService.findAll(clienteId).subscribe({
+                next: (cuentas) => {
+                    this.obras = cuentas.map(c => ({
+                        id: c.id,
+                        nombre: c.nombreProyecto,
+                        // Guardamos todo el objeto para usarlo después
+                        data: c
+                    }));
+                    console.log('Cuentas cargadas:', this.obras);
+                },
+                error: (err) => console.error('Error cargando cuentas', err)
+            });
+        } else {
             this.obras = [];
+        }
+    }
+
+    // Nuevo método para manejar selección de Obra
+    onObraSelected(event: any): void {
+        const obraNombre = event.target.value;
+        const obraEncontrada = this.obras.find(o => o.nombre === obraNombre);
+
+        if (obraEncontrada && obraEncontrada.data) {
+            const cuenta = obraEncontrada.data as Cuenta;
+            console.log('Obra seleccionada, rellenando datos:', cuenta);
+
+            this.form.patchValue({
+                obra_id: cuenta.id,
+                direccion_obra: cuenta.direccionObra,
+                // Si la obra tiene contactos específicos, usarlos. Si no, mantener los del cliente.
+                contacto_nombre: cuenta.contactoAdminNombre || this.form.get('contacto_nombre')?.value,
+                contacto_fono: cuenta.contactoAdminTelefono || this.form.get('contacto_fono')?.value,
+                // contacto_email: no siempre está en Cuenta, mantenemos cliente
+
+                // Rellenar datos técnicos en notas o requerimientos si es necesario?
+                // Por ahora solo ubicación y contacto.
+            });
+
+            // Podríamos agregar notas sobre el terreno automáticamente
+            if (cuenta.resistenciaTerreno || cuenta.potenciaElectrica) {
+                const notasTecnicas = `[Datos de Obra]: Resistencia Suelo: ${cuenta.resistenciaTerreno || 'N/A'} ton/m2. Potencia: ${cuenta.potenciaElectrica || 'N/A'} kVA. Obstáculos: ${cuenta.obstaculos || 'Ninguno'}.`;
+
+                const currentReq = this.form.get('requerimientos')?.value || '';
+                if (!currentReq.includes('[Datos de Obra]')) {
+                    this.form.patchValue({
+                        requerimientos: currentReq ? currentReq + '\n' + notasTecnicas : notasTecnicas
+                    });
+                }
+            }
         }
     }
 

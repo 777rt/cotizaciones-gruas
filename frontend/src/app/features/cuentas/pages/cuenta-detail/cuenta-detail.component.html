@@ -1,0 +1,189 @@
+<div class="page-container">
+    <header class="page-header">
+        <div class="header-left">
+            <button class="back-btn" (click)="cancel()">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
+            <div class="header-titles">
+                <h1>{{ isEditing ? 'Editar Cuenta / Obra' : 'Nueva Cuenta' }}</h1>
+                <p class="subtitle">{{ isEditing ? 'Modifica los datos del proyecto y especificaciones' : 'Registra un
+                    nuevo proyecto para cotizar' }}</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-secondary" (click)="cancel()">Cancelar</button>
+            <button class="btn-primary" (click)="onSubmit()" [disabled]="isLoading">
+                <mat-icon *ngIf="!isLoading">save</mat-icon>
+                <span *ngIf="isLoading" class="spinner-sm"></span>
+                {{ isEditing ? 'Guardar Cambios' : 'Crear Cuenta' }}
+            </button>
+        </div>
+    </header>
+
+    <div class="alert-banner error" *ngIf="cuentaForm.get('estadoComercial')?.value === 'en_mora'">
+        <mat-icon>warning</mat-icon>
+        <div>
+            <strong>Cuenta en Mora</strong>
+            <p>El cliente tiene facturas pendientes. No se pueden generar nuevas cotizaciones hasta regularizar.</p>
+        </div>
+    </div>
+
+    <form [formGroup]="cuentaForm" class="form-grid">
+
+        <!-- TARJETA 1: DATOS GENERALES -->
+        <div class="card full-width">
+            <div class="card-header">
+                <h2>📁 Datos del Proyecto</h2>
+                <p>Información comercial básica</p>
+            </div>
+            <div class="card-body grid-3">
+                <div class="form-group">
+                    <label>Cliente *</label>
+                    <select formControlName="cliente_id">
+                        <option value="">Seleccione Cliente...</option>
+                        <option *ngFor="let client of clients" [value]="client.id">
+                            {{ client.razonSocial }} ({{ client.rut }})
+                        </option>
+                    </select>
+                    <span class="error-msg"
+                        *ngIf="cuentaForm.get('cliente_id')?.touched && cuentaForm.get('cliente_id')?.hasError('required')">Requerido</span>
+                </div>
+
+                <div class="form-group span-2">
+                    <label>Nombre del Proyecto *</label>
+                    <input type="text" formControlName="nombreProyecto"
+                        placeholder="Ej: Edificio Costanera Norte - Fase 2">
+                    <span class="error-msg"
+                        *ngIf="cuentaForm.get('nombreProyecto')?.touched && cuentaForm.get('nombreProyecto')?.hasError('required')">Requerido</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Estado Comercial</label>
+                    <select formControlName="estadoComercial">
+                        <option *ngFor="let estado of estados" [value]="estado.value">{{ estado.label }}</option>
+                    </select>
+                </div>
+
+                <div class="form-group span-2">
+                    <label>Dirección de Obra *</label>
+                    <input type="text" formControlName="direccionObra" placeholder="Dirección exacta del sitio">
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETA 2: CONTACTOS -->
+        <div class="card half-width">
+            <div class="card-header">
+                <h2>👷 Contactos de Obra</h2>
+                <p>Personal clave en terreno</p>
+            </div>
+            <div class="card-body">
+                <h3 class="section-label">Administrador de Obra</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" formControlName="contactoAdminNombre" placeholder="Nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" formControlName="contactoAdminTelefono" placeholder="+56 9 ...">
+                    </div>
+                </div>
+
+                <h3 class="section-label mt-4">Jefe de Terreno (Montaje)</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" formControlName="contactoJefeNombre">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" formControlName="contactoJefeTelefono">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETA 3: ESPECIFICACIONES TÉCNICAS -->
+        <div class="card half-width">
+            <div class="card-header">
+                <h2>🏗️ Variables Técnicas del Sitio</h2>
+                <p>Datos críticos para ingeniería</p>
+            </div>
+            <div class="card-body grid-2">
+                <div class="form-group">
+                    <label>Resistencia Terreno ($ton/m^2$)</label>
+                    <input type="number" formControlName="resistenciaTerreno" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Potencia Eléctrica (kVA)</label>
+                    <input type="number" formControlName="potenciaElectrica" placeholder="0.00">
+                </div>
+                <div class="form-group span-2">
+                    <label>Zona Viento / Velocidad</label>
+                    <input type="text" formControlName="velocidadViento" placeholder="Ej: Zona Costera, 120km/h">
+                </div>
+                <div class="form-group span-2">
+                    <label>Obstáculos y Restricciones</label>
+                    <textarea formControlName="obstaculos" rows="3"
+                        placeholder="Líneas de alta tensión, edificios colindantes, radio de giro limitado..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETA 4: CONFIGURACIÓN MÁQUINA -->
+        <div class="card full-width">
+            <div class="card-header">
+                <h2>⚙️ Configuración Requerida</h2>
+                <p>Requerimientos estimados de la grúa</p>
+            </div>
+            <div class="card-body grid-4">
+                <div class="form-group">
+                    <label>Altura Bajo Gancho (m)</label>
+                    <input type="number" formControlName="alturaGancho">
+                </div>
+                <div class="form-group">
+                    <label>Longitud Pluma (m)</label>
+                    <input type="number" formControlName="longitudPluma">
+                </div>
+                <div class="form-group">
+                    <label>Carga en Punta (ton)</label>
+                    <input type="number" formControlName="cargaPunta">
+                </div>
+                <div class="form-group">
+                    <label>Carga Máxima (ton)</label>
+                    <input type="number" formControlName="cargaMaxima">
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETA 5: DOCUMENTOS Y ARCHIVOS -->
+        <div class="card full-width">
+            <div class="card-header">
+                <h2>📂 Documentación Técnica</h2>
+                <p>Archivos adjuntos del proyecto</p>
+            </div>
+            <div class="card-body grid-2">
+                <div class="form-group">
+                    <label>Certificado de Mecánica de Suelos</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="certSuelos" class="file-input">
+                        <label for="certSuelos" class="file-label">
+                            <mat-icon>cloud_upload</mat-icon> Suelte el archivo aquí o haga clic
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Plano de Emplazamiento (.DWG / .PDF)</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="planoEmplazamiento" class="file-input">
+                        <label for="planoEmplazamiento" class="file-label">
+                            <mat-icon>map</mat-icon> Suelte el archivo aquí o haga clic
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </form>
+</div>

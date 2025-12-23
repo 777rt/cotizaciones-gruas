@@ -1,0 +1,65 @@
+<div class="content-container">
+    <header class="page-header">
+        <div class="header-titles">
+            <h1>🏢 Cartera de Clientes</h1>
+            <p>Visualiza y contacta a los clientes asignados</p>
+        </div>
+        <!-- Commercial users might not create clients directly from here effectively if strict separates -->
+    </header>
+
+    <div class="search-bar">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Buscar por RUT, Nombre o Razón Social..." [(ngModel)]="searchTerm"
+            (input)="onSearch()">
+    </div>
+
+    <div class="table-container" *ngIf="!loading">
+        <table>
+            <thead>
+                <tr>
+                    <th>RUT</th>
+                    <th>Nombre Fantasía</th>
+                    <th>Razón Social</th>
+                    <th>Contacto</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let client of filteredClients">
+                    <td>{{ client.rut | rutFormat }}</td>
+                    <td>
+                        <div class="client-info">
+                            <strong>{{ client.nombreFantasia }}</strong>
+                            <small>{{ client.ciudad || 'Sin ciudad' }}</small>
+                        </div>
+                    </td>
+                    <td>{{ client.razonSocial }}</td>
+                    <td>
+                        <div class="contact-info">
+                            <span>{{ client.contactoNombre || '-' }}</span>
+                            <small>{{ client.contactoEmail || '-' }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge" [class]="client.estado">{{ client.estado | titlecase }}</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-icon" (click)="viewTransactions(client)" title="Ver Historial">
+                                <mat-icon>history</mat-icon>
+                            </button>
+                            <button class="btn-icon" (click)="contactClient(client)" title="Contactar">
+                                <mat-icon>email</mat-icon>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="loading-spinner" *ngIf="loading">
+        <div class="spinner"></div>
+    </div>
+</div>

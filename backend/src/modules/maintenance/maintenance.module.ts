@@ -5,8 +5,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { SystemConfig } from '../system-config/entities/system-config.entity';
 import { Backup } from '../system-config/entities/backup.entity';
 
+import { CatalogoFalla } from './entities/catalogo-falla.entity';
+
 @Module({
-    imports: [TypeOrmModule.forFeature([SystemConfig, Backup])],
+    imports: [TypeOrmModule.forFeature([SystemConfig, Backup, CatalogoFalla])],
     controllers: [MaintenanceController],
     providers: [MaintenanceService],
 })

@@ -1,0 +1,95 @@
+<div class="cuentas-container">
+    <header class="page-header">
+        <div class="header-left">
+            <div class="header-content">
+                <h1>🏗️ Gestión de Cuentas (Obras)</h1>
+                <p>Administra los proyectos y obras de tus clientes</p>
+            </div>
+        </div>
+        <button class="btn-primary" (click)="createCuenta()">
+            <mat-icon>add_business</mat-icon> Nueva Cuenta
+        </button>
+    </header>
+
+    <!-- Filters -->
+    <section class="filters-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Buscar por proyecto, cliente o dirección..." [(ngModel)]="searchTerm"
+                (input)="onSearch()" />
+        </div>
+    </section>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Cargando cuentas...</p>
+    </div>
+
+    <!-- Table -->
+    <section class="cuentas-table" *ngIf="!loading">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Proyecto</th>
+                        <th>Cliente Asociado</th>
+                        <th>Ubicación</th>
+                        <th>Ejecutivo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let cuenta of filteredCuentas">
+                        <td>#{{ cuenta.id }}</td>
+                        <td>
+                            <div class="project-name">
+                                <strong>{{ cuenta.nombreProyecto }}</strong>
+                                <small>{{ cuenta.contactoAdminNombre ? 'Admin: ' + cuenta.contactoAdminNombre : 'Sin
+                                    contacto' }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {{ cuenta.cliente?.razonSocial || 'Cliente Eliminado' }}
+                            <br><small class="text-muted">{{ cuenta.cliente?.rut }}</small>
+                        </td>
+                        <td>
+                            <div class="location-info">
+                                <span>📍 {{ cuenta.direccionObra }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {{ cuenta.ejecutivo?.nombre || 'Sin asignar' }}
+                        </td>
+                        <td>
+                            <span [class]="'status-badge ' + cuenta.estadoComercial">
+                                {{ cuenta.estadoComercial | uppercase }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions-wrapper">
+                                <button class="btn-icon btn-view" (click)="viewHistory(cuenta.id)"
+                                    title="Ver Cotizaciones">
+                                    <mat-icon>history</mat-icon>
+                                </button>
+                                <button class="btn-icon btn-edit" (click)="editCuenta(cuenta.id)" title="Editar Ficha">
+                                    <mat-icon>edit_note</mat-icon>
+                                </button>
+                                <button class="btn-icon btn-delete" (click)="deleteCuenta(cuenta)" title="Eliminar">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="filteredCuentas.length === 0">
+                        <td colspan="7" class="empty-state">
+                            No se encontraron cuentas activas.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

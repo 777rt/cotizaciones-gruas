@@ -21,6 +21,15 @@
     width: calc(100% - 280px) !important;
   }
 
+  /* Reset for Commercial View (Layout handled by parent) */
+  .main-content-wrapper.commercial-view {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 0;
+    /* Remove padding if layout provides it, or keep minimal */
+    box-shadow: none !important;
+  }
+
   .sidebar-backdrop {
     display: none !important;
   }
@@ -78,6 +87,11 @@
   /* Changed from white card to transparent */
   border-radius: 0;
   box-shadow: none;
+}
+
+/* Hide duplicated header in Commercial View */
+.commercial-view .top-header {
+  display: none !important;
 }
 
 .menu-toggle-btn {
