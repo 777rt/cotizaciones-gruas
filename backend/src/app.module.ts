@@ -32,12 +32,28 @@ import { ContactsModule } from './modules/contacts/contacts.module';
 import { ComisionesModule } from './modules/comisiones/comisiones.module';
 import { BibliotecaModule } from './modules/biblioteca/biblioteca.module';
 import { DashboardModule } from './dashboard/dashboard.module';
-
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+
+// 🔒 SEGURIDAD AVANZADA: Módulo de seguridad global
+import { SecurityModule } from './shared/common/security.module';
+import { BotProtectionGuard } from './shared/common/guards/bot-protection.guard';
+import { SideChannelProtectionInterceptor } from './shared/common/interceptors/side-channel-protection.interceptor';
 
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
+
+        // 🔒 SEGURIDAD: Rate Limiting Global
+        ThrottlerModule.forRoot([{
+            ttl: 60000, // 60 segundos
+            limit: 100, // 100 requests por ventana de 60s
+        }]),
+
+        // 🔒 SEGURIDAD AVANZADA: Módulo de seguridad (Fases 1-3 + Global)
+        SecurityModule,
+
         DatabaseModule,
         AuthModule,
         UsersModule,
@@ -73,6 +89,22 @@ import { ConfigModule } from '@nestjs/config';
         DashboardModule
     ],
     controllers: [],
-    providers: [],
+    providers: [
+        // 🔒 SEGURIDAD: Throttler Guard (Rate Limiting)
+        {
+            provide: APP_GUARD,
+            useClass: ThrottlerGuard,
+        },
+        // 🔒 SEGURIDAD AVANZADA: Bot Protection Guard
+        {
+            provide: APP_GUARD,
+            useClass: BotProtectionGuard,
+        },
+        // 🔒 SEGURIDAD AVANZADA: Side-Channel Protection Interceptor
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: SideChannelProtectionInterceptor,
+        },
+    ],
 })
 export class AppModule { }

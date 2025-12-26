@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import {
     CreateCotizacionDto,
     UpdateCotizacionDto
@@ -35,68 +35,103 @@ export class CotizacionesService {
         private readonly facturacionService: FacturacionService,
         private readonly contratosService: ContratosService,
         private readonly operacionesService: OperacionesService,
-        private readonly cotizacionesItemsService: CotizacionesItemsService
+        private readonly cotizacionesItemsService: CotizacionesItemsService,
+        private readonly dataSource: DataSource // Inyectar DataSource para transacciones
     ) { }
 
     /**
-     * Crear nueva cotizacion
-     */
+ * Crear nueva cotizacion con protección contra race conditions
+ * OWASP ASVS V11.1.4: Prevención de race conditions en operaciones críticas
+ */
     async create(dto: CreateCotizacionDto, usuarioId: number): Promise<Cotizacion> {
-        // Generar código y número
-        const codigo = await this.generarCodigo();
-        const numero = await this.obtenerSiguienteNumero();
+        // 🔒 SEGURIDAD: Usar transacción con nivel de aislamiento SERIALIZABLE
+        return await this.dataSource.transaction('SERIALIZABLE', async (manager) => {
+            // Generar código y número dentro de la transacción
+            const codigo = await this.generarCodigoInTransaction(manager);
+            const numero = await this.obtenerSiguienteNumeroInTransaction(manager);
 
-        // Crear cotización
-        const cotizacion = this.cotizacionesRepository.create({
-            validez_dias: dto.validez_dias ?? 30, // Default first
+            // Crear cotización
+            const cotizacion = manager.create(Cotizacion, {
+                validez_dias: dto.validez_dias ?? 30,
 
-            // Spread del resto de propiedades del DTO
-            ...dto,
+                // Spread del resto de propiedades del DTO
+                ...dto,
 
-            // Sobrescribir/Garantizar valores críticos
-            codigo,
-            numero,
-            cliente: { id: dto.cliente_id },
-            obra_id: dto.obra_id || null, // Usar ID directo ya que no hay relación definida
-            fecha_emision: new Date(dto.fecha_emision),
-            fecha_vigencia: new Date(dto.fecha_vigencia),
-            requiere_factura: dto.requiere_factura ?? true,
-            iva: dto.iva ?? 19,
-            estado: EstadoCotizacion.BORRADOR,
-            subtotal: 0,
-            total: 0,
+                // Sobrescribir/Garantizar valores críticos
+                codigo,
+                numero,
+                cliente: { id: dto.cliente_id },
+                obra_id: dto.obra_id || null,
+                fecha_emision: new Date(dto.fecha_emision),
+                fecha_vigencia: new Date(dto.fecha_vigencia),
+                requiere_factura: dto.requiere_factura ?? true,
+                iva: dto.iva ?? 19,
+                estado: EstadoCotizacion.BORRADOR,
+                subtotal: 0,
+                total: 0,
+                version: 1, // 🔒 Optimistic locking
 
-            // Defaults explícitos si no vienen en DTO
-            moneda: dto.moneda || 'UF',
-            revision_precios: dto.revision_precios !== undefined ? dto.revision_precios : true,
-            clausula_responsabilidad: dto.clausula_responsabilidad || 'El arrendatario asume total responsabilidad por el cuidado y mantención diaria del equipo. En caso de siniestro, pérdida o robo, deberá indemnizar el 100% del valor de reposición. Cualquier daño por negligencia será de cargo del cliente. Se prohíben reparaciones sin autorización escrita.',
-            clausula_penalizaciones: dto.clausula_penalizaciones || 'El incumplimiento en la devolución del equipo generará una multa de 1.5 veces la tarifa diaria por cada día de retraso. El incumplimiento del plan de mantenimiento facultará al Arrendador para ejecutar las labores con cargo al cliente mas un 20% de gastos de administración.',
-            clausula_sustitucion: dto.clausula_sustitucion || 'El Arrendador podrá sustituir el equipo por otro de similares o superiores características técnicas por razones operativas o de fuerza mayor, previo aviso al Arrendatario, sin que esto genere indemnización alguna.',
+                // Defaults explícitos
+                moneda: dto.moneda || 'UF',
+                revision_precios: dto.revision_precios !== undefined ? dto.revision_precios : true,
+                clausula_responsabilidad: dto.clausula_responsabilidad || 'El arrendatario asume total responsabilidad por el cuidado y mantención diaria del equipo. En caso de siniestro, pérdida o robo, deberá indemnizar el 100% del valor de reposición. Cualquier daño por negligencia será de cargo del cliente. Se prohíben reparaciones sin autorización escrita.',
+                clausula_penalizaciones: dto.clausula_penalizaciones || 'El incumplimiento en la devolución del equipo generará una multa de 1.5 veces la tarifa diaria por cada día de retraso. El incumplimiento del plan de mantenimiento facultará al Arrendador para ejecutar las labores con cargo al cliente mas un 20% de gastos de administración.',
+                clausula_sustitucion: dto.clausula_sustitucion || 'El Arrendador podrá sustituir el equipo por otro de similares o superiores características técnicas por razones operativas o de fuerza mayor, previo aviso al Arrendatario, sin que esto genere indemnización alguna.',
 
-            etiqueta_interna: dto.etiqueta_interna,
-            responsable_firma: dto.responsable_firma,
-            notas: dto.notas,
-            requerimientos: dto.requerimientos,
-            creador: { id: usuarioId } as any, // Cast para evitar conflictos estrictos
-            precios_bloqueados: false
+                etiqueta_interna: dto.etiqueta_interna,
+                responsable_firma: dto.responsable_firma,
+                notas: dto.notas,
+                requerimientos: dto.requerimientos,
+                creador: { id: usuarioId } as any,
+                precios_bloqueados: false
+            });
+
+            const saved = await manager.save(Cotizacion, cotizacion);
+
+            // Cargar relaciones
+            return await manager.findOne(Cotizacion, {
+                where: { id: saved.id },
+                relations: ['cliente', 'creador', 'items']
+            });
         });
-
-        const saved = await this.cotizacionesRepository.save(cotizacion);
-
-        // Registrar en historial - TEMPORALMENTE DESHABILITADO por error de FK
-        // await this.registrarHistorial(
-        //     saved.id,
-        //     usuarioId,
-        //     'creacion',
-        //     null,
-        //     'borrador',
-        //     'Cotización creada'
-        // );
-
-        // Cargar relaciones
-        return this.findOne(saved.id);
     }
 
+    /**
+     * Generar código único dentro de transacción
+     */
+    private async generarCodigoInTransaction(manager: any): Promise<string> {
+        const year = new Date().getFullYear();
+        const prefix = `COT-${year}-`;
+
+        // Lock para evitar duplicados
+        const lastCotizacion = await manager
+            .createQueryBuilder(Cotizacion, 'c')
+            .where('c.codigo LIKE :prefix', { prefix: `${prefix}%` })
+            .orderBy('c.codigo', 'DESC')
+            .setLock('pessimistic_write') // 🔒 Pessimistic lock
+            .getOne();
+
+        let nextNumber = 1;
+        if (lastCotizacion) {
+            const lastNumber = parseInt(lastCotizacion.codigo.split('-').pop() || '0');
+            nextNumber = lastNumber + 1;
+        }
+
+        return `${prefix}${String(nextNumber).padStart(6, '0')}`;
+    }
+
+    /**
+     * Obtener siguiente número dentro de transacción
+     */
+    private async obtenerSiguienteNumeroInTransaction(manager: any): Promise<number> {
+        const result = await manager
+            .createQueryBuilder(Cotizacion, 'c')
+            .select('MAX(c.numero)', 'maxNumero')
+            .setLock('pessimistic_write') // 🔒 Pessimistic lock
+            .getRawOne();
+
+        return (result?.maxNumero || 0) + 1;
+    }
     /**
      * Obtener todas las cotizaciones (con filtros)
      */

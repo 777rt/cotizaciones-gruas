@@ -633,12 +633,35 @@ export class SystemConfigService {
 
       const filepath = path.join(backupDir, backup.filename);
 
+      // 🔒 SEGURIDAD: Validar que filepath está dentro del directorio permitido
+      const resolvedPath = path.resolve(filepath);
+      const resolvedBackupDir = path.resolve(backupDir);
+      if (!resolvedPath.startsWith(resolvedBackupDir)) {
+        throw new BadRequestException('Path traversal detectado');
+      }
+
       // Get database credentials from environment
       const dbHost = process.env.DB_HOST || 'localhost';
       const dbPort = process.env.DB_PORT || '3306';
-      const dbUser = process.env.DB_USER || 'root';
+      const dbUser = process.env.DB_USERNAME || 'root';
       const dbPassword = process.env.DB_PASSWORD || '';
-      const dbName = process.env.DB_NAME || 'cotizaciones_gruas';
+      const dbName = process.env.DB_DATABASE || 'cotizaciones_gruas';
+
+      // 🔒 SEGURIDAD: Sanitizar inputs para prevenir command injection
+      const sanitizeInput = (input: string): string => {
+        // Eliminar caracteres peligrosos
+        return input.replace(/[;&|`$(){}[\]<>'"\\]/g, '');
+      };
+
+      const safeDbHost = sanitizeInput(dbHost);
+      const safeDbPort = sanitizeInput(dbPort);
+      const safeDbUser = sanitizeInput(dbUser);
+      const safeDbName = sanitizeInput(dbName);
+
+      // 🔒 SEGURIDAD: Validar que los valores sanitizados no están vacíos
+      if (!safeDbHost || !safeDbPort || !safeDbUser || !safeDbName) {
+        throw new BadRequestException('Credenciales de base de datos inválidas');
+      }
 
       // Find mysqldump executable
       let mysqldumpPath = 'mysqldump'; // Default to PATH
@@ -655,18 +678,61 @@ export class SystemConfigService {
       // Check if mysqldump exists in common paths
       for (const possiblePath of possiblePaths) {
         if (fs.existsSync(possiblePath)) {
-          mysqldumpPath = `"${possiblePath}"`;
+          mysqldumpPath = possiblePath;
           break;
         }
       }
 
-      // Execute mysqldump
-      const passwordArg = dbPassword ? `-p${dbPassword}` : '';
-      const command = `${mysqldumpPath} -h ${dbHost} -P ${dbPort} -u ${dbUser} ${passwordArg} ${dbName} > "${filepath}"`;
+      // 🔒 SEGURIDAD: Usar spawn en lugar de exec para evitar shell injection
+      const { spawn } = require('child_process');
 
-      console.log('Executing backup command:', command.replace(dbPassword, '***'));
+      const args = [
+        '-h', safeDbHost,
+        '-P', safeDbPort,
+        '-u', safeDbUser,
+      ];
 
-      await execAsync(command);
+      // Agregar password solo si existe (usando archivo temporal es más seguro)
+      if (dbPassword) {
+        // 🔒 SEGURIDAD: Usar variable de entorno MYSQL_PWD en lugar de -p en línea de comandos
+        // Esto evita que la password aparezca en ps/tasklist
+        process.env.MYSQL_PWD = dbPassword;
+      }
+
+      args.push(safeDbName);
+
+      console.log('Executing backup with args:', args.map((arg, i) =>
+        i === args.indexOf(safeDbUser) + 1 ? '***' : arg
+      ));
+
+      // Ejecutar mysqldump con spawn (más seguro que exec)
+      const mysqldump = spawn(mysqldumpPath, args);
+      const outputStream = fs.createWriteStream(filepath);
+
+      mysqldump.stdout.pipe(outputStream);
+
+      let errorOutput = '';
+      mysqldump.stderr.on('data', (data) => {
+        errorOutput += data.toString();
+      });
+
+      await new Promise((resolve, reject) => {
+        mysqldump.on('close', (code) => {
+          // Limpiar variable de entorno
+          delete process.env.MYSQL_PWD;
+
+          if (code !== 0) {
+            reject(new Error(`mysqldump exited with code ${code}: ${errorOutput}`));
+          } else {
+            resolve(null);
+          }
+        });
+
+        mysqldump.on('error', (err) => {
+          delete process.env.MYSQL_PWD;
+          reject(err);
+        });
+      });
 
       // Get file size
       const stats = fs.statSync(filepath);
@@ -719,11 +785,12 @@ export class SystemConfigService {
 
       if (failedBackup) {
         failedBackup.status = BackupStatus.FAILED;
-        failedBackup.errorMessage = error.message;
+        // 🔒 SEGURIDAD: No exponer detalles técnicos completos en mensajes de error
+        failedBackup.errorMessage = 'Error al crear backup. Contacte al administrador.';
         await this.backupRepository.save(failedBackup);
       }
 
-      throw new BadRequestException('Error al crear backup: ' + error.message);
+      throw new BadRequestException('Error al crear backup. Verifique la configuración de la base de datos.');
     }
   }
 

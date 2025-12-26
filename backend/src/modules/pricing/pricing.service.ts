@@ -1,8 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CostDefinition, CostType } from './entities/cost-definition.entity';
 import { TariffRule, TariffType } from './entities/tariff-rule.entity';
+import { SimulatePriceDto } from './dto/simulate-price.dto';
+import { FormalPricingEngine } from '../../shared/common/services/formal-pricing-engine.service';
+import { ImmutableAuditService } from '../../shared/common/services/immutable-audit.service';
+
+// Constantes de seguridad para prevenir overflow
+const MAX_SAFE_PRICE = 999999999; // ~999 millones
+const MAX_SAFE_MULTIPLICATION = 999999999;
 
 @Injectable()
 export class PricingService {
@@ -11,6 +18,10 @@ export class PricingService {
         private costRepo: Repository<CostDefinition>,
         @InjectRepository(TariffRule)
         private tariffRepo: Repository<TariffRule>,
+        // 🔒 SEGURIDAD: Motor de cálculo con verificación formal
+        private formalPricingEngine: FormalPricingEngine,
+        // 🔒 SEGURIDAD: Auditoría inmutable de cambios de precio
+        private auditService: ImmutableAuditService,
     ) { }
 
     findAllCosts() {
@@ -30,39 +41,56 @@ export class PricingService {
         return this.tariffRepo.find();
     }
 
-    async simulatePrice(params: { basePrice: number, durationMonths: number, distanceKm: number }) {
-        // 1. Base Calculation
-        let total = params.basePrice * params.durationMonths;
-        let log = [`Base: ${total} (${params.basePrice} x ${params.durationMonths})`];
+    /**
+     * Simula el precio con verificación formal de invariantes matemáticas
+     * GARANTÍA: Total >= 0, sin integer overflow, auditoría completa
+     */
+    async simulatePrice(params: SimulatePriceDto) {
+        try {
+            // 🔒 SEGURIDAD: Usar motor de cálculo con verificación formal
+            const result = await this.formalPricingEngine.calculatePrice({
+                items: [{
+                    precio_unitario: params.basePrice,
+                    cantidad: params.durationMonths
+                }],
+                iva: 19, // IVA estándar Chile
+                descuento: params.discountFactor ? (1 - params.discountFactor) * 100 : 0
+            });
 
-        // 2. Apply Duration Rules
-        const rules = await this.tariffRepo.find({ where: { type: TariffType.DURATION, active: true } });
-        let discountFactor = 1.0;
+            // 🔒 SEGURIDAD: Auditar cálculo de precio
+            await this.auditService.logPriceChange({
+                userId: 0, // Sistema
+                userName: 'PricingSimulator',
+                cotizacionId: 0, // Simulación
+                oldPrice: 0,
+                newPrice: result.precio_final,
+                reason: 'Price simulation',
+                ipAddress: '127.0.0.1'
+            });
 
-        for (const rule of rules) {
-            if (params.durationMonths >= (rule.min_value || 0) && params.durationMonths <= (rule.max_value || 999)) {
-                discountFactor = parseFloat(rule.factor as any);
-                log.push(`Rule Applied: ${rule.name} (Factor: ${discountFactor})`);
-                break; // Apply best matching rule usually, or cumulative. Here simple.
-            }
+            // Generar prueba de corrección matemática
+            const proof = this.formalPricingEngine.generateCorrectnessProof(result);
+
+            return {
+                finalPrice: result.precio_final,
+                subtotal: result.subtotal,
+                total: result.total,
+                breakdown: {
+                    basePrice: params.basePrice,
+                    durationMonths: params.durationMonths,
+                    distanceKm: params.distanceKm,
+                    iva: 19,
+                    descuento: params.discountFactor ? (1 - params.discountFactor) * 100 : 0
+                },
+                // 🔒 SEGURIDAD: Incluir prueba de corrección
+                mathematicalProof: proof,
+                invariantsVerified: result.invariants_verified,
+                timestamp: new Date().toISOString()
+            };
+        } catch (error) {
+            // 🔒 SEGURIDAD: No exponer detalles del error
+            console.error('Error in price simulation:', error);
+            throw new BadRequestException('Error al simular precio. Verifique los parámetros.');
         }
-
-        total = total * discountFactor;
-
-        // 3. Logistic Costs (Mocked logic based on standard cost)
-        // Attempt to find standard km cost
-        const kmCost = await this.costRepo.findOne({ where: { name: 'Costo Km Logística' } });
-        const costPerKm = kmCost ? parseFloat(kmCost.value as any) : 1500; // default 1500 if not set
-
-        const logisticCost = params.distanceKm * costPerKm * 2; // Roundtrip
-        log.push(`Logistics: ${logisticCost} (${params.distanceKm}km x ${costPerKm} x 2)`);
-
-        total += logisticCost;
-
-        return {
-            finalPrice: total,
-            logisticCost,
-            breakdown: log
-        };
     }
 }

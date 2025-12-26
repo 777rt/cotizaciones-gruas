@@ -42,12 +42,34 @@ export class MaintenanceService {
                 throw new NotFoundException('Archivo de backup no encontrado en el sistema');
             }
 
+            // 🔒 SEGURIDAD: Validar que filepath no contiene path traversal
+            const path = require('path');
+            const resolvedPath = path.resolve(backup.filepath);
+            const backupDir = path.resolve(process.cwd(), 'backups');
+            if (!resolvedPath.startsWith(backupDir)) {
+                throw new BadRequestException('Path traversal detectado en archivo de backup');
+            }
+
             // Obtener credenciales de la base de datos
             const dbHost = process.env.DB_HOST || 'localhost';
             const dbPort = process.env.DB_PORT || '3306';
-            const dbUser = process.env.DB_USER || 'root';
+            const dbUser = process.env.DB_USERNAME || 'root';
             const dbPassword = process.env.DB_PASSWORD || '';
-            const dbName = process.env.DB_NAME || 'cotizaciones_gruas';
+            const dbName = process.env.DB_DATABASE || 'cotizaciones_gruas';
+
+            // 🔒 SEGURIDAD: Sanitizar inputs
+            const sanitizeInput = (input: string): string => {
+                return input.replace(/[;&|`$(){}[\]<>'"\\]/g, '');
+            };
+
+            const safeDbHost = sanitizeInput(dbHost);
+            const safeDbPort = sanitizeInput(dbPort);
+            const safeDbUser = sanitizeInput(dbUser);
+            const safeDbName = sanitizeInput(dbName);
+
+            if (!safeDbHost || !safeDbPort || !safeDbUser || !safeDbName) {
+                throw new BadRequestException('Credenciales de base de datos inválidas');
+            }
 
             // Buscar mysql en rutas comunes de Windows
             const possiblePaths = [
@@ -73,14 +95,52 @@ export class MaintenanceService {
             console.log('Using mysql path:', mysqlPath);
             console.log('Restoring backup from:', backup.filepath);
 
-            // Ejecutar mysql para restaurar
-            const passwordArg = dbPassword ? `-p${dbPassword}` : '';
-            const command = `"${mysqlPath}" -h ${dbHost} -P ${dbPort} -u ${dbUser} ${passwordArg} ${dbName} < "${backup.filepath}"`;
+            // 🔒 SEGURIDAD: Usar spawn en lugar de exec
+            const { spawn } = require('child_process');
 
-            // Ocultar password en logs
-            console.log('Executing restore command:', command.replace(dbPassword, '***'));
+            const args = [
+                '-h', safeDbHost,
+                '-P', safeDbPort,
+                '-u', safeDbUser,
+                safeDbName
+            ];
 
-            await execAsync(command);
+            // Usar variable de entorno para password
+            if (dbPassword) {
+                process.env.MYSQL_PWD = dbPassword;
+            }
+
+            console.log('Executing restore with args:', args.map((arg, i) =>
+                i === args.indexOf(safeDbUser) + 1 ? '***' : arg
+            ));
+
+            // Ejecutar mysql con spawn
+            const mysql = spawn(mysqlPath, args);
+            const inputStream = fs.createReadStream(backup.filepath);
+
+            inputStream.pipe(mysql.stdin);
+
+            let errorOutput = '';
+            mysql.stderr.on('data', (data) => {
+                errorOutput += data.toString();
+            });
+
+            await new Promise((resolve, reject) => {
+                mysql.on('close', (code) => {
+                    delete process.env.MYSQL_PWD;
+
+                    if (code !== 0) {
+                        reject(new Error(`mysql exited with code ${code}`));
+                    } else {
+                        resolve(null);
+                    }
+                });
+
+                mysql.on('error', (err) => {
+                    delete process.env.MYSQL_PWD;
+                    reject(err);
+                });
+            });
 
             return {
                 success: true,
@@ -88,7 +148,8 @@ export class MaintenanceService {
             };
         } catch (error) {
             console.error('Error restoring backup:', error);
-            throw new BadRequestException(`Error al restaurar backup: ${error.message}`);
+            // 🔒 SEGURIDAD: No exponer detalles técnicos en el mensaje de error
+            throw new BadRequestException('Error al restaurar backup. Verifique que el archivo es válido y la base de datos está accesible.');
         }
     }
 

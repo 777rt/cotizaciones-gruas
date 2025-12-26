@@ -6,6 +6,7 @@ import * as dotenv from 'dotenv';
 import { GlobalExceptionFilter } from './shared/common/filters/global-exception.filter';
 import { LoggingInterceptor } from './shared/common/interceptors/logging.interceptor';
 import { CorrelationIdMiddleware } from './shared/common/middleware/correlation-id.middleware';
+import helmet from 'helmet';
 
 // Cargar variables de entorno desde .env
 dotenv.config();
@@ -18,9 +19,25 @@ async function bootstrap() {
     });
 
     // 🔒 SEGURIDAD: Helmet - Protección de Headers HTTP
-    // Nota: helmet debe instalarse con: npm install helmet
-    // Descomentado cuando se instale: app.use(helmet({ ... }));
-    logger.log('⚠️  Helmet pendiente de instalación (npm install helmet)');
+    app.use(helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                styleSrc: ["'self'", "'unsafe-inline'"],
+                scriptSrc: ["'self'"],
+                imgSrc: ["'self'", 'data:', 'https:'],
+            },
+        },
+        hsts: {
+            maxAge: 31536000,
+            includeSubDomains: true,
+            preload: true,
+        },
+        frameguard: { action: 'deny' },
+        noSniff: true,
+        xssFilter: true,
+    }));
+    logger.log('✅ Helmet security headers enabled');
 
     // 🔒 SEGURIDAD: CORS con Whitelist Dinámica
     const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [
@@ -154,6 +171,8 @@ async function bootstrap() {
     console.log(`📡 API prefix: /api/v1`);
     console.log(`📚 Swagger docs: http://localhost:${port}/api/docs`);
     console.log(`🔐 CORS enabled for: ${allowedOrigins.join(', ')}`);
+    console.log(`✅ Helmet Security Headers: ACTIVE`);
+    console.log(`✅ Rate Limiting (Throttler): ACTIVE`);
     console.log(`✅ Global Exception Filter: ACTIVE`);
     console.log(`✅ Logging Interceptor: ACTIVE (JSON format)`);
     console.log(`✅ Correlation ID: ACTIVE`);
