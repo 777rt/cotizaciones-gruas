@@ -1,0 +1,56 @@
+<!-- Sidebar Menu - Fijo y siempre visible -->
+<aside class="sidebar-menu" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+        <h2>Menú Admin</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a (click)="navigateTo('/admin/home')"><mat-icon class="icon">home</mat-icon> Dashboard</a></li>
+            <li><a (click)="navigateTo('/usuarios')"><mat-icon class="icon">people</mat-icon> Usuarios</a></li>
+            <li><a (click)="navigateTo('/clientes')" class="active"><mat-icon class="icon">business</mat-icon>
+                    Clientes</a></li>
+            <li><a (click)="navigateTo('/equipos')"><mat-icon class="icon">construction</mat-icon> Equipos</a></li>
+            <li><a (click)="navigateTo('/cotizaciones')"><mat-icon class="icon">receipt_long</mat-icon> Cotizaciones</a>
+            </li>
+            <li class="divider"></li>
+            <li><a (click)="navigateTo('/configuracion')"><mat-icon class="icon">settings</mat-icon> Configuración</a>
+            </li>
+            <li><a (click)="navigateTo('/logs')"><mat-icon class="icon">list_alt</mat-icon> Logs del Sistema</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar">{{ userName.charAt(0) }}</div>
+            <div class="details">
+                <span class="name">{{ userName }}</span>
+                <span class="role">{{ userRole }}</span>
+            </div>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+            <mat-icon>logout</mat-icon> Cerrar Sesión
+        </button>
+    </div>
+</aside>
+<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+<div class="main-content-wrapper">
+    <div class="page-container">
+        <header class="page-header">
+            <div class="header-left">
+                <button class="menu-toggle-btn" (click)="toggleSidebar()"><mat-icon>menu</mat-icon></button>
+                <button class="btn-back" (click)="navigateTo('/clientes')"><mat-icon>arrow_back</mat-icon></button>
+                <div class="header-content">
+                    <h1>➕ Nuevo Cliente</h1>
+                    <p>Registra un nuevo cliente en el sistema</p>
+                </div>
+            </div>
+        </header>
+
+        <div *ngIf="errorMsg" class="alert-error">
+            {{ errorMsg }}
+        </div>
+
+        <app-client-form [loading]="loading" (save)="onSave($event)">
+        </app-client-form>
+    </div>
+</div>

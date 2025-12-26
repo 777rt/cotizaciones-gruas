@@ -1,0 +1,102 @@
+<h2 mat-dialog-title>
+    <mat-icon>{{ getTipoIcon() }}</mat-icon>
+    {{ data.actividad ? 'Editar' : 'Nueva' }} {{ getTipoLabel() }}
+</h2>
+
+<mat-dialog-content>
+    <form [formGroup]="form" class="actividad-form">
+        <mat-form-field appearance="outline">
+            <mat-label>Título</mat-label>
+            <input matInput formControlName="titulo" [placeholder]="getTituloPlaceholder()">
+            <mat-error *ngIf="form.get('titulo')?.hasError('required')">
+                El título es requerido
+            </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Descripción / Notas</mat-label>
+            <textarea matInput formControlName="descripcion" rows="3" placeholder="Detalles importantes..."></textarea>
+        </mat-form-field>
+
+        <div class="form-row">
+            <mat-form-field appearance="outline">
+                <mat-label>Fecha</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="fechaProgramada">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Hora</mat-label>
+                <input matInput type="time" formControlName="hora">
+            </mat-form-field>
+        </div>
+
+        <!-- Campo Específico: Teléfono (Solo Llamadas) -->
+        <mat-form-field appearance="outline" *ngIf="data.tipo === 'llamada'">
+            <mat-label>Número de Contacto</mat-label>
+            <input matInput formControlName="telefono" placeholder="+56 9 ...">
+            <mat-icon matPrefix>phone</mat-icon>
+        </mat-form-field>
+
+        <!-- Campo Específico: Ubicación (Visitas y Reuniones) -->
+        <mat-form-field appearance="outline" *ngIf="data.tipo === 'visita_obra' || data.tipo === 'reunion'">
+            <mat-label>{{ data.tipo === 'reunion' ? 'Ubicación / Sala' : 'Dirección de Obra' }}</mat-label>
+            <input matInput formControlName="ubicacion" placeholder="Ej: Av. Principal 123">
+            <mat-icon matPrefix>location_on</mat-icon>
+        </mat-form-field>
+
+        <!-- Campo Específico: Link Reunión (Solo Reuniones) -->
+        <mat-form-field appearance="outline" *ngIf="data.tipo === 'reunion'">
+            <mat-label>Link Reunión Virtual</mat-label>
+            <input matInput formControlName="linkReunion" placeholder="https://meet.google.com/...">
+            <mat-icon matPrefix>link</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Prioridad</mat-label>
+            <mat-select formControlName="prioridad">
+                <mat-option value="baja">
+                    <mat-icon class="priority-low">flag</mat-icon> Baja
+                </mat-option>
+                <mat-option value="media">
+                    <mat-icon class="priority-medium">flag</mat-icon> Media
+                </mat-option>
+                <mat-option value="alta">
+                    <mat-icon class="priority-high">flag</mat-icon> Alta
+                </mat-option>
+                <mat-option value="urgente">
+                    <mat-icon class="priority-critical">flag</mat-icon> Urgente
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" *ngIf="data.tipo !== 'recordatorio'">
+            <mat-label>Duración (minutos)</mat-label>
+            <input matInput type="number" formControlName="duracionEstimada" placeholder="60">
+            <mat-icon matSuffix>timer</mat-icon>
+        </mat-form-field>
+
+        <div class="sync-options">
+            <h4>Sincronizar con:</h4>
+            <label>
+                <input type="checkbox" formControlName="sincronizarGoogle">
+                <mat-icon class="google-icon">event</mat-icon>
+                Google Calendar
+            </label>
+            <label>
+                <input type="checkbox" formControlName="sincronizarOutlook">
+                <mat-icon class="outlook-icon">calendar_month</mat-icon>
+                Outlook Calendar
+            </label>
+        </div>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Cancelar</button>
+    <button mat-raised-button color="primary" (click)="onSave()" [disabled]="!form.valid">
+        <mat-icon>save</mat-icon>
+        {{ data.actividad ? 'Actualizar' : 'Crear' }}
+    </button>
+</mat-dialog-actions>

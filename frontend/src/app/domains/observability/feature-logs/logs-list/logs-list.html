@@ -1,0 +1,86 @@
+﻿<section class="logs-page">
+  <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+  <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+  <div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen">
+    <header class="page-header">
+      <button class="menu-toggle-btn" (click)="toggleSidebar()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      
+      <div class="header-left">
+        <div class="header-title">
+          <mat-icon class="title-icon">list_alt</mat-icon>
+          <div class="title-text">
+            <h1>Logs del Sistema</h1>
+            <p class="subtitle">Registro completo de actividades y eventos del sistema</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="stat-card">
+          <mat-icon>description</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ logs.length }}</span>
+            <span class="stat-label">Registros</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-container">
+      <div class="logs-card">
+        <div class="card-header">
+          <h2><mat-icon>history</mat-icon> Actividad Reciente</h2>
+          <div class="card-actions">
+            <button class="btn-refresh" (click)="ngOnInit()">
+              <mat-icon>refresh</mat-icon> Actualizar
+            </button>
+          </div>
+        </div>
+        
+        <div class="table-wrapper">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th><mat-icon class="th-icon">schedule</mat-icon> Fecha/Hora</th>
+                <th><mat-icon class="th-icon">person</mat-icon> Usuario</th>
+                <th><mat-icon class="th-icon">flash_on</mat-icon> Acción</th>
+                <th><mat-icon class="th-icon">category</mat-icon> Módulo</th>
+                <th><mat-icon class="th-icon">info</mat-icon> Detalles</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of logs" class="table-row">
+                <td class="date-cell">
+                  <mat-icon class="cell-icon">event</mat-icon>
+                  {{ log.fecha | date:'dd/MM/yyyy HH:mm:ss' }}
+                </td>
+                <td class="user-cell">
+                  <div class="user-info">
+                    <div class="user-avatar">{{ (log.usuario?.nombre || 'S')[0] }}</div>
+                    <span>{{ log.usuario?.nombre || 'Sistema' }}</span>
+                  </div>
+                </td>
+                <td class="action-cell">
+                  <span class="action-badge">{{ log.accion }}</span>
+                </td>
+                <td class="module-cell">
+                  <span class="module-tag">{{ log.modulo || 'General' }}</span>
+                </td>
+                <td class="details-cell">{{ log.detalles || '-' }}</td>
+              </tr>
+              <tr *ngIf="logs.length === 0">
+                <td colspan="5" class="empty-state">
+                  <mat-icon class="empty-icon">inbox</mat-icon>
+                  <p>No se encontraron registros de actividad</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

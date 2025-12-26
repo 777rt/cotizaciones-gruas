@@ -1,0 +1,155 @@
+.cms-container {
+    padding-top: 1rem;
+}
+
+.tab-content {
+    padding: 1.5rem 0;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.status-badge.published {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-badge.draft {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Editor Styles */
+.editor-container {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.toolbar {
+    background: #f3f4f6;
+    padding: 0.5rem;
+    border-bottom: 1px solid #d1d5db;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.tool-btn {
+    background: white;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    min-width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tool-btn:hover {
+    background: #e5e7eb;
+}
+
+.divider {
+    color: #9ca3af;
+}
+
+.visual-editor {
+    min-height: 300px;
+    padding: 1rem;
+    outline: none;
+    overflow-y: auto;
+}
+
+/* Theme Styles */
+.themes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.theme-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.theme-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.theme-card.active {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px #3b82f6;
+}
+
+.theme-preview {
+    height: 150px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-type-badge {
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border-radius: 12px;
+}
+
+.theme-info {
+    padding: 1rem;
+}
+
+.theme-info h3 {
+    font-weight: 600;
+    margin: 0;
+}
+
+.theme-meta {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 5px;
+}
+
+.selection-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(59, 130, 246, 0.9);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.theme-card.active .selection-overlay {
+    opacity: 1;
+    background: rgba(59, 130, 246, 0.1);
+    /* Transparent when active */
+    color: #3b82f6;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 10px;
+}
+
+.theme-card.active .selection-overlay span {
+    font-weight: bold;
+}

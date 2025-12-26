@@ -1,0 +1,165 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box" [ngClass]="getColorForType()">
+                <mat-icon>{{ getIconForType() }}</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Total</span>
+                            <span class="summary-value">{{ data.summary.total }}</span>
+                        </div>
+                        <div class="summary-card" *ngIf="data.summary.readyToAssign">
+                            <span class="summary-label">Listos para Asignar</span>
+                            <span class="summary-value">{{ data.summary.readyToAssign }}</span>
+                        </div>
+                        <div class="summary-card" *ngIf="data.summary.preventivo !== undefined">
+                            <span class="summary-label">Preventivo</span>
+                            <span class="summary-value">{{ data.summary.preventivo }}</span>
+                        </div>
+                        <div class="summary-card" *ngIf="data.summary.correctivo !== undefined">
+                            <span class="summary-label">Correctivo</span>
+                            <span class="summary-value">{{ data.summary.correctivo }}</span>
+                        </div>
+                        <div class="summary-card" *ngIf="data.summary.enObra !== undefined">
+                            <span class="summary-label">En Obra</span>
+                            <span class="summary-value">{{ data.summary.enObra }}</span>
+                        </div>
+                        <div class="summary-card" *ngIf="data.summary.enTransito !== undefined">
+                            <span class="summary-label">En Tránsito</span>
+                            <span class="summary-value">{{ data.summary.enTransito }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab para Disponibles -->
+            <mat-tab label="Lista de Equipos" *ngIf="data.metadata.kpiName.includes('Disponibles')">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Equipos Disponibles (Top 10)</h3>
+                        <div class="equipment-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Tipo</th>
+                                        <th>Ubicación</th>
+                                        <th>Capacidad</th>
+                                        <th>Último Mantenimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let eq of data.equipmentList">
+                                        <td><strong>{{ eq.codigo }}</strong></td>
+                                        <td>{{ eq.tipo }}</td>
+                                        <td>{{ eq.ubicacion }}</td>
+                                        <td class="value-cell">{{ eq.capacidad }}</td>
+                                        <td>{{ formatDate(eq.ultimoMantenimiento) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab para Mantenimiento -->
+            <mat-tab label="En Mantenimiento" *ngIf="data.metadata.kpiName.includes('Mantenimiento')">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Equipos en Mantenimiento</h3>
+                        <div class="equipment-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Tipo</th>
+                                        <th>Tipo Mant.</th>
+                                        <th>Ingreso</th>
+                                        <th>Salida Est.</th>
+                                        <th>Prioridad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let eq of data.equipmentList">
+                                        <td><strong>{{ eq.codigo }}</strong></td>
+                                        <td>{{ eq.tipo }}</td>
+                                        <td>{{ eq.tipoMantenimiento }}</td>
+                                        <td>{{ formatDate(eq.fechaIngreso) }}</td>
+                                        <td>{{ formatDate(eq.estimadoSalida) }}</td>
+                                        <td><span class="priority-badge" [ngClass]="getPriorityClass(eq.prioridad)">{{
+                                                eq.prioridad }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab para Reservados -->
+            <mat-tab label="Equipos Reservados" *ngIf="data.metadata.kpiName.includes('Reservados')">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Equipos Reservados (Top 10)</h3>
+                        <div class="equipment-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Tipo</th>
+                                        <th>Cliente</th>
+                                        <th>Proyecto</th>
+                                        <th>Inicio</th>
+                                        <th>Fin</th>
+                                        <th>Días Rest.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let eq of data.equipmentList">
+                                        <td><strong>{{ eq.codigo }}</strong></td>
+                                        <td>{{ eq.tipo }}</td>
+                                        <td>{{ eq.cliente }}</td>
+                                        <td>{{ eq.proyecto }}</td>
+                                        <td>{{ formatDate(eq.fechaInicio) }}</td>
+                                        <td>{{ formatDate(eq.fechaFin) }}</td>
+                                        <td class="value-cell">{{ eq.diasRestantes }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

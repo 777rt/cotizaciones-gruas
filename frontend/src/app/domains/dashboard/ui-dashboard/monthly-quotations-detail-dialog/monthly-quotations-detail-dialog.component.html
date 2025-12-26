@@ -1,0 +1,278 @@
+<div class="dialog-container">
+    <!-- Header -->
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box blue">
+                <mat-icon>description</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="dialog-content">
+        <mat-tab-group>
+            <!-- Tab 1: Resumen -->
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <!-- Summary Cards -->
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Este Mes</span>
+                            <span class="summary-value">{{ data.summary.currentMonth }}</span>
+                            <div class="trend-badge" [ngClass]="getTrendClass(data.summary.trend)">
+                                <mat-icon>{{ getTrendIcon(data.summary.trend) }}</mat-icon>
+                                {{ getTrendLabel(data.summary.trend) }}
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Mes Anterior</span>
+                            <span class="summary-value">{{ data.summary.previousMonth }}</span>
+                            <span class="summary-detail">
+                                Cambio:
+                                <span [ngClass]="data.summary.monthOverMonthChange >= 0 ? 'positive' : 'negative'">
+                                    {{ formatPercent(Math.abs(data.summary.monthOverMonthChange)) }}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Proyección Fin de Mes</span>
+                            <span class="summary-value">{{ data.summary.projectedTotal }}</span>
+                            <span class="summary-detail">
+                                Quedan {{ data.summary.daysRemaining }} días
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="section">
+                        <h3>Progreso del Mes</h3>
+                        <div class="month-progress">
+                            <div class="progress-info">
+                                <span>{{ data.summary.daysElapsed }} de {{ data.summary.daysElapsed +
+                                    data.summary.daysRemaining }} días transcurridos</span>
+                                <span>{{ ((data.summary.daysElapsed / (data.summary.daysElapsed +
+                                    data.summary.daysRemaining)) * 100).toFixed(0) }}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill"
+                                    [style.width.%]="(data.summary.daysElapsed / (data.summary.daysElapsed + data.summary.daysRemaining)) * 100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Value Summary -->
+                    <div class="section">
+                        <h3>Resumen de Valor</h3>
+                        <div class="value-grid">
+                            <div class="value-item">
+                                <span class="value-label">Valor Total</span>
+                                <span class="value-amount">{{ formatCurrency(data.summary.totalValue) }}</span>
+                            </div>
+                            <div class="value-item">
+                                <span class="value-label">Valor Promedio</span>
+                                <span class="value-amount">{{ formatCurrency(data.summary.avgValue) }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insights -->
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 2: Desglose Diario -->
+            <mat-tab label="Desglose Diario">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Cotizaciones por Día del Mes</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="dailyChartData" [options]="dailyChartOptions" [type]="'bar'">
+                            </canvas>
+                        </div>
+                    </div>
+
+                    <!-- Daily Table -->
+                    <div class="section">
+                        <h3>Detalle Diario</h3>
+                        <div class="daily-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Día</th>
+                                        <th>Fecha</th>
+                                        <th>Cotizaciones</th>
+                                        <th>Valor Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let day of data.breakdown.dailyBreakdown"
+                                        [class.highlight]="day.count > 0">
+                                        <td>{{ day.day }}</td>
+                                        <td>{{ day.date | date:'dd/MM/yyyy' }}</td>
+                                        <td class="count-cell">{{ day.count }}</td>
+                                        <td class="value-cell">{{ formatCurrency(day.value) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 3: Por Estado -->
+            <mat-tab label="Por Estado">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Distribución por Estado</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="statusChartData" [options]="statusChartOptions"
+                                [type]="'doughnut'">
+                            </canvas>
+                        </div>
+                    </div>
+
+                    <!-- Status Breakdown -->
+                    <div class="section">
+                        <h3>Detalle por Estado</h3>
+                        <div class="status-grid">
+                            <div class="status-card"
+                                *ngFor="let status of ['borrador', 'enEvaluacion', 'validadaTecnica', 'generada', 'negociacion', 'aprobada', 'rechazada']">
+                                <span class="status-label">{{ getStatusLabel(status) }}</span>
+                                <span class="status-count">{{ getStatusCount(status) }}</span>
+                                <span class="status-percentage">
+                                    {{ data.summary.currentMonth > 0 ? ((getStatusCount(status) /
+                                    data.summary.currentMonth) * 100).toFixed(1) : 0 }}%
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 4: Top Cotizaciones -->
+            <mat-tab label="Top Cotizaciones">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Top 10 Cotizaciones del Mes</h3>
+                        <div class="quotations-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Cliente</th>
+                                        <th>Estado</th>
+                                        <th>Valor</th>
+                                        <th>Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let quot of data.topQuotations; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td><strong>{{ quot.codigo }}</strong></td>
+                                        <td>{{ quot.cliente }}</td>
+                                        <td>
+                                            <span class="badge">{{ getStatusLabel(quot.estado) }}</span>
+                                        </td>
+                                        <td class="value-cell">{{ formatCurrency(quot.valor) }}</td>
+                                        <td>{{ quot.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+                                    </tr>
+                                    <tr *ngIf="data.topQuotations.length === 0">
+                                        <td colspan="6" class="empty-state">No hay cotizaciones este mes</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 5: Comparación Mensual -->
+            <mat-tab label="Comparación">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Comparación con Meses Anteriores</h3>
+                        <div class="comparison-grid">
+                            <div *ngFor="let month of data.monthlyComparison" class="comparison-card">
+                                <div class="comparison-header">
+                                    <span class="month-name">{{ month.month }}</span>
+                                    <span class="month-count">{{ month.count }}</span>
+                                </div>
+                                <div class="comparison-change" *ngIf="month.change !== null">
+                                    <mat-icon [class.positive]="month.change >= 0" [class.negative]="month.change < 0">
+                                        {{ month.change >= 0 ? 'trending_up' : 'trending_down' }}
+                                    </mat-icon>
+                                    <span [class.positive]="month.change >= 0" [class.negative]="month.change < 0">
+                                        {{ formatPercent(Math.abs(month.change)) }}
+                                    </span>
+                                </div>
+                                <div class="comparison-change" *ngIf="month.change === null">
+                                    <span class="baseline">Línea base</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab 6: Información Técnica -->
+            <mat-tab label="Información Técnica">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Definición del KPI</h3>
+                        <div class="metadata-card">
+                            <div class="metadata-item">
+                                <mat-icon>info</mat-icon>
+                                <div>
+                                    <strong>Descripción</strong>
+                                    <p>{{ data.metadata.description }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>calculate</mat-icon>
+                                <div>
+                                    <strong>Fórmula de Cálculo</strong>
+                                    <code>{{ data.metadata.calculation }}</code>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>storage</mat-icon>
+                                <div>
+                                    <strong>Fuente de Datos</strong>
+                                    <p>{{ data.metadata.dataSource }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>update</mat-icon>
+                                <div>
+                                    <strong>Última Actualización</strong>
+                                    <p>{{ data.metadata.lastUpdated | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

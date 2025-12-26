@@ -1,0 +1,74 @@
+.performance-container {
+    padding-top: 1rem;
+}
+
+.tab-content {
+    padding: 1.5rem 0;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.metric-card {
+    padding: 1rem;
+    border-left: 4px solid #e0e0e0;
+}
+
+.metric-card:nth-child(1) {
+    border-left-color: #3b82f6;
+}
+
+.metric-card:nth-child(2) {
+    border-left-color: #22c55e;
+}
+
+.metric-card:nth-child(3) {
+    border-left-color: #f97316;
+}
+
+.metric-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.metric-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #111827;
+}
+
+.metric-detail {
+    font-size: 0.75rem;
+    color: #9ca3af;
+}
+
+.control-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .control-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.chart-card {
+    min-height: 300px;
+}
+
+.actions-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}

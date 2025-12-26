@@ -1,0 +1,178 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box purple">
+                <mat-icon>analytics</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Forecast Mensual</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.forecastValue) }}</span>
+                            <div class="confidence-badge" [ngClass]="getConfidenceClass(data.summary.confidence)">
+                                <mat-icon>{{ getConfidenceIcon(data.summary.confidence) }}</mat-icon>
+                                Confianza: {{ data.summary.confidence === 'high' ? 'Alta' : data.summary.confidence ===
+                                'medium' ? 'Media' : 'Baja' }}
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Revenue Actual</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.actualRevenue) }}</span>
+                            <span class="summary-detail">{{ formatPercent((data.summary.actualRevenue /
+                                data.summary.forecastValue) * 100) }} del forecast</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Pipeline</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.pipelineValue) }}</span>
+                            <span class="summary-detail">{{ data.summary.pipelineCount }} cotizaciones</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Escenarios">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Escenarios de Forecast</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="scenariosChartData" [options]="scenariosChartOptions"
+                                [type]="'bar'"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Detalle de Escenarios</h3>
+                        <div class="scenarios-grid">
+                            <div class="scenario-card pessimistic">
+                                <h4>Pesimista</h4>
+                                <div class="scenario-value">{{ formatCurrency(data.scenarios.pessimistic.forecast) }}
+                                </div>
+                                <p class="scenario-assumptions">{{ data.scenarios.pessimistic.assumptions }}</p>
+                            </div>
+                            <div class="scenario-card realistic">
+                                <h4>Realista</h4>
+                                <div class="scenario-value">{{ formatCurrency(data.scenarios.realistic.forecast) }}
+                                </div>
+                                <p class="scenario-assumptions">{{ data.scenarios.realistic.assumptions }}</p>
+                            </div>
+                            <div class="scenario-card optimistic">
+                                <h4>Optimista</h4>
+                                <div class="scenario-value">{{ formatCurrency(data.scenarios.optimistic.forecast) }}
+                                </div>
+                                <p class="scenario-assumptions">{{ data.scenarios.optimistic.assumptions }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Pipeline">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Distribución del Pipeline</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="pipelineChartData" [options]="pipelineChartOptions"
+                                [type]="'doughnut'"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Detalle por Etapa</h3>
+                        <div class="pipeline-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Etapa</th>
+                                        <th>Cantidad</th>
+                                        <th>Valor</th>
+                                        <th>Probabilidad</th>
+                                        <th>Valor Ponderado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let stage of data.pipeline.byStage">
+                                        <td><strong>{{ getStageLabel(stage.stage) }}</strong></td>
+                                        <td class="count-cell">{{ stage.count }}</td>
+                                        <td class="value-cell">{{ formatCurrency(stage.value) }}</td>
+                                        <td class="value-cell">{{ formatPercent(stage.probability) }}</td>
+                                        <td class="value-cell highlight">{{ formatCurrency(stage.value *
+                                            stage.probability / 100) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Precisión">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Precisión Histórica</h3>
+                        <div class="accuracy-stats">
+                            <div class="stat-card">
+                                <mat-icon>verified</mat-icon>
+                                <div>
+                                    <span class="stat-label">Precisión Promedio</span>
+                                    <span class="stat-value">{{ formatPercent(data.summary.avgAccuracy) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Últimos 3 Meses</h3>
+                        <div class="accuracy-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mes</th>
+                                        <th>Forecast</th>
+                                        <th>Real</th>
+                                        <th>Precisión</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let month of data.forecastAccuracy">
+                                        <td><strong>{{ month.monthName }}</strong></td>
+                                        <td class="value-cell">{{ formatCurrency(month.forecast) }}</td>
+                                        <td class="value-cell">{{ formatCurrency(month.actual) }}</td>
+                                        <td class="value-cell" [class.highlight]="month.accuracy >= 90">{{
+                                            formatPercent(month.accuracy) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

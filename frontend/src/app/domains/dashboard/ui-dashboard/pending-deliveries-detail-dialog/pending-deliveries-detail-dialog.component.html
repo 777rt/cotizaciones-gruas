@@ -1,0 +1,106 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box red">
+                <mat-icon>local_shipping</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Total Pendientes</span>
+                            <span class="summary-value">{{ data.summary.totalPending }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Urgentes</span>
+                            <span class="summary-value">{{ data.summary.urgent }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">En Tránsito</span>
+                            <span class="summary-value">{{ data.summary.inTransit }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Retrasadas</span>
+                            <span class="summary-value">{{ data.summary.delayed }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Por Prioridad">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Distribución por Prioridad</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="priorityChartData" [options]="priorityChartOptions"
+                                [type]="'doughnut'"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Lista de Entregas">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Entregas Pendientes (Top 10)</h3>
+                        <div class="deliveries-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Cliente</th>
+                                        <th>Destino</th>
+                                        <th>Equipo</th>
+                                        <th>Fecha Est.</th>
+                                        <th>Prioridad</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let delivery of data.deliveriesList">
+                                        <td><strong>{{ delivery.codigo }}</strong></td>
+                                        <td>{{ delivery.cliente }}</td>
+                                        <td>{{ delivery.destino }}</td>
+                                        <td>{{ delivery.equipo }}</td>
+                                        <td>{{ formatDate(delivery.fechaEstimada) }}</td>
+                                        <td><span class="priority-badge"
+                                                [ngClass]="getPriorityClass(delivery.prioridad)">{{ delivery.prioridad
+                                                }}</span></td>
+                                        <td><span class="status-badge" [ngClass]="getStatusClass(delivery.estado)">{{
+                                                delivery.estado }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

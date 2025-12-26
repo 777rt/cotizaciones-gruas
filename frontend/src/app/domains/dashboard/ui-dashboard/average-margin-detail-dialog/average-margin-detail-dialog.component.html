@@ -1,0 +1,107 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box blue">
+                <mat-icon>show_chart</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Margen Promedio</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.averageMarginPercentage) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Año Actual</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.currentYearMarginPct) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Año Anterior</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.previousYearMarginPct) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Distribución">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Distribución por Rangos de Margen</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="rangeChartData" [options]="rangeChartOptions"
+                                [type]="'bar'"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Tendencia">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Evolución Mensual del Margen</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="trendChartData" [options]="trendChartOptions"
+                                [type]="'line'"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Top Transacciones">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Top 10 por Margen</h3>
+                        <div class="quotations-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Revenue</th>
+                                        <th>Margen</th>
+                                        <th>Margen %</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of data.topByMargin; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td><strong>{{ item.codigo }}</strong></td>
+                                        <td class="value-cell">{{ formatCurrency(item.revenue) }}</td>
+                                        <td class="value-cell">{{ formatCurrency(item.margin) }}</td>
+                                        <td class="value-cell highlight">{{ formatPercent(item.marginPercentage) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

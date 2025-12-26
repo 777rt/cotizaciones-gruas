@@ -1,0 +1,90 @@
+.integrations-container {
+    padding-top: 1rem;
+}
+
+.tab-content {
+    padding: 1.5rem 0;
+}
+
+.conn-card {
+    border-top: 4px solid #43a047;
+}
+
+.conn-card.error {
+    border-top-color: #e53935;
+}
+
+.api-avatar {
+    background: #eee;
+    color: #555;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.status-pill {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    background: #eee;
+    color: #666;
+}
+
+.status-pill.success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-pill.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-bg {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.status-bg.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-bg.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.info-box {
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.info-box .val {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.info-box .lbl {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #666;
+    letter-spacing: 0.5px;
+}

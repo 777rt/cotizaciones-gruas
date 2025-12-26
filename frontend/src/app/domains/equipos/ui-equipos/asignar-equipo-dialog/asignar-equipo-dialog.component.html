@@ -1,0 +1,113 @@
+<div class="dialog-header">
+    <h2 mat-dialog-title>
+        <div class="icon-container">
+            <mat-icon>add_location_alt</mat-icon>
+        </div>
+        <span>Asignar Nueva Ubicación</span>
+    </h2>
+    <button mat-icon-button class="close-btn" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+</div>
+
+<mat-dialog-content class="custom-scroll">
+    <form [formGroup]="form" class="asignar-form">
+
+        <div class="form-section">
+            <h3><mat-icon>precision_manufacturing</mat-icon> Datos del Equipo</h3>
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Seleccionar Equipo</mat-label>
+                <mat-select formControlName="equipoId" required placeholder="Busque o seleccione un equipo">
+                    <mat-select-trigger>
+                        <div class="select-trigger-content" *ngIf="getSelectedEquipo() as equipo">
+                            <span class="equipo-badge {{equipo.tipo}}">{{equipo.tipo | slice:0:1}}</span>
+                            <span class="equipo-name">{{ equipo.nombre }}</span>
+                        </div>
+                    </mat-select-trigger>
+                    <mat-option *ngFor="let equipo of data.equipos" [value]="equipo.id">
+                        <div class="equipo-option">
+                            <span class="equipo-badge {{equipo.tipo}}">{{equipo.tipo | slice:0:1}}</span>
+                            <div class="equipo-info">
+                                <span class="name">{{ equipo.nombre }}</span>
+                                <span class="type">{{ equipo.tipo }}</span>
+                            </div>
+                        </div>
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+
+        <div class="form-section">
+            <h3><mat-icon>map</mat-icon> Ubicación de Destino</h3>
+
+            <div class="toggle-type">
+                <mat-button-toggle-group formControlName="tipoUbicacion" class="custom-toggle">
+                    <mat-button-toggle value="PATIO">
+                        <mat-icon>warehouse</mat-icon> PATIO
+                    </mat-button-toggle>
+                    <mat-button-toggle value="OBRA">
+                        <mat-icon>apartment</mat-icon> OBRA
+                    </mat-button-toggle>
+                </mat-button-toggle-group>
+            </div>
+
+            <div class="obra-fields" *ngIf="form.get('tipoUbicacion')?.value === 'OBRA'">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Nombre de la Obra</mat-label>
+                    <input matInput formControlName="nombreObra" placeholder="Ej: Edificio Torre Central">
+                    <mat-icon matPrefix>business</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Dirección / Referencia</mat-label>
+                <input matInput formControlName="direccion" placeholder="Escriba para buscar dirección..."
+                    [matAutocomplete]="auto" (input)="onDireccionInput()">
+                <mat-icon matPrefix>search</mat-icon>
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onDireccionSelected($event)"
+                    class="custom-autocomplete">
+                    <mat-option *ngFor="let sugerencia of direccionesSugeridas" [value]="sugerencia">
+                        <div class="direccion-option">
+                            <div class="icon-box"><mat-icon>place</mat-icon></div>
+                            <span>{{ sugerencia.display_name }}</span>
+                        </div>
+                    </mat-option>
+                </mat-autocomplete>
+                <mat-hint align="end" *ngIf="!coordenadasLlenas" class="warning-hint">
+                    <mat-icon>warning</mat-icon> Seleccione una dirección para coordenadas
+                </mat-hint>
+            </mat-form-field>
+        </div>
+
+        <div class="coordenadas-card" [class.filled]="coordenadasLlenas">
+            <div class="card-header">
+                <h3><mat-icon>satellite</mat-icon> Coordenadas GPS</h3>
+                <div class="status-badge" *ngIf="coordenadasLlenas">
+                    <mat-icon>check_circle</mat-icon> OK
+                </div>
+            </div>
+
+            <div class="coords-grid">
+                <div class="coord-item">
+                    <label>Latitud</label>
+                    <div class="value">{{ form.get('lat')?.value || '---' }}</div>
+                </div>
+                <div class="coord-item">
+                    <label>Longitud</label>
+                    <div class="value">{{ form.get('lng')?.value || '---' }}</div>
+                </div>
+            </div>
+            <p class="coords-hint" *ngIf="!coordenadasLlenas">
+                Las coordenadas se completarán automáticamente al buscar una dirección.
+            </p>
+        </div>
+    </form>
+</mat-dialog-content>
+
+<div class="dialog-actions">
+    <button mat-button class="cancel-btn" (click)="onCancel()">Cancelar</button>
+    <button mat-flat-button color="primary" class="confirm-btn" (click)="onSubmit()"
+        [disabled]="!form.valid || !coordenadasLlenas">
+        Asignar Equipo
+    </button>
+</div>

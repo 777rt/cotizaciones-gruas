@@ -1,0 +1,30 @@
+.under-construction {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem;
+    background: #f8fafc;
+    border-radius: 16px;
+    border: 2px dashed #e2e8f0;
+    color: #64748b;
+    text-align: center;
+    margin: 2rem;
+}
+
+.under-construction mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 1rem;
+    color: #94a3b8;
+}
+
+.under-construction h2 {
+    margin: 0 0 0.5rem 0;
+    color: #1e293b;
+}
+
+.under-construction p {
+    margin: 0;
+}

@@ -1,0 +1,112 @@
+<div class="page-container">
+    <header class="page-header">
+        <button class="btn-back" routerLink="/comercial/contactos">
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-titles">
+            <h1>{{ isEditing ? 'Editar Contacto' : 'Nuevo Contacto' }}</h1>
+            <p>Información personal y asignación de roles</p>
+        </div>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid">
+
+        <!-- Datos Personales -->
+        <div class="card full-width">
+            <div class="card-header">
+                <h2>👤 Datos Personales</h2>
+            </div>
+            <div class="card-body grid-2">
+                <div class="form-group">
+                    <label>Nombre *</label>
+                    <input type="text" formControlName="nombre" placeholder="Ej: Juan">
+                    <span class="error" *ngIf="isFieldInvalid('nombre')">Requerido</span>
+                </div>
+                <div class="form-group">
+                    <label>Apellido *</label>
+                    <input type="text" formControlName="apellido" placeholder="Ej: Pérez">
+                    <span class="error" *ngIf="isFieldInvalid('apellido')">Requerido</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Cargo / Rol Crítico *</label>
+                    <select formControlName="cargo">
+                        <option value="">Seleccione Rol</option>
+                        <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+                    </select>
+                    <span class="error" *ngIf="isFieldInvalid('cargo')">Requerido</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha de Nacimiento</label>
+                    <input type="date" formControlName="fecha_nacimiento">
+                </div>
+            </div>
+        </div>
+
+        <!-- Contacto -->
+        <div class="card half-width">
+            <div class="card-header">
+                <h2>📞 Canales de Contacto</h2>
+            </div>
+            <div class="card-body grid-1">
+                <div class="form-group">
+                    <label>Teléfono Móvil (WhatsApp) *</label>
+                    <div class="input-prefix">
+                        <span>📱</span>
+                        <input type="text" formControlName="telefono" placeholder="+56 9 ...">
+                    </div>
+                    <span class="error" *ngIf="isFieldInvalid('telefono')">Requerido</span>
+                </div>
+                <div class="form-group">
+                    <label>Correo Electrónico</label>
+                    <div class="input-prefix">
+                        <span>✉️</span>
+                        <input type="email" formControlName="email" placeholder="juan@empresa.cl">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asignación -->
+        <div class="card half-width">
+            <div class="card-header">
+                <h2>🏗️ Asignación Laboral</h2>
+            </div>
+            <div class="card-body grid-1">
+                <div class="form-group">
+                    <label>Empresa (Cliente) *</label>
+                    <select formControlName="cliente_id" (change)="onClienteChange()">
+                        <option value="">Seleccione Empresa...</option>
+                        <option *ngFor="let client of clients" [value]="client.id">
+                            {{ client.razonSocial }}
+                        </option>
+                    </select>
+                    <span class="error" *ngIf="isFieldInvalid('cliente_id')">Requerido</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Obras Asignadas (Cuentas)</label>
+                    <div class="multi-select-box">
+                        <label *ngFor="let cuenta of availableCuentas" class="checkbox-item">
+                            <input type="checkbox" [checked]="isCuentaSelected(cuenta.id)"
+                                (change)="toggleCuenta(cuenta.id, $event)">
+                            <span>{{ cuenta.nombreProyecto }}</span>
+                        </label>
+                        <p *ngIf="availableCuentas.length === 0" class="empty-msg">
+                            {{ form.get('cliente_id')?.value ? 'No hay obras activas para este cliente.' : 'Seleccione
+                            un cliente primero.' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions full-width">
+            <button type="button" class="btn-secondary" routerLink="/comercial/contactos">Cancelar</button>
+            <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
+                {{ isEditing ? 'Guardar Cambios' : 'Crear Contacto' }}
+            </button>
+        </div>
+    </form>
+</div>

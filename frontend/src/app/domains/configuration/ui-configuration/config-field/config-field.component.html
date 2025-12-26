@@ -1,0 +1,39 @@
+<div class="config-field-card" [class.loading]="loading">
+    <div class="header">
+        <div class="label-group">
+            <label class="field-label">{{label}}</label>
+            <p *ngIf="description" class="description">{{description}}</p>
+        </div>
+        <span class="field-key">{{key}}</span>
+    </div>
+
+    <div class="field-actions-row">
+        <div class="input-wrapper">
+            <input type="text" [(ngModel)]="currentValue" [disabled]="isInherited && !isGlobalScope"
+                class="config-input" [placeholder]="loading ? 'Cargando...' : 'Ingresa un valor...'" />
+        </div>
+
+        <div class="checkbox-wrapper" *ngIf="!isGlobalScope">
+            <label class="custom-checkbox">
+                <input id="use_system_{{key}}" type="checkbox" [ngModel]="isInherited" (click)="toggleInherit()">
+                <span class="checkmark"></span>
+                <span class="checkbox-text">Usar valor del sistema</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div *ngIf="statusMessage" class="status-message" [ngClass]="statusType">
+            <span class="status-dot"></span>
+            {{statusMessage}}
+        </div>
+
+        <div class="actions">
+            <button *ngIf="(!isInherited || isGlobalScope) && hasChanged" (click)="save()" class="save-btn"
+                [disabled]="loading">
+                <span *ngIf="!loading">Guardar Cambios</span>
+                <span *ngIf="loading">Guardando...</span>
+            </button>
+        </div>
+    </div>
+</div>

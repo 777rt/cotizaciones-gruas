@@ -2,7 +2,7 @@ import { ApplicationConfig, provideZoneChangeDetection, LOCALE_ID } from '@angul
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptorsFromDi, withFetch, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
-import { AuthInterceptor } from './auth/interceptors/auth.interceptor';
+import { AuthInterceptor } from './domains/auth/data-access/auth.interceptor';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 import { Chart, registerables } from 'chart.js';

@@ -1,0 +1,260 @@
+.maintenance-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+    .maintenance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Common Card Styling */
+mat-card {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    overflow: hidden;
+    background: white;
+}
+
+mat-card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    background: #f8fafc;
+}
+
+mat-card-content {
+    padding: 1.5rem;
+}
+
+/* Avatar Square */
+.avatar-square {
+    background: var(--primary, #1e293b) !important;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+    width: 48px !important;
+    height: 48px !important;
+    flex-shrink: 0 !important;
+}
+
+.avatar-square mat-icon {
+    font-size: 24px !important;
+    width: 24px !important;
+    height: 24px !important;
+}
+
+/* Status Card */
+.status-card {
+    margin-bottom: 1.5rem;
+}
+
+.status-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.info-row .label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.info-row .value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.maintenance-toggle {
+    padding: 1.25rem;
+    background: #fff1f2;
+    border-radius: 12px;
+    border: 1px solid #ffe4e6;
+}
+
+.toggle-description {
+    font-size: 0.75rem;
+    color: #9f1239;
+    margin: 0.75rem 0 0 0;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+/* Diagnostics */
+.diagnostic-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.diagnostic-btn {
+    flex-grow: 1;
+    border-radius: 8px;
+    height: 42px;
+}
+
+.clear-btn {
+    border-radius: 8px;
+    height: 42px;
+}
+
+.diagnostics-list {
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.empty-diagnostics,
+.empty-backups {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: #94a3b8;
+}
+
+.empty-diagnostics mat-icon,
+.empty-backups mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+/* Backups */
+.backups-card {
+    height: 100%;
+}
+
+.spacer {
+    flex: 1;
+}
+
+.backup-description {
+    font-size: 0.9375rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.backup-progress {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #f0f9ff;
+    border-radius: 10px;
+    border: 1px solid #e0f2fe;
+}
+
+.progress-text {
+    font-size: 0.8125rem;
+    color: #0369a1;
+    margin: 0 0 0.75rem 0;
+    font-weight: 600;
+}
+
+.backup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 600px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+.backup-item {
+    display: flex;
+    align-items: center;
+    padding: 1.25rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.backup-item:hover {
+    border-color: var(--primary, #1e293b);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transform: translateY(-1px);
+}
+
+.bk-icon {
+    width: 44px;
+    height: 44px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    margin-right: 1.25rem;
+    flex-shrink: 0;
+}
+
+.bk-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.bk-name {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.9375rem;
+    margin-bottom: 0.25rem;
+}
+
+.bk-meta {
+    font-size: 0.8125rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bk-type {
+    background: #ede9fe;
+    color: #5b21b6;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Action Styles */
+.delete-action {
+    color: #dc2626 !important;
+}
+
+/* Scrollbar */
+.backup-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.backup-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+/* Status colors */
+.text-green-600 {
+    color: #16a34a;
+}
+
+.text-red-600 {
+    color: #dc2626;
+}
+
+.text-orange-500 {
+    color: #f97316;
+}

@@ -1,0 +1,276 @@
+:host {
+    --primary-color: #1e293b;
+    /* Corporate Navy */
+    --bg-color: #f8fafc;
+    --text-color: #1e293b;
+}
+
+.dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dialog-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.icon-container {
+    width: 40px;
+    height: 40px;
+    background: #e0e7ff;
+    color: var(--primary-color);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-scroll {
+    padding: 24px !important;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.form-section {
+    margin-bottom: 24px;
+}
+
+.form-section h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-section h3 mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* Equipo Select Styles */
+.equipo-option,
+.select-trigger-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.equipo-badge {
+    font-size: 10px;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    background: #64748b;
+}
+
+.equipo-badge.GRUA_TORRE {
+    background: #f59e0b;
+}
+
+.equipo-badge.GRUA_MOVIL {
+    background: #3b82f6;
+}
+
+.equipo-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.equipo-info .name {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.equipo-info .type {
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* Toggle Styles */
+.toggle-type {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.custom-toggle {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.custom-toggle mat-button-toggle {
+    width: 50%;
+    font-weight: 500;
+    border-right: 1px solid #e2e8f0;
+}
+
+.custom-toggle mat-button-toggle:last-child {
+    border-right: none;
+}
+
+.custom-toggle mat-button-toggle::ng-deep .mat-button-toggle-label-content {
+    line-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.custom-toggle mat-button-toggle-checked {
+    background-color: #eff6ff !important;
+    color: var(--primary-color) !important;
+}
+
+/* Autocomplete */
+.direccion-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.direccion-option .icon-box {
+    margin-top: 2px;
+    color: #94a3b8;
+}
+
+.direccion-option span {
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: normal;
+}
+
+.warning-hint {
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.warning-hint mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+/* Coordenadas Card */
+.coordenadas-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.3s;
+}
+
+.coordenadas-card.filled {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #15803d;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    border: 1px solid #bbf7d0;
+}
+
+.status-badge mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.coords-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.coord-item label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.coord-item .value {
+    font-family: monospace;
+    font-size: 14px;
+    color: #1e293b;
+    background: white;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.coords-hint {
+    margin: 12px 0 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    font-style: italic;
+}
+
+.dialog-actions {
+    padding: 16px 24px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.confirm-btn {
+    padding: 0 24px;
+    height: 48px;
+    border-radius: 8px;
+    font-weight: 500;
+}

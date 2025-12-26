@@ -1,0 +1,532 @@
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="icon-box indigo">
+                <mat-icon>dashboard</mat-icon>
+            </div>
+            <div class="header-text">
+                <h1>Panel de Control Ejecutivo</h1>
+                <p class="subtitle">Vista consolidada de KPIs y métricas clave del negocio</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button mat-raised-button class="btn-secondary" (click)="refreshData()">
+                <mat-icon>refresh</mat-icon>
+                Actualizar
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state">
+        <mat-icon class="spin">autorenew</mat-icon>
+        <p>Cargando datos del dashboard...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !isLoading" class="error-state">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-raised-button class="btn-primary" (click)="refreshData()">Reintentar</button>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="kpis && !isLoading" class="dashboard-content">
+
+        <!-- ========================================
+             SECCIÓN 1: KPIs COMERCIALES
+             ======================================== -->
+        <section class="kpi-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <mat-icon class="section-icon commercial">trending_up</mat-icon>
+                    <h2>Métricas Comerciales</h2>
+                </div>
+                <span class="section-badge">Ventas & Pipeline</span>
+            </div>
+
+            <!-- KPIs Principales Comerciales -->
+            <div class="kpi-grid-4">
+                <div class="kpi-card primary clickable" (click)="openPipelineDetail()">
+                    <div class="kpi-icon-wrapper green">
+                        <mat-icon>attach_money</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Pipeline Total</span>
+                        <span class="kpi-value">{{ formatCurrency(kpis.commercial.pipelineValue) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openWinRateDetail()">
+                    <div class="kpi-icon-wrapper indigo">
+                        <mat-icon>percent</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Win Rate</span>
+                        <span class="kpi-value">{{ formatPercent(kpis.commercial.winRate) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openMonthlyQuotationsDetail()">
+                    <div class="kpi-icon-wrapper blue">
+                        <mat-icon>description</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Cotizaciones del Mes</span>
+                        <span class="kpi-value">{{ kpis.commercial.cotizacionesMes }}</span>
+                        <span class="kpi-trend" [ngClass]="getTrendClass(kpis.commercial.tendenciaMensual)">
+                            <mat-icon>{{ getTrendIcon(kpis.commercial.tendenciaMensual) }}</mat-icon>
+                            {{ formatPercent(Math.abs(kpis.commercial.tendenciaMensual)) }}
+                        </span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openAverageTicketDetail()">
+                    <div class="kpi-icon-wrapper purple">
+                        <mat-icon>receipt</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Ticket Promedio</span>
+                        <span class="kpi-value">{{ formatCurrency(kpis.commercial.ticketPromedio) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+            </div>
+
+            <!-- KPIs Secundarios Comerciales -->
+            <div class="kpi-grid-4">
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Tiempo Promedio de Cierre</span>
+                        <span class="kpi-value-sm">{{ formatDays(kpis.commercial.tiempoPromedioCierre) }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Valor en Riesgo</span>
+                        <span class="kpi-value-sm">{{ formatCurrency(kpis.commercial.valorEnRiesgo) }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Tasa de Respuesta</span>
+                        <span class="kpi-value-sm">{{ formatPercent(kpis.commercial.tasaRespuesta) }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Tendencia Mensual</span>
+                        <span class="kpi-value-sm" [ngClass]="getTrendClass(kpis.commercial.tendenciaMensual)">
+                            {{ formatPercent(kpis.commercial.tendenciaMensual) }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Comerciales -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3>Distribución por Estado</h3>
+                    <div class="chart-container">
+                        <canvas baseChart [data]="pipelineChartData" [options]="pipelineChartOptions"
+                            [type]="'doughnut'">
+                        </canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Embudo de Conversión</h3>
+                    <div class="chart-container">
+                        <canvas baseChart [data]="funnelChartData" [options]="funnelChartOptions" [type]="'bar'">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             SECCIÓN 2: KPIs FINANCIEROS
+             ======================================== -->
+        <section class="kpi-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <mat-icon class="section-icon financial">account_balance</mat-icon>
+                    <h2>Métricas Financieras</h2>
+                </div>
+                <span class="section-badge">Ingresos & Rentabilidad</span>
+            </div>
+
+            <div class="kpi-grid-5">
+                <div class="kpi-card primary clickable" (click)="openMonthlyRevenueDetail()">
+                    <div class="kpi-icon-wrapper green">
+                        <mat-icon>payments</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Revenue Mensual</span>
+                        <span class="kpi-value">{{ formatCurrency(kpis.financial.revenueMensual) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+
+                <div class="kpi-card clickable" (click)="openAverageMarginDetail()">
+                    <div class="kpi-icon-wrapper blue">
+                        <mat-icon>show_chart</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Margen Promedio</span>
+                        <span class="kpi-value">{{ formatPercent(kpis.financial.margenPromedio) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+
+                <div class="kpi-card clickable" (click)="openMonthlyForecastDetail()">
+                    <div class="kpi-icon-wrapper purple">
+                        <mat-icon>analytics</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Forecast Mensual</span>
+                        <span class="kpi-value">{{ formatCurrency(kpis.financial.forecastMensual) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openAccountsReceivableDetail()">
+                    <div class="kpi-icon-wrapper amber">
+                        <mat-icon>request_quote</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Cuentas por Cobrar</span>
+                        <span class="kpi-value">{{ formatCurrency(kpis.financial.cuentasPorCobrar) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openDSODetail()">
+                    <div class="kpi-icon-wrapper indigo">
+                        <mat-icon>schedule</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">DSO (Días de Cobro)</span>
+                        <span class="kpi-value">{{ kpis.financial.dso }}</span>
+                        <span class="kpi-unit">días</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             SECCIÓN 3: KPIs DE INVENTARIO
+             ======================================== -->
+        <section class="kpi-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <mat-icon class="section-icon inventory">inventory_2</mat-icon>
+                    <h2>Métricas de Inventario</h2>
+                </div>
+                <span class="section-badge">Equipos & Activos</span>
+            </div>
+
+            <!-- KPIs Principales Inventario -->
+            <div class="kpi-grid-4">
+                <div class="kpi-card primary clickable" (click)="openTotalEquipmentDetail()">
+                    <div class="kpi-icon-wrapper blue">
+                        <mat-icon>precision_manufacturing</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Total de Equipos</span>
+                        <span class="kpi-value">{{ kpis.inventory.totalEquipos }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openAvailableEquipmentDetail()">
+                    <div class="kpi-icon-wrapper green">
+                        <mat-icon>check_circle</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Disponibles</span>
+                        <span class="kpi-value">{{ kpis.inventory.disponiblesComercial }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openMaintenanceEquipmentDetail()">
+                    <div class="kpi-icon-wrapper amber">
+                        <mat-icon>build</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">En Mantenimiento</span>
+                        <span class="kpi-value">{{ kpis.inventory.enMantenimiento }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openReservedEquipmentDetail()">
+                    <div class="kpi-icon-wrapper purple">
+                        <mat-icon>bookmark</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Reservados</span>
+                        <span class="kpi-value">{{ kpis.inventory.reservados }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+            </div>
+
+            <!-- KPIs Secundarios Inventario -->
+            <div class="kpi-grid-5">
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Tasa de Utilización</span>
+                        <span class="kpi-value-sm">{{ formatPercent(kpis.inventory.tasaUtilizacion) }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Valor Total Inventario</span>
+                        <span class="kpi-value-sm">{{ formatCurrency(kpis.inventory.valorTotalInventario) }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Edad Promedio</span>
+                        <span class="kpi-value-sm">{{ kpis.inventory.edadPromedioAnios.toFixed(1) }} años</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Costo Mantenimiento/Mes</span>
+                        <span class="kpi-value-sm">{{ formatCurrency(kpis.inventory.costoMantenimientoMensual) }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Comprometidos</span>
+                        <span class="kpi-value-sm">{{ kpis.inventory.comprometidos }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Inventario -->
+            <div class="charts-row">
+                <div class="chart-card full-width">
+                    <h3>Distribución por Tipo de Equipo</h3>
+                    <div class="chart-container">
+                        <canvas baseChart [data]="equipmentTypeChartData" [options]="equipmentTypeChartOptions"
+                            [type]="'bar'">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             SECCIÓN 4: KPIs LOGÍSTICOS
+             ======================================== -->
+        <section class="kpi-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <mat-icon class="section-icon logistics">local_shipping</mat-icon>
+                    <h2>Métricas Logísticas</h2>
+                </div>
+                <span class="section-badge">Operaciones & Entregas</span>
+            </div>
+
+            <div class="kpi-grid-4">
+                <div class="kpi-card primary clickable" (click)="openPendingDeliveriesDetail()">
+                    <div class="kpi-icon-wrapper blue">
+                        <mat-icon>local_shipping</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Entregas Pendientes</span>
+                        <span class="kpi-value">{{ kpis.logistics.entregasPendientes }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openOTIFDetail()">
+                    <div class="kpi-icon-wrapper green">
+                        <mat-icon>verified</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">OTIF</span>
+                        <span class="kpi-value">{{ formatPercent(kpis.logistics.otif) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openAverageAssemblyTimeDetail()">
+                    <div class="kpi-icon-wrapper purple">
+                        <mat-icon>schedule</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Tiempo Prom. Montaje</span>
+                        <span class="kpi-value">{{ kpis.logistics.tiempoPromedioMontaje }}</span>
+                        <span class="kpi-unit">días</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openActiveExceptionsDetail()">
+                    <div class="kpi-icon-wrapper amber">
+                        <mat-icon>warning</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Excepciones Activas</span>
+                        <span class="kpi-value">{{ kpis.logistics.excepcionesActivas }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+            </div>
+
+            <div class="kpi-grid-3">
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Equipos Comprometidos</span>
+                        <span class="kpi-value-sm">{{ kpis.logistics.equiposComprometidos }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Equipos Reservados</span>
+                        <span class="kpi-value-sm">{{ kpis.logistics.equiposReservados }}</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card secondary">
+                    <div class="kpi-content">
+                        <span class="kpi-label">Certificaciones por Vencer</span>
+                        <span class="kpi-value-sm">{{ kpis.logistics.certificacionesPorVencer }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             SECCIÓN 5: KPIs DE CLIENTES
+             ======================================== -->
+        <section class="kpi-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <mat-icon class="section-icon clients">people</mat-icon>
+                    <h2>Métricas de Clientes</h2>
+                </div>
+                <span class="section-badge">CRM & Relaciones</span>
+            </div>
+
+            <div class="kpi-grid-4">
+                <div class="kpi-card primary clickable" (click)="openTotalClientsDetail()">
+                    <div class="kpi-icon-wrapper indigo">
+                        <mat-icon>groups</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Total Clientes</span>
+                        <span class="kpi-value">{{ kpis.clients.totalClientes }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openActiveClientsDetail()">
+                    <div class="kpi-icon-wrapper green">
+                        <mat-icon>person_check</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Clientes Activos</span>
+                        <span class="kpi-value">{{ kpis.clients.clientesActivos }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openRetentionRateDetail()">
+                    <div class="kpi-icon-wrapper blue">
+                        <mat-icon>loyalty</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Tasa de Retención</span>
+                        <span class="kpi-value">{{ formatPercent(kpis.clients.tasaRetencion) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+
+                <div class="kpi-card clickable" (click)="openAvgClientValueDetail()">
+                    <div class="kpi-icon-wrapper purple">
+                        <mat-icon>account_balance_wallet</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Valor Prom. por Cliente</span>
+                        <span class="kpi-value">{{ formatCurrency(kpis.clients.valorPromedioPorCliente) }}</span>
+                    </div>
+                    <mat-icon class="detail-icon">info</mat-icon>
+                </div>
+            </div>
+
+            <!-- Top Clientes -->
+            <div class="top-clients-section">
+                <h3>Top 5 Clientes por Valor</h3>
+                <div class="clients-list">
+                    <div *ngFor="let cliente of kpis.clients.topClientes; let i = index" class="client-item">
+                        <div class="client-rank">{{ i + 1 }}</div>
+                        <div class="client-info">
+                            <span class="client-name">{{ cliente.nombre }}</span>
+                            <span class="client-value">{{ formatCurrency(cliente.valor) }}</span>
+                        </div>
+                        <div class="client-progress">
+                            <div class="progress-bar"
+                                [style.width.%]="(cliente.valor / kpis.clients.topClientes[0].valor) * 100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             SECCIÓN 6: ALERTAS CRÍTICAS
+             ======================================== -->
+        <section class="kpi-section" *ngIf="kpis.alerts && kpis.alerts.length > 0">
+            <div class="section-header">
+                <div class="section-title">
+                    <mat-icon class="section-icon alerts">notifications_active</mat-icon>
+                    <h2>Alertas Críticas</h2>
+                </div>
+                <span class="section-badge alert">{{ kpis.alerts.length }} Alertas</span>
+            </div>
+
+            <div class="alerts-grid">
+                <div *ngFor="let alert of kpis.alerts" class="alert-card" [ngClass]="getAlertClass(alert.type)">
+                    <div class="alert-icon">
+                        <mat-icon>{{ getAlertIcon(alert.type) }}</mat-icon>
+                    </div>
+                    <div class="alert-content">
+                        <h4>{{ alert.title }}</h4>
+                        <p>{{ alert.message }}</p>
+                        <span class="alert-category">{{ alert.category }}</span>
+                    </div>
+                    <div class="alert-count">{{ alert.count }}</div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="dashboard-footer" *ngIf="kpis && !isLoading">
+        <p>Última actualización: {{ kpis.timestamp | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+        <p class="auto-refresh">Actualización automática cada 5 minutos</p>
+    </div>
+</div>

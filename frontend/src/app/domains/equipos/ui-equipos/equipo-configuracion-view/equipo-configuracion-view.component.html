@@ -1,0 +1,108 @@
+<div class="config-container" *ngIf="!loading">
+    <!-- Estado: Sin configuración -->
+    <div class="no-config" *ngIf="!configuracion">
+        <mat-icon class="large-icon">settings_suggest</mat-icon>
+        <p>No hay configuración técnica definida para este equipo.</p>
+        <button mat-flat-button color="primary" (click)="openBuilder()">
+            <mat-icon>add</mat-icon> Crear Configuración
+        </button>
+    </div>
+
+    <!-- Estado: Con configuración -->
+    <mat-card class="config-card" *ngIf="configuracion">
+        <mat-card-header>
+            <mat-card-title>Ficha Técnica Actual</mat-card-title>
+            <mat-card-subtitle>
+                Actualizado: {{ configuracion.updatedAt | date:'mediumDate' }}
+            </mat-card-subtitle>
+            <button mat-icon-button class="edit-btn" (click)="openBuilder()">
+                <mat-icon>edit</mat-icon>
+            </button>
+        </mat-card-header>
+
+        <mat-card-content>
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <label>Tipo de Pluma</label>
+                    <div class="value">{{ configuracion.tipoPluma }}</div>
+                </div>
+                <div class="spec-item">
+                    <label>Base</label>
+                    <div class="value">{{ configuracion.base }}</div>
+                </div>
+                <div class="spec-item highlight">
+                    <label>Altura Total</label>
+                    <div class="value">{{ configuracion.alturaTotal }} m</div>
+                </div>
+                <div class="spec-item">
+                    <label>Contrapeso</label>
+                    <div class="value">{{ configuracion.contrapeso }} T</div>
+                </div>
+            </div>
+
+            <!-- VISUALIZACION 3D INCRUSTADA -->
+            <div class="read-only-simulation-container">
+                <h4>Representación Visual</h4>
+                <div class="simulation-scene">
+                    <div class="sky-gradient"></div>
+                    <div class="crane-visual-container">
+                        <div class="crane-pivot">
+                            <div class="vis-tower-shaft" [style.height.px]="getScaledHeight()">
+                                <div class="lattice-structure"></div>
+
+                                <!-- COTA ALTURA -->
+                                <div class="dim-line-vertical">
+                                    <div class="dim-tick top"></div>
+                                    <div class="dim-label-vert">{{ configuracion.alturaTotal }}m</div>
+                                    <div class="dim-tick bottom"></div>
+                                </div>
+
+                                <div class="top-assembly">
+                                    <div class="vis-cabin"></div>
+                                    <div class="vis-mast-head"></div>
+
+                                    <div class="vis-counterjib" [style.width.px]="getScaledCJ()">
+                                        <!-- COTA CONTRAPLUMA -->
+                                        <div class="dim-line-horizontal cj">
+                                            <div class="dim-tick left"></div>
+                                            <div class="dim-label">{{ configuracion.contraplumaLargo }}m</div>
+                                            <div class="dim-tick right"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="vis-jib-arm" [style.width.px]="getScaledJib()">
+                                        <!-- COTA PLUMA -->
+                                        <div class="dim-line-horizontal">
+                                            <div class="dim-tick left"></div>
+                                            <div class="dim-label">{{ configuracion.largoPluma }}m</div>
+                                            <div class="dim-tick right"></div>
+                                        </div>
+
+                                        <div class="vis-trolley-hook">
+                                            <div class="vis-cable"></div>
+                                            <div class="vis-hook-icon">⚓</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ground-rect"></div>
+                </div>
+            </div>
+
+            <div class="sections-detail" *ngIf="configuracion.seccionesTorre.length">
+                <h4>Detalle de Tramos</h4>
+                <mat-chip-set>
+                    <mat-chip *ngFor="let sec of configuracion.seccionesTorre">
+                        {{ sec.tipo }} ({{ sec.largo }}m)
+                    </mat-chip>
+                </mat-chip-set>
+            </div>
+        </mat-card-content>
+    </mat-card>
+</div>
+
+<div class="loading" *ngIf="loading">
+    <div class="spinner"></div> Cargando configuración...
+</div>

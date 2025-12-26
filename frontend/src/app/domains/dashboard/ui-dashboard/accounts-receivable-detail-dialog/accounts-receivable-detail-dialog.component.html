@@ -1,0 +1,111 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box orange">
+                <mat-icon>account_balance_wallet</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Total por Cobrar</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.totalReceivable) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Cantidad</span>
+                            <span class="summary-value">{{ data.summary.totalCount }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Promedio</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.averageReceivable) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Antigüedad">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Análisis de Antigüedad</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="agingChartData" [options]="agingChartOptions"
+                                [type]="'doughnut'"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Detalle por Período</h3>
+                        <div class="aging-list">
+                            <div *ngFor="let age of data.aging" class="aging-item">
+                                <div class="aging-header">
+                                    <span class="aging-label">{{ age.label }}</span>
+                                    <span class="aging-value">{{ formatCurrency(age.value) }}</span>
+                                </div>
+                                <div class="aging-stats">
+                                    <span>{{ age.count }} cuentas</span>
+                                    <span>{{ formatPercent((age.value / data.summary.totalReceivable) * 100) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Top Cuentas">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Top 10 Cuentas por Cobrar</h3>
+                        <div class="receivables-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Cliente</th>
+                                        <th>Valor</th>
+                                        <th>Días</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of data.topReceivables; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td><strong>{{ item.codigo }}</strong></td>
+                                        <td>{{ item.cliente }}</td>
+                                        <td class="value-cell">{{ formatCurrency(item.valor) }}</td>
+                                        <td [ngClass]="getAgingClass(item.dias)">{{ item.dias }} días</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

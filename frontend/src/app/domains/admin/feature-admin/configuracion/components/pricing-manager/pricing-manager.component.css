@@ -1,0 +1,42 @@
+.pricing-container {
+    padding-top: 1rem;
+}
+
+.tab-content {
+    padding: 1.5rem 0;
+}
+
+.badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge.FIXED {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge.VARIABLE {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.editor-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.editor-card {
+    min-width: 500px;
+    max-width: 90%;
+}

@@ -1,0 +1,223 @@
+<div class="asset-manager-container">
+
+    <!-- Header con Resumen Visual (KPIs dinámicos) -->
+    <div class="kpi-grid">
+        <div class="kpi-card text-blue">
+            <div class="kpi-icon"><mat-icon>inventory_2</mat-icon></div>
+            <div class="kpi-data">
+                <span class="kpi-value">{{ totalMaterials }}</span>
+                <span class="kpi-label">Materiales Sincronizados</span>
+            </div>
+        </div>
+        <div class="kpi-card text-green">
+            <div class="kpi-icon"><mat-icon>check_circle</mat-icon></div>
+            <div class="kpi-data">
+                <span class="kpi-value">{{ connectionStatus }}</span>
+                <span class="kpi-label">Estado Conexión ERP</span>
+            </div>
+        </div>
+        <div class="kpi-card text-purple">
+            <div class="kpi-icon"><mat-icon>monetization_on</mat-icon></div>
+            <div class="kpi-data">
+                <span class="kpi-value">${{ totalValuation | number:'1.0-0' }}</span>
+                <span class="kpi-label">Valorización Stock (SAP)</span>
+            </div>
+        </div>
+    </div>
+
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" animationDuration="0ms">
+        <!-- Tab 1: Config & Validation Rules -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon">gavel</mat-icon> Reglas de Validación
+            </ng-template>
+            <div class="tab-content fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Card: Operational Limits -->
+                    <mat-card class="premium-card">
+                        <mat-card-header>
+                            <div mat-card-avatar class="avatar-square bg-orange-100 text-orange-600">
+                                <mat-icon>warning</mat-icon>
+                            </div>
+                            <mat-card-title>Límites Operativos</mat-card-title>
+                            <mat-card-subtitle>Control de seguridad en cotizaciones</mat-card-subtitle>
+                        </mat-card-header>
+                        <mat-card-content class="pt-6">
+                            <div class="rule-row">
+                                <div class="rule-info">
+                                    <div class="rule-title">Sobrecarga Nivel A4</div>
+                                    <div class="rule-desc">Acción al exceder carga estándar</div>
+                                </div>
+                                <div class="rule-action">
+                                    <select class="modern-select">
+                                        <option>Recargo Automático (+15%)</option>
+                                        <option>Bloquear Cotización</option>
+                                        <option>Solo Advertencia</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="rule-row">
+                                <div class="rule-info">
+                                    <div class="rule-title">Grúas en Mantención</div>
+                                    <div class="rule-desc">Permitir cotizar equipos en taller</div>
+                                </div>
+                                <div class="rule-action">
+                                    <!-- Mock Toggle visual -->
+                                    <div class="toggle-wrapper">
+                                        <span class="text-xs font-bold text-red-500 mr-2">BLOCK</span>
+                                        <div class="mock-switch off"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </mat-card-content>
+                    </mat-card>
+
+                    <!-- Card: Sync Status (SAP S/4HANA Config) -->
+                    <mat-card class="premium-card">
+                        <mat-card-header>
+                            <div mat-card-avatar class="avatar-square bg-blue-900 text-white">
+                                <span class="font-bold text-xs">SAP</span>
+                            </div>
+                            <mat-card-title>Conector SAP S/4HANA</mat-card-title>
+                            <mat-card-subtitle>Integración OData / RFC</mat-card-subtitle>
+                        </mat-card-header>
+                        <mat-card-content class="pt-6">
+                            <div class="sync-status hover-effect">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-medium text-gray-700">Estado de Enlace</span>
+                                    <span class="badge success pulsing"
+                                        [class.error]="connectionStatus === 'OFFLINE'">{{ connectionStatus }}</span>
+                                </div>
+                                <div class="sync-meta font-mono text-xs">
+                                    <div><strong class="text-gray-500">System ID:</strong> {{ systemId }}</div>
+                                    <div><strong class="text-gray-500">Latency:</strong> {{ latency }}ms</div>
+                                    <div><strong class="text-gray-500">Auth:</strong> OAuth2 mTLS</div>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="sync-meta">
+                                    <mat-icon inline class="text-gray-400">history</mat-icon>
+                                    <span>Última réplica de Materiales: <strong>{{ lastSyncTime | date:'mediumTime'
+                                            }}</strong></span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 mt-4">
+                                <button mat-stroked-button class="flex-1 text-xs">Logs RFC</button>
+                                <button mat-stroked-button color="primary" class="flex-1 text-xs btn-premium"
+                                    (click)="syncFromSap()" [disabled]="isLoading">
+                                    <mat-icon [class.spin]="isLoading">sync</mat-icon> {{ isLoading ? 'Sincronizando...'
+                                    : 'Sync Maestro' }}
+                                </button>
+                            </div>
+                        </mat-card-content>
+                    </mat-card>
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- Tab 2: Components Catalog (SAP Material Master) -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon">dns</mat-icon> Maestro de Materiales (SAP)
+            </ng-template>
+            <div class="tab-content fade-in">
+                <div class="actions-header">
+                    <div class="header-text">
+                        <h3>Inventario de Componentes</h3>
+                        <p>Materiales sincronizados desde Módulo MM (Materials Management).</p>
+                    </div>
+                    <button mat-raised-button color="primary" class="btn-premium shadow-lg" (click)="syncFromSap()"
+                        [disabled]="isLoading">
+                        <mat-icon>cloud_download</mat-icon> Refrescar de SAP
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <mat-progress-bar *ngIf="isLoading" mode="indeterminate" class="mb-4"></mat-progress-bar>
+
+                <div class="table-container mat-elevation-z4">
+                    <table mat-table [dataSource]="components" class="w-full premium-table">
+
+                        <!-- SAP ID Column -->
+                        <ng-container matColumnDef="sapId">
+                            <th mat-header-cell *matHeaderCellDef> Material ID </th>
+                            <td mat-cell *matCellDef="let comp">
+                                <span class="font-mono text-xs font-bold text-blue-800 bg-blue-50 px-2 py-1 rounded">
+                                    {{ comp.sapId }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <!-- Nombre y Tipo -->
+                        <ng-container matColumnDef="nombre">
+                            <th mat-header-cell *matHeaderCellDef> Descripción Material </th>
+                            <td mat-cell *matCellDef="let comp">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex flex-col">
+                                        <span class="font-bold text-gray-800 text-sm">{{ comp.nombre }}</span>
+                                        <span class="text-xs text-cool-gray-500 flex items-center gap-1">
+                                            <mat-icon inline
+                                                style="font-size:12px; height:12px; width:12px">category</mat-icon>
+                                            Grp: {{ comp.tipo }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- Stock Visual with Plant -->
+                        <ng-container matColumnDef="stock">
+                            <th mat-header-cell *matHeaderCellDef> Stock ATP (Plant) </th>
+                            <td mat-cell *matCellDef="let comp">
+                                <div class="flex flex-col w-40">
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="font-bold text-gray-700">{{comp.stockDisponible}} UN</span>
+                                        <span
+                                            class="text-gray-400 text-[10px] uppercase tracking-wide">{{comp.plant}}</span>
+                                    </div>
+                                    <mat-progress-bar mode="determinate" class="rounded-process"
+                                        [value]="(comp.stockDisponible / comp.stockTotal) * 100"
+                                        [color]="getStockColor(comp.stockDisponible, comp.stockTotal)">
+                                    </mat-progress-bar>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- Costos -->
+                        <ng-container matColumnDef="costos">
+                            <th mat-header-cell *matHeaderCellDef> Precio Lista (SD) </th>
+                            <td mat-cell *matCellDef="let comp">
+                                <span class="price-badge">
+                                    ${{ comp.costoArriendo | number }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <!-- Actions -->
+                        <ng-container matColumnDef="actions">
+                            <th mat-header-cell *matHeaderCellDef> </th>
+                            <td mat-cell *matCellDef="let comp" class="text-right pr-4">
+                                <button mat-icon-button class="text-gray-400 hover:text-blue-600"
+                                    matTooltip="Ver en SAP GUI">
+                                    <mat-icon>open_in_new</mat-icon>
+                                </button>
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumnsComponents"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumnsComponents;" class="hover-row"></tr>
+                    </table>
+
+                    <!-- Empty State -->
+                    <div *ngIf="!isLoading && components.length === 0" class="p-8 text-center text-gray-500">
+                        <mat-icon class="text-4xl mb-2 text-gray-300">cloud_off</mat-icon>
+                        <p>No hay datos sincronizados. Conecte con SAP para poblar el maestro.</p>
+                    </div>
+
+                </div>
+            </div>
+        </mat-tab>
+
+    </mat-tab-group>
+</div>

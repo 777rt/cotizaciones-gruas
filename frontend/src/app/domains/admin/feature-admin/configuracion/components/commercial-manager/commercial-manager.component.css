@@ -1,0 +1,16 @@
+.commercial-container {
+    padding-top: 1rem;
+}
+
+.tab-content {
+    padding: 1.5rem 0;
+}
+
+.term-card {
+    border-left: 4px solid #3f51b5;
+}
+
+.action-header {
+    display: flex;
+    justify-content: flex-end;
+}

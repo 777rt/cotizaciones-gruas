@@ -1,0 +1,15 @@
+<div class="custom-calendar-header">
+    <div class="header-selectors">
+        <select class="month-selector" [value]="currentMonth" (change)="onMonthChange($event)">
+            <option [value]="i" *ngFor="let month of months; let i = index">
+                {{ month }}
+            </option>
+        </select>
+
+        <select class="year-selector" [value]="currentYear" (change)="onYearChange($event)">
+            <option [value]="year" *ngFor="let year of years">
+                {{ year }}
+            </option>
+        </select>
+    </div>
+</div>

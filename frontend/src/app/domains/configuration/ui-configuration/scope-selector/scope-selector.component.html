@@ -1,0 +1,18 @@
+<div class="scope-selector-card">
+    <div class="scope-header">
+        <div class="text-group">
+            <h3 class="title">Ámbito de Configuración</h3>
+            <p class="subtitle">Define el nivel de jerarquía para aplicar los cambios.</p>
+        </div>
+        <div class="selector-wrapper">
+            <select [ngModel]="currentValue" (ngModelChange)="onSelectChange($event)" class="scope-select">
+                <option [ngValue]="defaultScope">🌐 Global (Predeterminado)</option>
+                <ng-container *ngFor="let option of options">
+                    <option [ngValue]="option">
+                        {{ getIndent(option.indent) }} {{ option.label }}
+                    </option>
+                </ng-container>
+            </select>
+        </div>
+    </div>
+</div>

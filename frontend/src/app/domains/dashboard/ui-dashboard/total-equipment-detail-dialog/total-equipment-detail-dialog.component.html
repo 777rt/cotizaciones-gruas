@@ -1,0 +1,162 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box teal">
+                <mat-icon>precision_manufacturing</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Total Equipos</span>
+                            <span class="summary-value">{{ data.summary.totalEquipment }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Disponibles</span>
+                            <span class="summary-value">{{ data.summary.available }}</span>
+                            <span class="summary-detail">{{ formatPercent((data.summary.available /
+                                data.summary.totalEquipment) * 100) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">En Uso</span>
+                            <span class="summary-value">{{ data.summary.inUse }}</span>
+                            <span class="summary-detail">{{ formatPercent((data.summary.inUse /
+                                data.summary.totalEquipment) * 100) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Mantenimiento</span>
+                            <span class="summary-value">{{ data.summary.maintenance }}</span>
+                            <span class="summary-detail">{{ formatPercent((data.summary.maintenance /
+                                data.summary.totalEquipment) * 100) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Tasa de Utilización</h3>
+                        <div class="utilization-card">
+                            <div class="utilization-value">{{ formatPercent(data.summary.utilizationRate) }}</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" [style.width.%]="data.summary.utilizationRate"
+                                    [class.high]="data.summary.utilizationRate >= 60"
+                                    [class.medium]="data.summary.utilizationRate >= 30 && data.summary.utilizationRate < 60"
+                                    [class.low]="data.summary.utilizationRate < 30">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Por Tipo">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Distribución por Tipo de Equipo</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="typeChartData" [options]="typeChartOptions"
+                                [type]="'bar'"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Detalle por Tipo</h3>
+                        <div class="type-list">
+                            <div *ngFor="let type of data.distribution.byType" class="type-item">
+                                <div class="type-header">
+                                    <span class="type-name">{{ type.type }}</span>
+                                    <span class="type-count">{{ type.count }} equipos</span>
+                                </div>
+                                <div class="type-bar-container">
+                                    <div class="type-bar" [style.width.%]="type.percentage"></div>
+                                </div>
+                                <span class="type-percentage">{{ formatPercent(type.percentage) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Por Estado">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Distribución por Estado</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="statusChartData" [options]="statusChartOptions"
+                                [type]="'doughnut'"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Detalle por Estado</h3>
+                        <div class="status-grid">
+                            <div *ngFor="let status of data.distribution.byStatus" class="status-card">
+                                <div class="status-icon" [style.background-color]="status.color">
+                                    <mat-icon>{{ status.status === 'Disponible' ? 'check_circle' : status.status === 'En
+                                        Uso' ? 'work' : 'build' }}</mat-icon>
+                                </div>
+                                <div class="status-info">
+                                    <span class="status-label">{{ status.status }}</span>
+                                    <span class="status-count">{{ status.count }}</span>
+                                    <span class="status-percentage">{{ formatPercent((status.count /
+                                        data.summary.totalEquipment) * 100) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Por Ubicación">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Equipos por Ubicación</h3>
+                        <div class="location-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Ubicación</th>
+                                        <th>Cantidad</th>
+                                        <th>Porcentaje</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let loc of data.distribution.byLocation">
+                                        <td><strong>{{ loc.location }}</strong></td>
+                                        <td class="count-cell">{{ loc.count }}</td>
+                                        <td class="value-cell">{{ formatPercent((loc.count /
+                                            data.summary.totalEquipment) * 100) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

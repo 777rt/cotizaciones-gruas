@@ -1,0 +1,42 @@
+<div class="alert-center-container">
+    <div class="alert-header">
+        <div class="title-with-icon">
+            <mat-icon>notifications</mat-icon>
+            <h3>Centro de Alertas</h3>
+        </div>
+        <button mat-icon-button (click)="loadAlerts()" [disabled]="loading" matTooltip="Actualizar">
+            <mat-icon [class.spinner]="loading">refresh</mat-icon>
+        </button>
+    </div>
+
+    <div class="alert-list custom-scrollbar">
+        <div *ngIf="loading && alerts.length === 0" class="loading-state">
+            <p>Cargando alertas...</p>
+        </div>
+
+        <div *ngIf="!loading && alerts.length === 0" class="no-alerts">
+            <mat-icon>notifications_off</mat-icon>
+            <p>No hay alertas pendientes</p>
+        </div>
+
+        <div *ngFor="let alert of alerts" class="alert-item" [class.unread]="!alert.isRead"
+            [ngClass]="getAlertColorClass(alert.type)">
+            <div class="alert-icon">
+                <mat-icon>{{ getAlertIcon(alert.type) }}</mat-icon>
+            </div>
+            <div class="alert-content">
+                <div class="alert-title">{{ alert.title }}</div>
+                <div class="alert-message">{{ alert.message }}</div>
+                <div class="alert-meta">
+                    <span class="alert-source">{{ alert.triggerSource | uppercase }}</span>
+                    <span class="alert-time">{{ alert.createdAt | date:'short' }}</span>
+                </div>
+            </div>
+            <div class="alert-actions" *ngIf="!alert.isRead">
+                <button mat-icon-button (click)="markAsRead(alert.id)" matTooltip="Marcar como leída">
+                    <mat-icon>check</mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

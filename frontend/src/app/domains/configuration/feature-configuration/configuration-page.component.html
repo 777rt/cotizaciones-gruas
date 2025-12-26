@@ -1,0 +1,68 @@
+<div class="config-page-container">
+    <header class="config-header">
+        <div class="header-content">
+            <h1>Configuración del Sistema</h1>
+            <p>Administra los parámetros generales, de ventas y diseño de la plataforma.</p>
+        </div>
+
+        <!-- Scope Selector -->
+        <div class="scope-selector-wrapper">
+            <app-scope-selector (scopeChanged)="onScopeChanged($event)"></app-scope-selector>
+        </div>
+    </header>
+
+    <div class="sections-grid">
+
+        <!-- Section: General -->
+        <section class="config-section">
+            <div class="section-header">
+                <div class="icon-box">
+                    <i class="config-icon icon-settings"></i>
+                </div>
+                <h2>Ajustes Generales</h2>
+            </div>
+            <div class="section-body">
+                <app-config-field key="general.country.default" label="País por Defecto"
+                    description="País seleccionado automáticamente para nuevos clientes." [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+
+                <app-config-field key="general.locale.timezone" label="Zona Horaria" [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+            </div>
+        </section>
+
+        <!-- Section: Sales -->
+        <section class="config-section">
+            <div class="section-header">
+                <div class="icon-box">
+                    <i class="config-icon icon-sales"></i>
+                </div>
+                <h2>Configuración de Ventas</h2>
+            </div>
+            <div class="section-body">
+                <app-config-field key="sales.tax.calculation_method" label="Método de Cálculo de Impuestos"
+                    description="Basado en unidad o basado en fila." [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+
+                <app-config-field key="sales.orders.send_email" label="Enviar Emails de Pedido" [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+            </div>
+        </section>
+
+        <!-- Section: Design -->
+        <section class="config-section">
+            <div class="section-header">
+                <div class="icon-box">
+                    <i class="config-icon icon-design"></i>
+                </div>
+                <h2>Diseño y Apariencia</h2>
+            </div>
+            <div class="section-body">
+                <app-config-field key="design.header.logo_src" label="URL del Logo"
+                    description="URL pública para el logo de la cabecera." [scope]="currentScope"
+                    [scopeId]="currentScopeId"></app-config-field>
+            </div>
+        </section>
+
+    </div>
+</div>

@@ -1,0 +1,163 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box" [ngClass]="data.metadata.kpiName.includes('Montaje') ? 'purple' : 'red'">
+                <mat-icon>{{ data.metadata.kpiName.includes('Montaje') ? 'schedule' : 'error_outline' }}</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <!-- Resumen para Tiempo de Montaje -->
+                    <div *ngIf="data.metadata.kpiName.includes('Montaje')" class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Tiempo Promedio</span>
+                            <span class="summary-value">{{ data.summary.averageTime.toFixed(1) }} días</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Meta</span>
+                            <span class="summary-value">{{ data.summary.targetTime }} días</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Total Montajes</span>
+                            <span class="summary-value">{{ data.summary.totalAssemblies }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Dentro de Meta</span>
+                            <span class="summary-value">{{ data.summary.onTarget }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Resumen para Excepciones -->
+                    <div *ngIf="!data.metadata.kpiName.includes('Montaje')" class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Total Excepciones</span>
+                            <span class="summary-value">{{ data.summary.totalExceptions }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Críticas</span>
+                            <span class="summary-value">{{ data.summary.critical }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">En Proceso</span>
+                            <span class="summary-value">{{ data.summary.inProgress }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Tiempo Prom. Resolución</span>
+                            <span class="summary-value">{{ data.summary.avgResolutionTime }} días</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab [label]="data.metadata.kpiName.includes('Montaje') ? 'Tendencia' : 'Distribución'">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>{{ data.metadata.kpiName.includes('Montaje') ? 'Evolución Mensual' : 'Por Severidad' }}</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="chartData" [options]="chartOptions" [type]="chartType"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab para Montajes -->
+            <mat-tab label="Últimos Montajes" *ngIf="data.metadata.kpiName.includes('Montaje')">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Últimos 10 Montajes</h3>
+                        <div class="assemblies-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Equipo</th>
+                                        <th>Tipo</th>
+                                        <th>Cliente</th>
+                                        <th>Inicio</th>
+                                        <th>Fin</th>
+                                        <th>Días</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let assembly of data.recentAssemblies">
+                                        <td><strong>{{ assembly.codigo }}</strong></td>
+                                        <td>{{ assembly.equipo }}</td>
+                                        <td>{{ assembly.tipo }}</td>
+                                        <td>{{ assembly.cliente }}</td>
+                                        <td>{{ formatDate(assembly.fechaInicio) }}</td>
+                                        <td>{{ formatDate(assembly.fechaFin) }}</td>
+                                        <td class="value-cell"
+                                            [class.highlight]="assembly.diasTomados <= data.summary.targetTime">{{
+                                            assembly.diasTomados.toFixed(1) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- Tab para Excepciones -->
+            <mat-tab label="Lista de Excepciones" *ngIf="!data.metadata.kpiName.includes('Montaje')">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Excepciones Activas (Top 10)</h3>
+                        <div class="exceptions-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Tipo</th>
+                                        <th>Cliente</th>
+                                        <th>Entrega</th>
+                                        <th>Creación</th>
+                                        <th>Severidad</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let exc of data.exceptionsList">
+                                        <td><strong>{{ exc.codigo }}</strong></td>
+                                        <td>{{ exc.tipo }}</td>
+                                        <td>{{ exc.cliente }}</td>
+                                        <td>{{ exc.entrega }}</td>
+                                        <td>{{ formatDate(exc.fechaCreacion) }}</td>
+                                        <td><span class="severity-badge" [ngClass]="getSeverityClass(exc.severidad)">{{
+                                                exc.severidad }}</span></td>
+                                        <td><span class="status-badge" [ngClass]="getStatusClass(exc.estado)">{{
+                                                exc.estado }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

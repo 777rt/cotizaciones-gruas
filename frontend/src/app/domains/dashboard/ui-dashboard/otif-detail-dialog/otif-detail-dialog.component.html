@@ -1,0 +1,147 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box green">
+                <mat-icon>verified</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">OTIF Actual</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.otifRate) }}</span>
+                            <div class="trend-badge" [ngClass]="getTrendClass(data.summary.trend)">
+                                <mat-icon>{{ data.summary.trend === 'meeting' ? 'check_circle' : data.summary.trend ===
+                                    'approaching' ? 'trending_up' : 'warning' }}</mat-icon>
+                                {{ data.summary.trend === 'meeting' ? 'Cumpliendo' : data.summary.trend ===
+                                'approaching' ? 'Cerca' : 'Por Debajo' }}
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Meta OTIF</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.targetOTIF) }}</span>
+                            <span class="summary-detail">
+                                Varianza: <span [class.positive]="data.summary.variance >= 0"
+                                    [class.negative]="data.summary.variance < 0">
+                                    {{ data.summary.variance > 0 ? '+' : '' }}{{
+                                    formatPercent(Math.abs(data.summary.variance)) }}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">A Tiempo</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.onTimeRate) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Completo</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.inFullRate) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Tendencia">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Evolución Mensual OTIF</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="otifChartData" [options]="otifChartOptions"
+                                [type]="'line'"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Causas de Falla">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Principales Causas de Falla</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="failureChartData" [options]="failureChartOptions"
+                                [type]="'bar'"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Detalle de Causas</h3>
+                        <div class="failure-list">
+                            <div *ngFor="let reason of data.failureReasons" class="failure-item">
+                                <div class="failure-header">
+                                    <span class="failure-name">{{ reason.reason }}</span>
+                                    <span class="failure-count">{{ reason.count }} casos</span>
+                                </div>
+                                <div class="failure-bar-container">
+                                    <div class="failure-bar" [style.width.%]="reason.percentage"></div>
+                                </div>
+                                <span class="failure-percentage">{{ formatPercent(reason.percentage) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Entregas Recientes">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Últimas 10 Entregas</h3>
+                        <div class="deliveries-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Cliente</th>
+                                        <th>Fecha</th>
+                                        <th>A Tiempo</th>
+                                        <th>Completo</th>
+                                        <th>OTIF</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let delivery of data.recentDeliveries">
+                                        <td><strong>{{ delivery.codigo }}</strong></td>
+                                        <td>{{ delivery.cliente }}</td>
+                                        <td>{{ formatDate(delivery.fechaEntrega) }}</td>
+                                        <td><mat-icon [class.success]="delivery.onTime"
+                                                [class.error]="!delivery.onTime">{{ delivery.onTime ? 'check_circle' :
+                                                'cancel' }}</mat-icon></td>
+                                        <td><mat-icon [class.success]="delivery.inFull"
+                                                [class.error]="!delivery.inFull">{{ delivery.inFull ? 'check_circle' :
+                                                'cancel' }}</mat-icon></td>
+                                        <td><mat-icon [class.success]="delivery.otif" [class.error]="!delivery.otif">{{
+                                                delivery.otif ? 'verified' : 'error' }}</mat-icon></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box orange">
+                <mat-icon>schedule</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+                    <div class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">DSO Actual</span>
+                            <span class="summary-value">{{ data.summary.dso.toFixed(0) }} días</span>
+                            <div class="trend-badge" [ngClass]="getTrendClass(data.summary.trend)">
+                                <mat-icon>{{ getTrendIcon(data.summary.trend) }}</mat-icon>
+                                {{ data.summary.trend === 'improving' ? 'Mejorando' : data.summary.trend === 'declining'
+                                ? 'Empeorando' : 'Estable' }}
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Meta DSO</span>
+                            <span class="summary-value">{{ data.summary.targetDSO }} días</span>
+                            <span class="summary-detail">
+                                Varianza:
+                                <span [class.positive]="data.summary.variance < 0"
+                                    [class.negative]="data.summary.variance > 0">
+                                    {{ data.summary.variance > 0 ? '+' : '' }}{{ data.summary.variance.toFixed(0) }}
+                                    días
+                                </span>
+                            </span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Cuentas por Cobrar</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.totalReceivable) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Tendencia">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Evolución Mensual del DSO</h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="dsoChartData" [options]="dsoChartOptions"
+                                [type]="'line'"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Detalle Mensual</h3>
+                        <div class="dso-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mes</th>
+                                        <th>DSO (días)</th>
+                                        <th>vs Meta</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let month of data.monthlyDSO">
+                                        <td><strong>{{ month.monthName }}</strong></td>
+                                        <td class="value-cell">{{ month.dso.toFixed(0) }} días</td>
+                                        <td [class.positive]="month.dso <= data.summary.targetDSO"
+                                            [class.negative]="month.dso > data.summary.targetDSO">
+                                            {{ (month.dso - data.summary.targetDSO) > 0 ? '+' : '' }}{{ (month.dso -
+                                            data.summary.targetDSO).toFixed(0) }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Información Técnica">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Definición del KPI</h3>
+                        <div class="metadata-card">
+                            <div class="metadata-item">
+                                <mat-icon>info</mat-icon>
+                                <div>
+                                    <strong>Descripción</strong>
+                                    <p>{{ data.metadata.description }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>calculate</mat-icon>
+                                <div>
+                                    <strong>Fórmula de Cálculo</strong>
+                                    <code>{{ data.metadata.calculation }}</code>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>storage</mat-icon>
+                                <div>
+                                    <strong>Fuente de Datos</strong>
+                                    <p>{{ data.metadata.dataSource }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

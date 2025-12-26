@@ -1,0 +1,109 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="client-form">
+    <div class="form-grid">
+        <!-- Identificación -->
+        <section class="form-section">
+            <h3>🏢 Identificación</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>RUT <span class="required">*</span></label>
+                    <input type="text" formControlName="rut" placeholder="12.345.678-9"
+                        [class.error]="isInvalid('rut')">
+                    <span class="error-msg" *ngIf="isInvalid('rut')">RUT inválido o requerido</span>
+                </div>
+                <div class="form-group">
+                    <label>Nombre Fantasía <span class="required">*</span></label>
+                    <input type="text" formControlName="nombreFantasia" placeholder="Ej: Constructora ABC"
+                        [class.error]="isInvalid('nombreFantasia')">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Razón Social <span class="required">*</span></label>
+                    <input type="text" formControlName="razonSocial" placeholder="Ej: Inversiones ABC SpA"
+                        [class.error]="isInvalid('razonSocial')">
+                </div>
+                <div class="form-group">
+                    <label>Giro</label>
+                    <input type="text" formControlName="giro" placeholder="Ej: Construcción de edificios">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email Corporativo</label>
+                    <input type="email" formControlName="email" placeholder="contacto@empresa.cl">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="tel" formControlName="telefono" placeholder="+56 9 1234 5678">
+                </div>
+            </div>
+        </section>
+
+        <!-- Ubicación -->
+        <section class="form-section">
+            <h3>📍 Ubicación</h3>
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label>Dirección</label>
+                    <input type="text" formControlName="direccion" placeholder="Av. Principal 123, Piso 5">
+                </div>
+            </div>
+            <div class="form-row three-cols">
+                <div class="form-group">
+                    <label>Región</label>
+                    <select formControlName="region" (change)="onRegionChange()">
+                        <option value="">Seleccione región</option>
+                        <option *ngFor="let region of regiones" [value]="region.nombre">
+                            {{ region.nombre }}
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ciudad</label>
+                    <select formControlName="ciudad" (change)="onCiudadChange()">
+                        <option value="">Seleccione ciudad</option>
+                        <option *ngFor="let ciudad of ciudadesDisponibles" [value]="ciudad.nombre">
+                            {{ ciudad.nombre }}
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Comuna</label>
+                    <select formControlName="comuna">
+                        <option value="">Seleccione comuna</option>
+                        <option *ngFor="let comuna of comunasDisponibles" [value]="comuna.nombre">
+                            {{ comuna.nombre }}
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contacto -->
+        <section class="form-section">
+            <h3>📞 Contacto Principal</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre Contacto</label>
+                    <input type="text" formControlName="contactoNombre" placeholder="Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label>Email Contacto</label>
+                    <input type="email" formControlName="contactoEmail" placeholder="juan@empresa.com">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono Contacto</label>
+                    <input type="tel" formControlName="contactoTelefono" placeholder="+569 1234 5678">
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" class="btn-secondary" routerLink="/clientes">Cancelar</button>
+        <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
+            <span *ngIf="loading" class="spinner-small"></span>
+            {{ isEdit ? 'Guardar Cambios' : 'Crear Cliente' }}
+        </button>
+    </div>
+</form>

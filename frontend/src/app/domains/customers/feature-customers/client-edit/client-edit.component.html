@@ -1,0 +1,55 @@
+<!-- Sidebar Menu - Fijo y siempre visible -->
+<aside class="sidebar-menu">
+    <div class="sidebar-header">
+        <h2>Menú Admin</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a (click)="navigateTo('/admin/home')"><mat-icon class="icon">home</mat-icon> Dashboard</a></li>
+            <li><a (click)="navigateTo('/usuarios')"><mat-icon class="icon">people</mat-icon> Usuarios</a></li>
+            <li><a (click)="navigateTo('/clientes')" class="active"><mat-icon class="icon">business</mat-icon>
+                    Clientes</a></li>
+            <li><a (click)="navigateTo('/equipos')"><mat-icon class="icon">construction</mat-icon> Equipos</a></li>
+            <li><a (click)="navigateTo('/cotizaciones')"><mat-icon class="icon">receipt_long</mat-icon> Cotizaciones</a>
+            </li>
+            <li class="divider"></li>
+            <li><a (click)="navigateTo('/configuracion')"><mat-icon class="icon">settings</mat-icon> Configuración</a>
+            </li>
+            <li><a (click)="navigateTo('/logs')"><mat-icon class="icon">list_alt</mat-icon> Logs del Sistema</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar">{{ userName.charAt(0) }}</div>
+            <div class="details">
+                <span class="name">{{ userName }}</span>
+                <span class="role">{{ userRole }}</span>
+            </div>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+            <mat-icon>logout</mat-icon> Cerrar Sesión
+        </button>
+    </div>
+</aside>
+
+<div class="main-content-wrapper">
+    <div class="page-container">
+        <header class="page-header">
+            <h1>✏️ Editar Cliente</h1>
+            <p>Modifica la información del cliente</p>
+        </header>
+
+        <div *ngIf="errorMsg" class="alert-error">
+            {{ errorMsg }}
+        </div>
+
+        <div *ngIf="loadingData" class="loading-state">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+
+        <app-client-form *ngIf="clientData" [initialData]="clientData" [isEdit]="true" [loading]="saving"
+            (save)="onSave($event)">
+        </app-client-form>
+    </div>
+</div>

@@ -1,0 +1,220 @@
+<div class="dialog-container">
+    <div class="dialog-header">
+        <div class="header-content">
+            <div class="icon-box"
+                [ngClass]="{'blue': data.metadata.kpiName.includes('Total'), 'green': data.metadata.kpiName.includes('Activos') || data.metadata.kpiName.includes('Retención'), 'purple': data.metadata.kpiName.includes('Valor')}">
+                <mat-icon>{{ data.metadata.kpiName.includes('Total') ? 'group' :
+                    data.metadata.kpiName.includes('Activos') ? 'person_check' :
+                    data.metadata.kpiName.includes('Retención') ? 'loop' : 'attach_money' }}</mat-icon>
+            </div>
+            <div>
+                <h2>{{ data.metadata.kpiName }}</h2>
+                <p class="subtitle">{{ data.metadata.description }}</p>
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" class="close-button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="dialog-content">
+        <mat-tab-group>
+            <mat-tab label="Resumen">
+                <div class="tab-content">
+
+                    <!-- Resumen Total Clientes -->
+                    <div *ngIf="data.metadata.kpiName.includes('Total')" class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Total Clientes</span>
+                            <span class="summary-value">{{ data.summary.totalClients }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Nuevos (Mes)</span>
+                            <span class="summary-value">{{ data.summary.newThisMonth }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Nuevos (Año)</span>
+                            <span class="summary-value">{{ data.summary.newThisYear }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Tasa Crecimiento</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.growthRate) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Resumen Clientes Activos -->
+                    <div *ngIf="data.metadata.kpiName.includes('Activos')" class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Clientes Activos</span>
+                            <span class="summary-value">{{ data.summary.totalActive }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Total Registrados</span>
+                            <span class="summary-value">{{ data.summary.totalClients }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Tasa Actividad</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.activeRate) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Muy Activos</span>
+                            <span class="summary-value">{{ data.summary.veryActive }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Resumen Retención -->
+                    <div *ngIf="data.metadata.kpiName.includes('Retención')" class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Tasa Retención</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.retentionRate) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Meta</span>
+                            <span class="summary-value">{{ formatPercent(data.summary.targetRate) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Retenidos</span>
+                            <span class="summary-value">{{ data.summary.clientsRetained }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Perdidos</span>
+                            <span class="summary-value">{{ data.summary.clientsLost }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Resumen Valor Promedio -->
+                    <div *ngIf="data.metadata.kpiName.includes('Valor')" class="summary-grid">
+                        <div class="summary-card primary">
+                            <span class="summary-label">Valor Promedio</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.avgValue) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Revenue Total</span>
+                            <span class="summary-value">{{ formatCurrency(data.summary.totalRevenue) }}</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Total Clientes</span>
+                            <span class="summary-value">{{ data.summary.totalClients }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Insights</h3>
+                        <div class="insights-grid">
+                            <div *ngFor="let insight of data.insights" class="insight-card"
+                                [ngClass]="getInsightClass(insight.type)">
+                                <mat-icon>{{ getInsightIcon(insight.type) }}</mat-icon>
+                                <div>
+                                    <h4>{{ insight.title }}</h4>
+                                    <p>{{ insight.message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Análisis">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>{{ data.metadata.kpiName.includes('Total') ? 'Crecimiento Histórico' :
+                            data.metadata.kpiName.includes('Retención') ? 'Tendencia Retención' :
+                            data.metadata.kpiName.includes('Valor') ? 'Valor por Segmento' : 'Niveles de Actividad' }}
+                        </h3>
+                        <div class="chart-container">
+                            <canvas baseChart [data]="chartData" [options]="chartOptions" [type]="chartType"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Tabla Detalle (Solo para algunos KPIs) -->
+                    <div class="section" *ngIf="data.topClients || data.churnReasons || data.bySegment">
+                        <h3>{{ data.metadata.kpiName.includes('Retención') ? 'Causas de Abandono' :
+                            data.metadata.kpiName.includes('Total') ? 'Segmentación' : 'Clientes Destacados' }}</h3>
+
+                        <!-- Lista Clientes Top (Activos / Valor) -->
+                        <div class="table-container" *ngIf="data.topClients">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Cliente</th>
+                                        <th>Transacciones</th>
+                                        <th *ngIf="data.topClients[0].valor">Valor</th>
+                                        <th *ngIf="data.topClients[0].nivel">Nivel</th>
+                                        <th *ngIf="data.topClients[0].segmento">Segmento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let client of data.topClients">
+                                        <td><strong>{{ client.nombre }}</strong></td>
+                                        <td>{{ client.transacciones }}</td>
+                                        <td *ngIf="client.valor">{{ formatCurrency(client.valor) }}</td>
+                                        <td *ngIf="client.nivel"><span class="badge">{{ client.nivel }}</span></td>
+                                        <td *ngIf="client.segmento">{{ client.segmento }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Lista Causas Abandono (Retención) -->
+                        <div class="table-container" *ngIf="data.churnReasons">
+                            <table>
+                                <thead>
+                                    <th>Razón</th>
+                                    <th>Cantidad</th>
+                                    <th>Porcentaje</th>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let reason of data.churnReasons">
+                                        <td>{{ reason.reason }}</td>
+                                        <td>{{ reason.count }}</td>
+                                        <td>{{ formatPercent(reason.percentage) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Lista Segmentos (Total Clientes) -->
+                        <div class="table-container" *ngIf="data.bySegment && data.metadata.kpiName.includes('Total')">
+                            <table>
+                                <thead>
+                                    <th>Segmento</th>
+                                    <th>Clientes</th>
+                                    <th>% Total</th>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let seg of data.bySegment">
+                                        <td>{{ seg.segment }}</td>
+                                        <td>{{ seg.count }}</td>
+                                        <td>{{ formatPercent(seg.percentage) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Información Técnica">
+                <div class="tab-content">
+                    <div class="section">
+                        <h3>Metadatos del KPI</h3>
+                        <div class="metadata-card">
+                            <div class="metadata-item">
+                                <mat-icon>info</mat-icon>
+                                <div><strong>Descripción</strong>
+                                    <p>{{ data.metadata.description }}</p>
+                                </div>
+                            </div>
+                            <div class="metadata-item">
+                                <mat-icon>functions</mat-icon>
+                                <div><strong>Fórmula</strong><code>{{ data.metadata.calculation }}</code></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+        </mat-tab-group>
+    </div>
+</div>

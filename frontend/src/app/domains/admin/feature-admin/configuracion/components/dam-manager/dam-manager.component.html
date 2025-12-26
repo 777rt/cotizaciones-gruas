@@ -1,0 +1,88 @@
+<div class="dam-container">
+    <!-- Sidebar: Folders (Simplified) -->
+    <div class="dam-sidebar">
+        <div class="sidebar-header">
+            <h3>Biblioteca</h3>
+            <button mat-icon-button (click)="createFolder()">
+                <mat-icon>create_new_folder</mat-icon>
+            </button>
+        </div>
+        <ul class="folder-list">
+            <li [class.active]="currentFolder === 'all'" (click)="selectFolder('all')">
+                <mat-icon>folder_open</mat-icon> Todos los archivos
+            </li>
+            <li [class.active]="currentFolder === 'banners'" (click)="selectFolder('banners')">
+                <mat-icon>star_border</mat-icon> Banners
+            </li>
+            <li [class.active]="currentFolder === 'products'" (click)="selectFolder('products')">
+                <mat-icon>shopping_bag</mat-icon> Productos
+            </li>
+            <li [class.active]="currentFolder === 'docs'" (click)="selectFolder('docs')">
+                <mat-icon>description</mat-icon> Documentos
+            </li>
+        </ul>
+
+        <div class="upload-zone" (click)="triggerUpload()">
+            <mat-icon class="upload-icon">cloud_upload</mat-icon>
+            <span>Subir Archivos</span>
+        </div>
+    </div>
+
+    <!-- Main Content: Asset Grid -->
+    <div class="dam-content">
+        <div class="content-header">
+            <h2>{{ currentFolder === 'all' ? 'Todos los archivos' : currentFolder | titlecase }}</h2>
+            <div class="view-controls">
+                <button mat-icon-button [class.active]="viewMode === 'grid'" (click)="viewMode = 'grid'">
+                    <mat-icon>grid_view</mat-icon>
+                </button>
+                <button mat-icon-button [class.active]="viewMode === 'list'" (click)="viewMode = 'list'">
+                    <mat-icon>view_list</mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid View -->
+        <div class="assets-grid" *ngIf="viewMode === 'grid'">
+            <div class="asset-card" *ngFor="let asset of assets">
+                <div class="asset-preview" [ngClass]="asset.type.split('/')[0]">
+                    <img *ngIf="asset.type.startsWith('image')" [src]="asset.url" [alt]="asset.filename">
+                    <mat-icon *ngIf="!asset.type.startsWith('image')">insert_drive_file</mat-icon>
+                </div>
+                <div class="asset-info">
+                    <div class="asset-name" [title]="asset.filename">{{ asset.filename }}</div>
+                    <div class="asset-meta">{{ formatSize(asset.size) }}</div>
+                </div>
+                <div class="asset-actions">
+                    <button mat-icon-button [matMenuTriggerFor]="assetMenu" [matMenuTriggerData]="{asset: asset}">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <div *ngIf="assets.length === 0" class="empty-state">
+                <mat-icon>perm_media</mat-icon>
+                <p>No hay activos en esta carpeta.</p>
+            </div>
+        </div>
+
+        <!-- Menu for asset actions -->
+        <mat-menu #assetMenu="matMenu">
+            <ng-template matMenuContent let-asset="asset">
+                <button mat-menu-item (click)="showDetails(asset)">
+                    <mat-icon>info</mat-icon> Detalles
+                </button>
+                <button mat-menu-item (click)="optimize(asset)">
+                    <mat-icon>auto_fix_high</mat-icon> Optimizar
+                </button>
+                <button mat-menu-item>
+                    <mat-icon>download</mat-icon> Descargar
+                </button>
+                <button mat-menu-item class="text-red-600" (click)="deleteAsset(asset.id)">
+                    <mat-icon color="warn">delete</mat-icon> Eliminar
+                </button>
+            </ng-template>
+        </mat-menu>
+
+    </div>
+</div>

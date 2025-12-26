@@ -1,0 +1,363 @@
+<!-- Shared Sidebar (Solo si NO es comercial) -->
+<app-sidebar *ngIf="!isCommercial" [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+<div class="sidebar-backdrop" *ngIf="sidebarOpen && !isCommercial" (click)="toggleSidebar()"></div>
+
+<div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen && !isCommercial"
+    [class.commercial-view]="isCommercial">
+    <header class="top-header" [class.no-shadow]="isCommercial">
+        <div class="header-left">
+            <!-- Toggle button hidden in commercial view, handled by parent -->
+            <button class="menu-toggle-btn" (click)="toggleSidebar()" *ngIf="!isCommercial">
+                <mat-icon>menu</mat-icon>
+            </button>
+            <div>
+                <h1>Equipos</h1>
+                <p>Gestión de flota y estado</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-secondary" (click)="navigateToAvailability()">
+                <mat-icon>calendar_month</mat-icon> Ver Disponibilidad
+            </button>
+            <button class="btn-primary" (click)="navigateTo('/equipos/crear')">
+                <mat-icon>add</mat-icon> Nuevo Equipo
+            </button>
+        </div>
+    </header>
+
+    <div class="alert" *ngIf="alertMessage" [class.success]="alertType === 'success'"
+        [class.error]="alertType === 'error'">
+        {{ alertMessage }}
+        <button class="alert-close" (click)="closeAlert()">×</button>
+    </div>
+
+    <section class="content-section">
+        <div class="filters-card">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Buscar</label>
+                    <input type="text" [(ngModel)]="searchTerm" placeholder="Nombre o descripción..."
+                        (keyup)="onSearch()">
+                </div>
+                <div class="filter-group">
+                    <label>Tipo</label>
+                    <select [(ngModel)]="selectedTipo" (change)="onFilter()">
+                        <option value="">Todos</option>
+                        <option *ngFor="let tipo of tipoOptions" [value]="tipo.value">{{ tipo.label }}</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Estado</label>
+                    <select [(ngModel)]="selectedEstado" (change)="onFilter()">
+                        <option value="">Todos</option>
+                        <option *ngFor="let estado of estadoOptions" [value]="estado.value">{{ estado.label }}</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn-secondary" (click)="clearFilters()">Limpiar Filtros</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-header">
+                <h2>Listado de Equipos</h2>
+                <span class="total-count">Total: {{ total }}</span>
+            </div>
+
+            <div class="loading" *ngIf="loading">Cargando equipos...</div>
+
+            <div class="table-container" *ngIf="!loading">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Altura Máx(m)</th>
+                            <th>Capacidad Máx(t)</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let equipo of equipos">
+                            <td>{{ equipo.id }}</td>
+                            <td class="nombre-cell" [title]="equipo.nombre">{{ equipo.nombre }}</td>
+                            <td>
+                                <span class="tipo-badge" [class]="'tipo-' + equipo.tipo.toLowerCase()">
+                                    {{ getTipoLabel(equipo.tipo) }}
+                                </span>
+                            </td>
+                            <td class="number">{{ equipo.alturaMax | number: '1.2-2' }} m</td>
+                            <td class="number">{{ equipo.capacidadMax | number: '1.2-2' }} t</td>
+                            <td>
+                                <span class="status-badge" [class]="'status-' + equipo.estado.toLowerCase()">
+                                    {{ getEstadoLabel(equipo.estado) }}
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <button class="btn-icon" (click)="confirmDelete(equipo)" title="Eliminar Equipo"
+                                    style="color: #ef4444 !important; min-width: 30px; display: inline-flex !important;">
+                                    <mat-icon>delete_forever</mat-icon>
+                                </button>
+                                <button class="btn-icon btn-view" (click)="viewEquipo(equipo)" title="Ver Detalles">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                                <button class="btn-icon btn-maintenance" (click)="openMaintenanceModal(equipo)"
+                                    title="Mantenimientos">
+                                    <mat-icon>build</mat-icon>
+                                </button>
+                                <button class="btn-icon btn-edit" (click)="editEquipo(equipo.id)" title="Editar">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button class="btn-icon btn-status" (click)="toggleStatus(equipo)"
+                                    [title]="equipo.estado === 'OPERATIVA' ? 'Dar de Baja' : 'Activar'"
+                                    [class.active]="equipo.estado === 'OPERATIVA'">
+                                    <mat-icon>{{ equipo.estado === 'OPERATIVA' ? 'toggle_on' : 'toggle_off'
+                                        }}</mat-icon>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div *ngIf="equipos.length === 0" class="no-data">
+                    <mat-icon>construction</mat-icon>
+                    <p>No se encontraron equipos</p>
+                    <button class="btn-primary" (click)="navigateTo('/equipos/crear')">Crear Primer Equipo</button>
+                </div>
+            </div>
+
+            <div class="pagination" *ngIf="total > 0">
+                <div class="pagination-info">
+                    Mostrando {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, total) }} de
+                    {{ total }}
+                </div>
+                <div class="pagination-controls">
+                    <button (click)="previousPage()" [disabled]="currentPage === 1">
+                        <mat-icon>chevron_left</mat-icon>
+                    </button>
+                    <span class="page-numbers">
+                        <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                            (click)="goToPage(page)">{{ page }}</button>
+                    </span>
+                    <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Modal de Mantenimientos (Kanban) -->
+<div class="modal-backdrop" *ngIf="showMaintenanceModal" (click)="closeMaintenanceModal()"></div>
+<div class="modal modal-xl" *ngIf="showMaintenanceModal && selectedEquipo">
+    <div class="modal-header maintenance-header">
+        <div class="header-content">
+            <mat-icon class="header-icon">build_circle</mat-icon>
+            <div>
+                <h3>Gestión de Mantenimientos</h3>
+                <span class="subtitle">{{ selectedEquipo.nombre }} | {{ getTipoLabel(selectedEquipo.tipo) }}</span>
+            </div>
+        </div>
+        <button class="modal-close" (click)="closeMaintenanceModal()">×</button>
+    </div>
+    <div class="modal-body maintenance-body">
+        <div class="kanban-section">
+            <div class="kanban-actions">
+                <div class="stats-summary">
+                    <div class="stat-pill pending">
+                        <span class="dot"></span> {{ getMantenimientosByEstado('PENDIENTE').length }} Pendientes
+                    </div>
+                    <div class="stat-pill process">
+                        <span class="dot"></span> {{ getMantenimientosByEstado('EN_CURSO').length }} En Proceso
+                    </div>
+                </div>
+                <button class="btn-primary" (click)="addMantenimiento()">
+                    <mat-icon>add_circle</mat-icon> Nuevo Mantenimiento
+                </button>
+            </div>
+
+            <div class="kanban-board premium-board" cdkDropListGroup>
+                <!-- Pendiente -->
+                <div class="kanban-column">
+                    <div class="column-header-card status-pendiente">
+                        <div class="col-title">Pendiente</div>
+                        <div class="col-count">{{ getMantenimientosByEstado('PENDIENTE').length }}</div>
+                    </div>
+                    <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('PENDIENTE')"
+                        (cdkDropListDropped)="onDrop($event, 'PENDIENTE')">
+                        <div class="kanban-card premium-card"
+                            *ngFor="let item of getMantenimientosByEstado('PENDIENTE')" cdkDrag [cdkDragData]="item">
+                            <div class="card-status-line pending"></div>
+                            <div class="card-content">
+                                <div class="card-top">
+                                    <div class="card-type-badge">{{ item.tipo }}</div>
+                                    <div class="card-id">#{{ item.id }}</div>
+                                </div>
+                                <div class="card-desc">{{ item.titulo || item.observaciones }}</div>
+                                <div class="card-footer">
+                                    <div class="date-tag" [class.warning]="isOverdue(item.fechaProgramada)">
+                                        <mat-icon>event</mat-icon> {{ item.fechaProgramada | date:'dd/MM/yyyy' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-column-state" *ngIf="getMantenimientosByEstado('PENDIENTE').length === 0">
+                            No hay mantenimientos pendientes
+                        </div>
+                    </div>
+                </div>
+
+                <!-- En Proceso -->
+                <div class="kanban-column">
+                    <div class="column-header-card status-proceso">
+                        <div class="col-title">En Proceso</div>
+                        <div class="col-count">{{ getMantenimientosByEstado('EN_CURSO').length }}</div>
+                    </div>
+                    <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('EN_CURSO')"
+                        (cdkDropListDropped)="onDrop($event, 'EN_CURSO')">
+                        <div class="kanban-card premium-card" *ngFor="let item of getMantenimientosByEstado('EN_CURSO')"
+                            cdkDrag [cdkDragData]="item">
+                            <div class="card-status-line process"></div>
+                            <div class="card-content">
+                                <div class="card-top">
+                                    <span class="card-type-badge">{{ item.tipo }}</span>
+                                    <span class="card-id">#{{ item.id }}</span>
+                                </div>
+                                <div class="card-desc" *ngIf="item.observaciones">{{ item.observaciones }}</div>
+                                <div class="card-footer">
+                                    <div class="date-tag">
+                                        <mat-icon>calendar_today</mat-icon>
+                                        {{ item.fechaProgramada | date:'dd MMM yyyy' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-column-state" *ngIf="getMantenimientosByEstado('EN_CURSO').length === 0">
+                            Nada en proceso
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completado -->
+                <div class="kanban-column">
+                    <div class="column-header-card status-completado">
+                        <div class="col-title">Completado</div>
+                        <div class="col-count">{{ getMantenimientosByEstado('COMPLETADO').length }}</div>
+                    </div>
+                    <div class="kanban-items" cdkDropList [cdkDropListData]="getMantenimientosByEstado('COMPLETADO')"
+                        (cdkDropListDropped)="onDrop($event, 'COMPLETADO')">
+                        <div class="kanban-card premium-card completed"
+                            *ngFor="let item of getMantenimientosByEstado('COMPLETADO')" cdkDrag [cdkDragData]="item">
+                            <div class="card-status-line completed"></div>
+                            <div class="card-content">
+                                <div class="card-top">
+                                    <span class="card-type-badge">{{ item.tipo }}</span>
+                                    <mat-icon class="check-icon">check_circle</mat-icon>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="date-tag">
+                                        <mat-icon>event_available</mat-icon>
+                                        {{ item.fechaRealizada | date:'dd MMM yyyy' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Eliminación -->
+<div class="modal-backdrop" *ngIf="showDeleteModal" (click)="cancelDelete()"></div>
+<div class="modal delete-modal" *ngIf="showDeleteModal">
+    <div class="modal-header">
+        <h3>Confirmar Eliminación</h3>
+        <button class="modal-close" (click)="cancelDelete()">×</button>
+    </div>
+    <div class="modal-body">
+        <p>¿Está seguro que desea eliminar el equipo <strong>{{ equipoToDelete?.nombre }}</strong>?</p>
+        <p class="warning">Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-footer">
+        <button class="btn-secondary" (click)="cancelDelete()">Cancelar</button>
+        <button class="btn-danger" (click)="deleteEquipo()" [disabled]="deleting">
+            {{ deleting ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+    </div>
+</div>
+
+<!-- Modal de Detalles -->
+<div class="modal-backdrop" *ngIf="showDetailModal" (click)="closeDetailModal()"></div>
+<div class="modal modal-lg" *ngIf="showDetailModal && selectedEquipo">
+    <div class="modal-header">
+        <h3>Detalles del Equipo</h3>
+        <button class="modal-close" (click)="closeDetailModal()">×</button>
+    </div>
+    <div class="modal-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <label>ID</label>
+                <span>{{ selectedEquipo.id }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Nombre</label>
+                <span>{{ selectedEquipo.nombre }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Tipo</label>
+                <span class="tipo-badge" [class]="'tipo-' + selectedEquipo.tipo.toLowerCase()">
+                    {{ getTipoLabel(selectedEquipo.tipo) }}
+                </span>
+            </div>
+            <div class="detail-item">
+                <label>Estado</label>
+                <span class="status-badge" [class]="'status-' + selectedEquipo.estado.toLowerCase()">
+                    {{ getEstadoLabel(selectedEquipo.estado) }}
+                </span>
+            </div>
+            <div class="detail-item">
+                <label>Altura Máxima</label>
+                <span>{{ selectedEquipo.alturaMax | number: '1.2-2' }} metros</span>
+            </div>
+            <div class="detail-item">
+                <label>Capacidad Máxima</label>
+                <span>{{ selectedEquipo.capacidadMax | number: '1.2-2' }} toneladas</span>
+            </div>
+            <div class="detail-item full-width" *ngIf="selectedEquipo.descripcion">
+                <label>Descripción</label>
+                <span>{{ selectedEquipo.descripcion }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Fecha Creación</label>
+                <span>{{ selectedEquipo.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Última Actualización</label>
+                <span>{{ selectedEquipo.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="detail-item" *ngIf="selectedEquipo.creadoPor">
+                <label>Creado Por</label>
+                <span>{{ selectedEquipo.creadoPor.nombre || 'N/A' }} {{ selectedEquipo.creadoPor.apellido || ''
+                    }}</span>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3>Configuración Técnica</h3>
+            <app-equipo-configuracion-view [equipoId]="selectedEquipo.id"></app-equipo-configuracion-view>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeDetailModal()">Cerrar</button>
+            <button class="btn-primary" (click)="editEquipo(selectedEquipo.id); closeDetailModal()">
+                <mat-icon>edit</mat-icon> Editar Equipo
+            </button>
+        </div>
+    </div>
+</div>

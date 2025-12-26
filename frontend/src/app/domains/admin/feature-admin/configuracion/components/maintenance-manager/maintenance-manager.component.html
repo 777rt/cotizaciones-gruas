@@ -1,0 +1,141 @@
+<div class="maintenance-grid">
+
+    <!-- Left Column: Health & Diagnostics -->
+    <div class="column-left">
+        <!-- System Status Card -->
+        <mat-card class="status-card">
+            <mat-card-header>
+                <div class="avatar-square" mat-card-avatar>
+                    <mat-icon>system_update</mat-icon>
+                </div>
+                <mat-card-title>Estado del Sistema</mat-card-title>
+                <mat-card-subtitle>Versión {{ status?.version }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <div class="status-info">
+                    <div class="info-row">
+                        <span class="label">Última Actualización:</span>
+                        <span class="value">{{ status?.lastUpdate | date:'mediumDate' }}</span>
+                    </div>
+
+                    <div class="maintenance-toggle">
+                        <mat-slide-toggle color="warn" [(ngModel)]="maintenanceMode" (change)="toggleMaintenanceMode()">
+                            Modo Mantenimiento
+                        </mat-slide-toggle>
+                        <p class="toggle-description">
+                            Al activar, el sitio solo será accesible para administradores.
+                        </p>
+                    </div>
+                </div>
+            </mat-card-content>
+        </mat-card>
+
+        <!-- Diagnostics Card -->
+        <mat-card class="diagnostics-card">
+            <mat-card-header>
+                <div class="avatar-square" mat-card-avatar>
+                    <mat-icon>health_and_safety</mat-icon>
+                </div>
+                <mat-card-title>Diagnóstico del Sistema</mat-card-title>
+                <mat-card-subtitle>Verificación de componentes críticos</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <div class="diagnostic-actions">
+                    <button mat-raised-button color="accent" class="diagnostic-btn" (click)="runDiagnostics()"
+                        [disabled]="loadingDiagnostics">
+                        <mat-icon>monitor_heart</mat-icon>
+                        {{ loadingDiagnostics ? 'Ejecutando...' : 'Ejecutar Diagnóstico' }}
+                    </button>
+
+                    <button *ngIf="diagnostics.length > 0" mat-stroked-button class="clear-btn"
+                        (click)="clearDiagnostics()">
+                        <mat-icon>clear</mat-icon>
+                        Limpiar
+                    </button>
+                </div>
+
+                <div class="diagnostics-list" *ngIf="diagnostics.length > 0">
+                    <mat-list role="list">
+                        <mat-list-item role="listitem" *ngFor="let check of diagnostics">
+                            <mat-icon matListItemIcon [ngClass]="getStatusColor(check.status)">
+                                {{ getStatusIcon(check.status) }}
+                            </mat-icon>
+                            <div matListItemTitle>{{ check.name }}</div>
+                            <div matListItemLine>{{ check.message }}</div>
+                        </mat-list-item>
+                    </mat-list>
+                </div>
+
+                <div class="empty-diagnostics" *ngIf="diagnostics.length === 0 && !loadingDiagnostics">
+                    <mat-icon>info</mat-icon>
+                    <p>Ejecute un diagnóstico para verificar el estado del sistema</p>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+
+    <!-- Right Column: Backups -->
+    <div class="column-right">
+        <mat-card class="backups-card">
+            <mat-card-header>
+                <div class="avatar-square" mat-card-avatar>
+                    <mat-icon>cloud_download</mat-icon>
+                </div>
+                <mat-card-title>Copias de Seguridad</mat-card-title>
+                <mat-card-subtitle>Gestión de backups del sistema</mat-card-subtitle>
+                <div class="spacer"></div>
+                <button mat-mini-fab color="primary" (click)="createBackup()" [disabled]="backupInProgress"
+                    matTooltip="Crear Backup Ahora">
+                    <mat-icon>add</mat-icon>
+                </button>
+            </mat-card-header>
+            <mat-card-content>
+                <p class="backup-description">
+                    Los backups incluyen la base de datos y archivos de configuración esenciales.
+                </p>
+
+                <div *ngIf="backupInProgress" class="backup-progress">
+                    <p class="progress-text">Creando copia de seguridad...</p>
+                    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+                </div>
+
+                <div class="backup-list">
+                    <div class="backup-item" *ngFor="let bk of backups">
+                        <div class="bk-icon">
+                            <mat-icon>save_alt</mat-icon>
+                        </div>
+                        <div class="bk-info">
+                            <div class="bk-name">{{ bk.filename }}</div>
+                            <div class="bk-meta">
+                                {{ bk.date | date:'short' }} • {{ formatSize(bk.size) }} •
+                                <span class="bk-type">{{ bk.type | uppercase }}</span>
+                            </div>
+                        </div>
+                        <div class="bk-actions">
+                            <button mat-icon-button [matMenuTriggerFor]="menu">
+                                <mat-icon>more_vert</mat-icon>
+                            </button>
+                            <mat-menu #menu="matMenu">
+                                <button mat-menu-item (click)="downloadBackup(bk)">
+                                    <mat-icon>download</mat-icon> Descargar
+                                </button>
+                                <button mat-menu-item (click)="restoreBackup(bk.id)">
+                                    <mat-icon>restore</mat-icon> Restaurar
+                                </button>
+                                <button mat-menu-item class="delete-action" (click)="deleteBackup(bk.id, bk.filename)">
+                                    <mat-icon color="warn">delete</mat-icon> Eliminar
+                                </button>
+                            </mat-menu>
+                        </div>
+                    </div>
+
+                    <div class="empty-backups" *ngIf="backups.length === 0 && !backupInProgress">
+                        <mat-icon>cloud_off</mat-icon>
+                        <p>No hay backups disponibles</p>
+                    </div>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+
+</div>

@@ -21,7 +21,21 @@
         "lib": [
             "ES2022",
             "dom"
-        ]
+        ],
+        "paths": {
+            "@app/domains/*": [
+                "src/app/domains/*"
+            ],
+            "@app/shared/*": [
+                "src/app/domains/shared/*"
+            ],
+            "@app/config/*": [
+                "src/app/app.config.ts"
+            ],
+            "@env/*": [
+                "src/environments/*"
+            ]
+        }
     },
     "angularCompilerOptions": {
         "enableI18nLegacyMessageIdFormat": false,
