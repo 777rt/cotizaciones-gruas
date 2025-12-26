@@ -1,62 +1,167 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, BadRequestException } from '@nestjs/common';
+import { ValidationPipe, BadRequestException, Logger } from '@nestjs/common';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import * as dotenv from 'dotenv';
+import { GlobalExceptionFilter } from './shared/common/filters/global-exception.filter';
+import { LoggingInterceptor } from './shared/common/interceptors/logging.interceptor';
+import { CorrelationIdMiddleware } from './shared/common/middleware/correlation-id.middleware';
 
 // Cargar variables de entorno desde .env
 dotenv.config();
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
+    const logger = new Logger('Bootstrap');
 
-    // Enable validation
-    app.useGlobalPipes(new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: false, // Changed to false to allow extra fields
-        transform: true,
-        transformOptions: {
-            enableImplicitConversion: true, // Automatically convert types
-            exposeDefaultValues: true,
-        },
-        exceptionFactory: (errors) => {
-            console.log('Validation Errors:', errors);
-            const fs = require('fs');
-            try {
-                fs.writeFileSync('c:/Users/usuario3/Desktop/cotizaciones-gruas/validation_errors.log', JSON.stringify(errors, null, 2));
-            } catch (e) {
-                console.error('Error writing log:', e);
-            }
-            // Return detailed validation errors
-            const messages = errors.map(err => ({
-                field: err.property,
-                errors: Object.values(err.constraints || {})
-            }));
-            return new BadRequestException({ message: messages, statusCode: 400 });
-        }
-    }));
+    const app = await NestFactory.create(AppModule, {
+        logger: ['error', 'warn', 'log', 'debug', 'verbose'],
+    });
+
+    // 🔒 SEGURIDAD: Helmet - Protección de Headers HTTP
+    // Nota: helmet debe instalarse con: npm install helmet
+    // Descomentado cuando se instale: app.use(helmet({ ... }));
+    logger.log('⚠️  Helmet pendiente de instalación (npm install helmet)');
+
+    // 🔒 SEGURIDAD: CORS con Whitelist Dinámica
+    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [
+        'http://localhost:4200',
+        'http://localhost:4201',
+        'http://localhost:4202',
+        'http://localhost:4203',
+        'http://localhost:5000',
+        'http://localhost:8080',
+    ];
 
     app.enableCors({
-        origin: [
-            'http://localhost:4200',
-            'http://localhost:4201',
-            'http://localhost:4202',
-            'http://localhost:4203',
-            'http://localhost:5000',
-            'http://localhost:8080'
-        ],
-        methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'Authorization'],
+        origin: (origin, callback) => {
+            // Permitir requests sin origin (ej: Postman, curl)
+            if (!origin) {
+                callback(null, true);
+                return;
+            }
+
+            if (allowedOrigins.includes(origin)) {
+                callback(null, true);
+            } else {
+                logger.warn(`🚫 CORS blocked origin: ${origin}`);
+                callback(new Error('Not allowed by CORS'));
+            }
+        },
         credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Correlation-ID'],
         optionsSuccessStatus: 204,
     });
 
+    // ✅ VALIDACIÓN: Pipe Global Estricto
+    app.useGlobalPipes(
+        new ValidationPipe({
+            whitelist: true, // Elimina propiedades no definidas en DTOs
+            forbidNonWhitelisted: true, // Rechaza requests con campos extras
+            transform: true, // Transforma tipos automáticamente
+            transformOptions: {
+                enableImplicitConversion: true,
+                exposeDefaultValues: true,
+            },
+            exceptionFactory: (errors) => {
+                // Log detallado de errores de validación
+                logger.debug('Validation Errors:', JSON.stringify(errors, null, 2));
+
+                const messages = errors.map((err) => ({
+                    field: err.property,
+                    errors: Object.values(err.constraints || {}),
+                    value: err.value,
+                }));
+
+                return new BadRequestException({
+                    statusCode: 400,
+                    message: 'Validation failed',
+                    errors: messages,
+                    timestamp: new Date().toISOString(),
+                });
+            },
+        }),
+    );
+
+    // 📊 OBSERVABILIDAD: Global Exception Filter
+    app.useGlobalFilters(new GlobalExceptionFilter());
+
+    // 📊 OBSERVABILIDAD: Logging Interceptor
+    app.useGlobalInterceptors(new LoggingInterceptor());
+
+    // 🔍 TRAZABILIDAD: Correlation ID Middleware
+    app.use(CorrelationIdMiddleware);
+
+    // 🌐 API Prefix
     app.setGlobalPrefix('api/v1');
 
-    console.log('🚀 Server running on http://localhost:3000');
-    console.log('📡 API prefix: /api/v1');
-    console.log('🔐 CORS enabled for: http://localhost:4200');
+    // 📚 SWAGGER: Documentación OpenAPI
+    const config = new DocumentBuilder()
+        .setTitle('Cotizaciones Grúas API')
+        .setDescription(
+            'API Backend para Sistema de Cotizaciones de Grúas - Arquitectura Vertical Slices 2025',
+        )
+        .setVersion('1.0.0')
+        .addBearerAuth(
+            {
+                type: 'http',
+                scheme: 'bearer',
+                bearerFormat: 'JWT',
+                description: 'Ingrese su token JWT',
+            },
+            'JWT-auth',
+        )
+        .addTag('users', 'Gestión de Usuarios')
+        .addTag('equipos', 'Gestión de Equipos')
+        .addTag('cotizaciones', 'Gestión de Cotizaciones')
+        .addTag('clientes', 'Gestión de Clientes')
+        .addTag('auth', 'Autenticación y Autorización')
+        .addTag('logistics', 'Logística y Operaciones')
+        .addTag('comisiones', 'Gestión de Comisiones')
+        .addTag('notifications', 'Sistema de Notificaciones')
+        .build();
 
-    await app.listen(3000);
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('api/docs', app, document, {
+        customSiteTitle: 'Cotizaciones Grúas API Docs',
+        customCss: '.swagger-ui .topbar { display: none }',
+    });
+
+    // 🛑 RESILIENCIA: Graceful Shutdown
+    app.enableShutdownHooks();
+
+    process.on('SIGTERM', async () => {
+        logger.warn('🛑 SIGTERM received, closing HTTP server...');
+        await app.close();
+        logger.log('✅ HTTP server closed gracefully');
+        process.exit(0);
+    });
+
+    process.on('SIGINT', async () => {
+        logger.warn('🛑 SIGINT received, closing HTTP server...');
+        await app.close();
+        logger.log('✅ HTTP server closed gracefully');
+        process.exit(0);
+    });
+
+    const port = process.env.PORT || 3000;
+    await app.listen(port);
+
+    // Banner de inicio
+    console.log('');
+    console.log('🚀 ════════════════════════════════════════════════════════════════');
+    console.log(`🚀 Server running on http://localhost:${port}`);
+    console.log(`📡 API prefix: /api/v1`);
+    console.log(`📚 Swagger docs: http://localhost:${port}/api/docs`);
+    console.log(`🔐 CORS enabled for: ${allowedOrigins.join(', ')}`);
+    console.log(`✅ Global Exception Filter: ACTIVE`);
+    console.log(`✅ Logging Interceptor: ACTIVE (JSON format)`);
+    console.log(`✅ Correlation ID: ACTIVE`);
+    console.log(`✅ Validation Pipe: STRICT MODE`);
+    console.log(`✅ Graceful Shutdown: ENABLED`);
+    console.log('🚀 ════════════════════════════════════════════════════════════════');
+    console.log('');
 }
+
 bootstrap();
 

@@ -1,4 +1,16 @@
 {
+  "name": "cotizaciones-gruas-monorepo",
+  "version": "1.0.0",
+  "description": "Sistema de Cotizaciones de Grúas - Monorepo",
+  "scripts": {
+    "sync-contracts": "ts-node scripts/sync-contracts.ts",
+    "backend:dev": "cd backend && npm run start:dev",
+    "backend:build": "cd backend && npm run build",
+    "backend:test": "cd backend && npm run test",
+    "frontend:dev": "cd frontend && npm start",
+    "frontend:build": "cd frontend && npm run build",
+    "verify:backend": "cd backend && npm run build && npx tsc --noEmit"
+  },
   "dependencies": {
     "@angular/common": "^21.0.1",
     "@angular/core": "^21.0.1",
