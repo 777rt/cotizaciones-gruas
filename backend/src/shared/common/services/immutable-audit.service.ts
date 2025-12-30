@@ -22,10 +22,13 @@ export class ImmutableAuditService {
     }
 
     private async initializeChain(): Promise<void> {
-        const lastLog = await this.auditRepository.findOne({
-            order: { createdAt: 'DESC' }
+        // Obtener el último log para continuar la cadena
+        const logs = await this.auditRepository.find({
+            order: { createdAt: 'DESC' },
+            take: 1
         });
 
+        const lastLog = logs.length > 0 ? logs[0] : null;
         this.lastLogHash = lastLog?.blockHash || this.generateGenesisHash();
     }
 

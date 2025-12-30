@@ -61,7 +61,7 @@ export class ClientListComponent implements OnInit {
         const user = this.authService.currentUserValue;
         this.canEdit = ['administrador', 'comercial'].includes(user?.rol || '');
         this.canDelete = ['administrador', 'comercial'].includes(user?.rol || '');
-        this.userName = user?.nombre_usuario || 'Usuario';
+        this.userName = user?.nombreUsuario || 'Usuario';
         this.userRole = user?.rol || '';
     }
 

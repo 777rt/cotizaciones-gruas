@@ -29,7 +29,7 @@ import { TipoAccion, ModuloSistema } from '../activity-logs/activity-log.entity'
 import { PasswordValidationService } from './password-validation.service';
 import { PasswordResetService } from './password-reset.service';
 
-@Controller('users')
+@Controller('users-legacy')
 @UseGuards(JwtAuthGuard)
 export class UserController {
     constructor(
@@ -69,6 +69,8 @@ export class UserController {
     }
 
     @Get('dashboard-stats')
+    @UseGuards(RolesGuard)
+    @Roles('administrador')
     getDashboardStats() {
         return this.usersService.getDashboardStats();
     }

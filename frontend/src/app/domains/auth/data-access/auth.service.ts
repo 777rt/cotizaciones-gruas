@@ -10,25 +10,26 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-    access_token: string;
-    token_type: string;
-    usuario: {
+    accessToken: string;
+    refreshToken?: string;
+    user: {
         id: number;
         nombre: string;
-        apellido: string;
+        apellido: string | null;
         email: string;
-        nombre_usuario: string;
+        nombreUsuario: string; // Backend sends nombreUsuario
         rol: string;
         foto_perfil: string | null;
+        [key: string]: any;
     };
 }
 
 export interface User {
     id: number;
     nombre: string;
-    apellido: string;
+    apellido: string | null;
     email: string;
-    nombre_usuario: string;
+    nombreUsuario: string;
     rol: string;
     foto_perfil: string | null;
 }
@@ -47,9 +48,18 @@ export class AuthService {
     ) {
         const isBrowser = typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
         const storedUser = isBrowser ? localStorage.getItem('currentUser') : null;
-        this.currentUserSubject = new BehaviorSubject<User | null>(
-            storedUser ? JSON.parse(storedUser) : null
-        );
+
+        let parsedUser: User | null = null;
+        if (storedUser && storedUser !== 'undefined') {
+            try {
+                parsedUser = JSON.parse(storedUser);
+            } catch (e) {
+                console.error('Error parsing stored user', e);
+                if (isBrowser) localStorage.removeItem('currentUser');
+            }
+        }
+
+        this.currentUserSubject = new BehaviorSubject<User | null>(parsedUser);
         this.currentUser = this.currentUserSubject.asObservable();
     }
 
@@ -87,14 +97,16 @@ export class AuthService {
             .pipe(
                 tap((response: LoginResponse) => {
                     // Guardar token
-                    localStorage.setItem('access_token', response.access_token);
-                    localStorage.setItem('token_type', response.token_type);
+                    if (response.accessToken) {
+                        localStorage.setItem('access_token', response.accessToken);
+                    }
 
                     // Guardar usuario
-                    localStorage.setItem('currentUser', JSON.stringify(response.usuario));
-
-                    // Actualizar BehaviorSubject
-                    this.currentUserSubject.next(response.usuario);
+                    if (response.user) {
+                        localStorage.setItem('currentUser', JSON.stringify(response.user));
+                        // Actualizar BehaviorSubject
+                        this.currentUserSubject.next(response.user as User);
+                    }
                 })
             );
     }

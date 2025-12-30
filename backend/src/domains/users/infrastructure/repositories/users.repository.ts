@@ -37,6 +37,15 @@ export class UsersRepository {
     }
 
     /**
+     * Obtener todos los usuarios (incluyendo inactivos)
+     */
+    async findAllTotal(): Promise<User[]> {
+        return this.repository.find({
+            order: { createdAt: 'DESC' },
+        });
+    }
+
+    /**
      * Buscar usuario por ID
      */
     async findById(id: number): Promise<User | null> {
@@ -47,7 +56,11 @@ export class UsersRepository {
      * Buscar usuario por email
      */
     async findByEmail(email: string): Promise<User | null> {
-        return this.repository.findOne({ where: { email } });
+        // Explicitly select password just in case it is hidden by default
+        return this.repository.createQueryBuilder('user')
+            .addSelect('user.password')
+            .where('user.email = :email', { email })
+            .getOne();
     }
 
     /**

@@ -17,18 +17,20 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => {
         const secret = configService.get<string>('JWT_SECRET');
+        const isProduction = configService.get<string>('NODE_ENV') === 'production';
 
-        // SEGURIDAD: Validar que existe un secret configurado
-        if (!secret || secret.length < 32) {
-          console.error('🚨 CRITICAL SECURITY WARNING: JWT_SECRET no configurado o muy corto');
-          console.error('🚨 Usando fallback temporal - CAMBIAR INMEDIATAMENTE en producción');
-          console.error('🚨 Generar secret seguro: node -e "console.log(require(\'crypto\').randomBytes(64).toString(\'hex\'))"');
+        // 🔒 SEGURIDAD: Validar solo en producción para evitar alertas molestas en desarrollo
+        if (isProduction && (!secret || secret.length < 32)) {
+          throw new Error('🚨 CRITICAL: JWT_SECRET must be configured in production with at least 32 characters');
         }
 
+        // Fallback seguro para desarrollo
+        const fallbackSecret = 'a7f8e9d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4';
+
         return {
-          secret: secret || process.env.JWT_SECRET || 'FALLBACK_INSECURE_KEY_CHANGE_IMMEDIATELY_' + Date.now(),
+          secret: secret || fallbackSecret,
           signOptions: {
-            expiresIn: configService.get<string>('JWT_EXPIRATION') || '8h', // Reducido de 1d a 8h
+            expiresIn: configService.get<string>('JWT_EXPIRATION') || '8h',
             issuer: 'cotizaciones-gruas-api',
             audience: 'cotizaciones-gruas-app'
           }

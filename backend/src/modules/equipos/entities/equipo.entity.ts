@@ -76,6 +76,7 @@ export class Equipo {
   momentoNominal: number; // Ton-m
 
   @Column({
+    name: 'nivel_trabajo',
     type: 'enum',
     enum: NivelTrabajo,
     default: NivelTrabajo.A4
@@ -114,6 +115,7 @@ export class Equipo {
   estado: EstadoEquipo;
 
   @Column({
+    name: 'estado_comercial',
     type: 'enum',
     enum: EstadoComercialEquipo,
     default: EstadoComercialEquipo.DISPONIBLE,

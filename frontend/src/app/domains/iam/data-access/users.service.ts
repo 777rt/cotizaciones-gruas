@@ -32,6 +32,7 @@ export interface CreateUserRequest {
 export interface UpdateUserRequest {
     nombre?: string;
     apellido?: string;
+    rut?: string;
     telefono?: string;
     email?: string;
     password?: string;
@@ -103,6 +104,6 @@ export class UsersService {
     }
 
     getDashboardStats(): Observable<DashboardStats> {
-        return this.http.get<DashboardStats>(`${this.apiUrl}/dashboard-stats`);
+        return this.http.get<DashboardStats>(`${this.apiUrl}/stats/dashboard`);
     }
 }

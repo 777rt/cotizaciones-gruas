@@ -439,7 +439,7 @@ export class CotizadorCpqComponent implements OnInit, OnDestroy {
         this.setupAddressSearch();
         this.setupPricingListeners();
         const user = this.authService.currentUserValue;
-        this.userName = user?.nombre_usuario || 'Usuario';
+        this.userName = user?.nombreUsuario || 'Usuario';
         this.userRole = user?.rol || '';
 
         this.loadEquiposList();

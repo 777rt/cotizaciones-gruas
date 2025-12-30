@@ -9,6 +9,7 @@ export interface MenuItem {
     label: string;
     icon: string;
     route: string;
+    exactMatch?: boolean; // Added optional property
 }
 
 @Component({
@@ -20,7 +21,7 @@ export interface MenuItem {
 })
 export class SidebarComponent implements OnInit {
     @Input() isOpen = false;
-    @Input() title: string = 'Admin Panel';
+    @Input() title: string = 'Panel de Administración';
     @Input() titleIcon: string = 'admin_panel_settings';
     @Input() menuItems: MenuItem[] = [];
     @Output() toggle = new EventEmitter<void>();
@@ -29,15 +30,19 @@ export class SidebarComponent implements OnInit {
     userRole: string = 'Admin';
 
     // Default menu items (para compatibilidad con admin)
+    // Updated to match the "clean" design requested and correct URLs
     defaultMenuItems: MenuItem[] = [
-        { label: 'Dashboard', icon: 'dashboard', route: '/admin/home' },
-        { label: 'Usuarios', icon: 'people', route: '/usuarios' },
-        { label: 'Clientes', icon: 'business', route: '/clientes' },
-        { label: 'Equipos', icon: 'precision_manufacturing', route: '/equipos' },
-        { label: 'Cotizaciones', icon: 'receipt_long', route: '/cotizaciones' },
+        { label: 'Panel de Control', icon: 'dashboard', route: '/admin/home' },
         { label: 'divider', icon: '', route: '' },
-        { label: 'Configuración', icon: 'settings', route: '/configuracion' },
-        { label: 'Logs', icon: 'list_alt', route: '/logs' }
+        { label: 'Gestión de Usuarios', icon: 'people', route: '/admin/usuarios' },
+        { label: 'Gestión de Clientes', icon: 'business', route: '/admin/clientes' },
+        { label: 'Inventario de Equipos', icon: 'local_shipping', route: '/admin/equipos' },
+        { label: 'divider', icon: '', route: '' },
+        { label: 'Cotizaciones', icon: 'description', route: '/cotizaciones' },
+        { label: 'Reportes y Métricas', icon: 'bar_chart', route: '/admin/reports' },
+        { label: 'divider', icon: '', route: '' },
+        { label: 'Configuración General', icon: 'settings', route: '/configuracion' },
+        { label: 'Logs del Sistema', icon: 'list_alt', route: '/logs' }
     ];
 
     constructor(
@@ -46,14 +51,14 @@ export class SidebarComponent implements OnInit {
     ) {
         const user = this.authService.currentUserValue;
         if (user) {
-            this.userName = user.nombre || user.nombre_usuario || 'Usuario';
+            this.userName = user.nombre || user.nombreUsuario || 'Usuario';
             this.userRole = this.formatRole(user.rol || 'admin');
         }
     }
 
     ngOnInit() {
-        // Si no se pasaron menuItems, usar los default
-        if (this.menuItems.length === 0) {
+        // Si no se pasaron menuItems, o el array está vacío, usar los default
+        if (!this.menuItems || this.menuItems.length === 0) {
             this.menuItems = this.defaultMenuItems;
         }
     }

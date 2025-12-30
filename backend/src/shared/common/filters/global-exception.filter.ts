@@ -24,6 +24,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
         let status = HttpStatus.INTERNAL_SERVER_ERROR;
         let message = 'Internal server error';
+        let errorName = 'InternalServerError';
         let errors: any = null;
 
         // Determinar el tipo de excepción
@@ -34,33 +35,31 @@ export class GlobalExceptionFilter implements ExceptionFilter {
             if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
                 message = (exceptionResponse as any).message || exception.message;
                 errors = (exceptionResponse as any).errors || null;
+                errorName = (exceptionResponse as any).error || exception.name;
             } else {
                 message = exceptionResponse as string;
+                errorName = exception.name;
             }
         } else if (exception instanceof Error) {
             message = exception.message;
+            errorName = exception.name;
         }
 
         // Construir respuesta estandarizada
         const errorResponse = {
             statusCode: status,
-            message,
-            ...(errors && { errors }),
             timestamp: new Date().toISOString(),
             path: request.url,
-            method: request.method,
-            correlationId: request.headers['x-correlation-id'] || 'N/A',
+            message,
+            error: errorName,
+            ...(errors && { errors }),
         };
 
-        // Log del error
-        if (status >= 500) {
+        // Log del error (Solo 500)
+        if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
             this.logger.error(
                 `${request.method} ${request.url} - ${status} - ${message}`,
                 exception instanceof Error ? exception.stack : '',
-            );
-        } else {
-            this.logger.warn(
-                `${request.method} ${request.url} - ${status} - ${message}`,
             );
         }
 

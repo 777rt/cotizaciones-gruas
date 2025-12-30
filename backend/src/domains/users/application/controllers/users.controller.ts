@@ -10,7 +10,11 @@ import {
     HttpCode,
     HttpStatus,
     Query,
+    ForbiddenException,
 } from '@nestjs/common';
+import { Auth } from '../../../auth/application/decorators/auth.decorator';
+import { CurrentUser } from '../../../../shared/common/decorators/current-user.decorator';
+import { UserRole } from '../dto/create-user.dto';
 import {
     ApiTags,
     ApiOperation,
@@ -24,6 +28,9 @@ import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserResponseDto } from '../dto/user-response.dto';
 import { ChangePasswordDto } from '../dto/change-password.dto';
+import { DashboardStatsDto } from '../dto/dashboard-stats.dto';
+import { ErrorResponseDto } from '../../../../shared/common/dto/error-response.dto';
+import { Public } from '../../../../shared/common/decorators/public.decorator';
 
 /**
  * Controlador de Usuarios
@@ -40,122 +47,68 @@ export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
     @Post()
+    @Auth(UserRole.ADMIN) // Solo Admin puede crear usuarios backend
     @HttpCode(HttpStatus.CREATED)
-    @ApiOperation({
-        summary: 'Crear nuevo usuario',
-        description: 'Crea un nuevo usuario en el sistema con validación de email único y contraseña segura',
-    })
-    @ApiResponse({
-        status: 201,
-        description: 'Usuario creado exitosamente',
-        type: UserResponseDto,
-    })
-    @ApiResponse({
-        status: 400,
-        description: 'Datos inválidos o email ya registrado',
-    })
-    async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
-        return this.usersService.create(createUserDto);
+    @ApiOperation({ summary: 'Crear nuevo usuario' })
+    @ApiResponse({ status: 201, type: UserResponseDto })
+    async create(@Body() createUserDto: CreateUserDto, @CurrentUser() user: any): Promise<UserResponseDto> {
+        return this.usersService.create(createUserDto, user);
     }
 
     @Get()
-    @ApiOperation({
-        summary: 'Obtener todos los usuarios',
-        description: 'Retorna lista completa de usuarios con paginación opcional',
-    })
-    @ApiQuery({ name: 'page', required: false, type: Number })
-    @ApiQuery({ name: 'limit', required: false, type: Number })
-    @ApiResponse({
-        status: 200,
-        description: 'Lista de usuarios',
-        type: [UserResponseDto],
-    })
-    async findAll(
-        @Query('page') page?: number,
-        @Query('limit') limit?: number,
-    ): Promise<UserResponseDto[]> {
+    @Auth(UserRole.ADMIN) // Solo Admin ve todos
+    @ApiOperation({ summary: 'Obtener todos los usuarios' })
+    @ApiResponse({ status: 200, type: [UserResponseDto] })
+    async findAll(@Query('page') page?: number, @Query('limit') limit?: number): Promise<UserResponseDto[]> {
         return this.usersService.findAll();
     }
 
+    @Get('stats/dashboard')
+    @Auth(UserRole.ADMIN)
+    @ApiOperation({ summary: 'Obtener estadísticas para el dashboard' })
+    @ApiResponse({ status: 200, type: DashboardStatsDto })
+    async getDashboardStats() {
+        return this.usersService.getDashboardStats();
+    }
+
     @Get(':id')
-    @ApiOperation({
-        summary: 'Obtener usuario por ID',
-        description: 'Retorna los detalles de un usuario específico',
-    })
-    @ApiParam({ name: 'id', description: 'ID del usuario', type: Number })
-    @ApiResponse({
-        status: 200,
-        description: 'Usuario encontrado',
-        type: UserResponseDto,
-    })
-    @ApiResponse({
-        status: 404,
-        description: 'Usuario no encontrado',
-    })
+    @Auth(UserRole.ADMIN)
+    @ApiOperation({ summary: 'Obtener un usuario por ID' })
+    @ApiResponse({ status: 200, type: UserResponseDto })
     async findOne(@Param('id') id: string): Promise<UserResponseDto> {
         return this.usersService.findOne(+id);
     }
 
     @Put(':id')
-    @ApiOperation({
-        summary: 'Actualizar usuario',
-        description: 'Actualiza los datos de un usuario existente',
-    })
-    @ApiParam({ name: 'id', description: 'ID del usuario', type: Number })
-    @ApiResponse({
-        status: 200,
-        description: 'Usuario actualizado',
-        type: UserResponseDto,
-    })
-    @ApiResponse({
-        status: 404,
-        description: 'Usuario no encontrado',
-    })
+    @Auth(UserRole.ADMIN, UserRole.COMERCIAL, UserRole.OPERADOR, UserRole.CLIENTE)
+    @ApiOperation({ summary: 'Actualizar usuario' })
+    @ApiResponse({ status: 200, type: UserResponseDto })
     async update(
         @Param('id') id: string,
         @Body() updateUserDto: UpdateUserDto,
+        @CurrentUser() user: any,
     ): Promise<UserResponseDto> {
-        return this.usersService.update(+id, updateUserDto);
+        await this.usersService.ensureOwnership(+id, user); // Validación de propiedad
+        return this.usersService.update(+id, updateUserDto, user);
     }
 
     @Delete(':id')
+    @Auth(UserRole.ADMIN) // Solo Admin elimina
     @HttpCode(HttpStatus.NO_CONTENT)
-    @ApiOperation({
-        summary: 'Eliminar usuario',
-        description: 'Elimina un usuario del sistema (soft delete)',
-    })
-    @ApiParam({ name: 'id', description: 'ID del usuario', type: Number })
-    @ApiResponse({
-        status: 204,
-        description: 'Usuario eliminado',
-    })
-    @ApiResponse({
-        status: 404,
-        description: 'Usuario no encontrado',
-    })
-    async remove(@Param('id') id: string): Promise<void> {
-        return this.usersService.remove(+id);
+    @ApiOperation({ summary: 'Eliminar usuario' })
+    async remove(@Param('id') id: string, @CurrentUser() user: any): Promise<void> {
+        return this.usersService.remove(+id, user);
     }
 
     @Post(':id/change-password')
+    @Auth(UserRole.ADMIN, UserRole.COMERCIAL, UserRole.OPERADOR, UserRole.CLIENTE)
     @HttpCode(HttpStatus.OK)
-    @ApiOperation({
-        summary: 'Cambiar contraseña',
-        description: 'Permite al usuario cambiar su contraseña actual',
-    })
-    @ApiParam({ name: 'id', description: 'ID del usuario', type: Number })
-    @ApiResponse({
-        status: 200,
-        description: 'Contraseña actualizada exitosamente',
-    })
-    @ApiResponse({
-        status: 400,
-        description: 'Contraseña actual incorrecta o nueva contraseña inválida',
-    })
     async changePassword(
         @Param('id') id: string,
         @Body() changePasswordDto: ChangePasswordDto,
+        @CurrentUser() currentUser: any,
     ): Promise<{ message: string }> {
+        await this.usersService.ensureOwnership(+id, currentUser);
         await this.usersService.changePassword(+id, changePasswordDto);
         return { message: 'Contraseña actualizada exitosamente' };
     }

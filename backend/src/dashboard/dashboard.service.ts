@@ -17,31 +17,36 @@ export class DashboardService {
     ) { }
 
     async getExecutiveKPIs() {
-        const [
-            commercialKPIs,
-            inventoryKPIs,
-            logisticsKPIs,
-            financialKPIs,
-            clientKPIs,
-            alerts
-        ] = await Promise.all([
-            this.getCommercialKPIs(),
-            this.getInventoryKPIs(),
-            this.getLogisticsKPIs(),
-            this.getFinancialKPIs(),
-            this.getClientKPIs(),
-            this.getCriticalAlerts()
-        ]);
+        try {
+            const [
+                commercialKPIs,
+                inventoryKPIs,
+                logisticsKPIs,
+                financialKPIs,
+                clientKPIs,
+                alerts
+            ] = await Promise.all([
+                this.getCommercialKPIs(),
+                this.getInventoryKPIs(),
+                this.getLogisticsKPIs(),
+                this.getFinancialKPIs(),
+                this.getClientKPIs(),
+                this.getCriticalAlerts()
+            ]);
 
-        return {
-            commercial: commercialKPIs,
-            inventory: inventoryKPIs,
-            logistics: logisticsKPIs,
-            financial: financialKPIs,
-            clients: clientKPIs,
-            alerts: alerts,
-            timestamp: new Date()
-        };
+            return {
+                commercial: commercialKPIs,
+                inventory: inventoryKPIs,
+                logistics: logisticsKPIs,
+                financial: financialKPIs,
+                clients: clientKPIs,
+                alerts: alerts,
+                timestamp: new Date()
+            };
+        } catch (error) {
+            console.error('ERROR DASHBOARD KPIS:', error);
+            throw error;
+        }
     }
 
     // ========================================

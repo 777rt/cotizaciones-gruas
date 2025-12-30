@@ -6,10 +6,12 @@ import { UsersService, CreateUserRequest, UpdateUserRequest, User } from '../../
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { MatIconModule } from '@angular/material/icon';
 
+import { SidebarComponent } from '@app/shared/ui-common/sidebar/sidebar.component';
+
 @Component({
     selector: 'app-create-user',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterModule, MatIconModule],
+    imports: [CommonModule, ReactiveFormsModule, RouterModule, MatIconModule, SidebarComponent],
     templateUrl: './create-user.component.html',
     styleUrls: ['./create-user.component.css']
 })
@@ -144,7 +146,6 @@ export class CreateUserComponent implements OnInit {
                     sendCredentials: false
                 });
 
-                this.userForm.get('rut')?.disable();
                 this.userForm.get('email')?.disable();
                 this.userForm.get('nombre_usuario')?.disable();
 
@@ -157,7 +158,7 @@ export class CreateUserComponent implements OnInit {
                 this.loading = false;
                 console.error('Error loading user:', error);
                 this.errorMsg = 'Error al cargar los datos del usuario.';
-                setTimeout(() => this.router.navigate(['/usuarios']), 2000);
+                setTimeout(() => this.router.navigate(['/admin/usuarios']), 2000);
             }
         });
     }
@@ -229,12 +230,13 @@ export class CreateUserComponent implements OnInit {
 
         this.loading = true;
         const formValue = this.userForm.getRawValue();
-        const rawRut = formValue.rut.replace(/\./g, '');
+        const rawRut = formValue.rut.replace(/[.-]/g, ''); // Limpiar puntos y guion
 
         if (this.isEditMode && this.userId) {
             const updateRequest: UpdateUserRequest = {
                 nombre: formValue.nombre.trim(),
                 apellido: formValue.apellido.trim(),
+                rut: rawRut, // Permitir actualizar RUT
                 telefono: formValue.telefono?.trim(),
                 rol: formValue.rol,
                 estado: formValue.estado
@@ -248,7 +250,7 @@ export class CreateUserComponent implements OnInit {
                 next: () => {
                     this.loading = false;
                     this.successMsg = 'Usuario actualizado exitosamente';
-                    setTimeout(() => this.router.navigate(['/usuarios']), 1500);
+                    setTimeout(() => this.router.navigate(['/admin/usuarios']), 1500);
                 },
                 error: (error) => {
                     console.error('Error updating user:', error);
@@ -278,7 +280,7 @@ export class CreateUserComponent implements OnInit {
                     if (formValue.sendCredentials) {
                         console.log('Sending credentials to email:', createRequest.email);
                     }
-                    setTimeout(() => this.router.navigate(['/usuarios']), 1500);
+                    setTimeout(() => this.router.navigate(['/admin/usuarios']), 1500);
                 },
                 error: (error) => {
                     console.error('Error creating user:', error);
@@ -305,10 +307,10 @@ export class CreateUserComponent implements OnInit {
     cancel(): void {
         if (this.userForm.dirty) {
             if (confirm('¿Estás seguro de cancelar? Se perderán los cambios no guardados.')) {
-                this.router.navigate(['/usuarios']);
+                this.router.navigate(['/admin/usuarios']);
             }
         } else {
-            this.router.navigate(['/usuarios']);
+            this.router.navigate(['/admin/usuarios']);
         }
     }
 

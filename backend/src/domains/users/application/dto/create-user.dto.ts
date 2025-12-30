@@ -10,10 +10,18 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 
 export enum UserRole {
-    ADMIN = 'admin',
+    ADMIN = 'administrador',
+    MODERADOR = 'moderador',
+    USUARIO_ESTANDAR = 'usuario_estandar',
     COMERCIAL = 'comercial',
     OPERADOR = 'operador',
     CLIENTE = 'cliente',
+    OFICINA_TECNICA = 'oficina_tecnica',
+    LOGISTICA = 'logistica',
+    FINANZAS = 'finanzas_contabilidad',
+    OPERADORES_TERRENO = 'operadores_terreno',
+    PREVENCION = 'prevencion_riesgos',
+    FACTURACION = 'facturacion'
 }
 
 /**
@@ -34,15 +42,53 @@ export class CreateUserDto {
     email: string;
 
     @ApiProperty({
-        example: 'John Doe',
-        description: 'Nombre completo del usuario',
-        minLength: 3,
-        maxLength: 100,
+        example: 'John',
+        description: 'Primer nombre del usuario',
+        minLength: 2,
+        maxLength: 50,
     })
     @IsString()
-    @MinLength(3, { message: 'El nombre debe tener al menos 3 caracteres' })
-    @MaxLength(100, { message: 'El nombre no puede exceder 100 caracteres' })
+    @MinLength(2, { message: 'El nombre debe tener al menos 2 caracteres' })
+    @MaxLength(50, { message: 'El nombre no puede exceder 50 caracteres' })
     nombre: string;
+
+    @ApiProperty({
+        example: 'Doe',
+        description: 'Apellido del usuario',
+        minLength: 2,
+        maxLength: 50,
+    })
+    @IsString()
+    @MinLength(2, { message: 'El apellido debe tener al menos 2 caracteres' })
+    @MaxLength(50, { message: 'El apellido no puede exceder 50 caracteres' })
+    apellido: string;
+
+    @ApiProperty({
+        example: '12.345.678-9',
+        description: 'RUT del usuario',
+        required: false
+    })
+    @IsOptional()
+    @IsString()
+    rut?: string;
+
+    @ApiProperty({
+        example: 'jdoe',
+        description: 'Nombre de usuario para login',
+        required: false
+    })
+    @IsOptional()
+    @IsString()
+    nombre_usuario?: string;
+
+    @ApiProperty({
+        example: 'jdoe',
+        description: 'Nombre de usuario (camelCase)',
+        required: false
+    })
+    @IsOptional()
+    @IsString()
+    nombreUsuario?: string;
 
     @ApiProperty({
         example: 'SecurePass123!',
@@ -74,8 +120,15 @@ export class CreateUserDto {
     })
     @IsOptional()
     @IsString()
-    @Matches(/^\+?[1-9]\d{1,14}$/, {
-        message: 'El teléfono debe ser un número válido en formato internacional',
-    })
     telefono?: string;
+
+    @ApiProperty({
+        example: 'activo',
+        enum: ['activo', 'inactivo'],
+        description: 'Estado del usuario',
+        required: false
+    })
+    @IsOptional()
+    @IsString()
+    estado?: string;
 }

@@ -3,12 +3,12 @@ import { LoginComponent } from './login/login.component';
 
 export const AUTH_ROUTES: Routes = [
     {
-        path: '',
+        path: 'login',
         component: LoginComponent
     },
     {
-        path: 'login',
-        redirectTo: '',
+        path: '',
+        redirectTo: 'login',
         pathMatch: 'full'
     }
 ];

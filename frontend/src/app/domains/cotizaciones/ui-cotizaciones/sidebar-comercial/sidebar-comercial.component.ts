@@ -131,7 +131,7 @@ export class SidebarComercialComponent {
     ) {
         const user = this.authService.currentUserValue;
         if (user) {
-            this.userName = `${user.nombre || ''} ${user.apellido || ''}`.trim() || user.nombre_usuario || 'Usuario';
+            this.userName = `${user.nombre} ${user.apellido || ''}`.trim() || user.nombreUsuario || 'Usuario';
             this.userRole = this.formatRole(user.rol || 'comercial');
             this.userInitials = this.getInitials(this.userName);
         }

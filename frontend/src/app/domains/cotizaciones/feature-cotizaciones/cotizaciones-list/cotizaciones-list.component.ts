@@ -104,7 +104,7 @@ export class CotizacionesListComponent implements OnInit {
         this.checkScreenSize(); // Auto-open sidebar on desktop
         this.cargarCotizaciones();
         const user = this.authService.currentUserValue;
-        this.userName = user?.nombre_usuario || 'Usuario';
+        this.userName = user?.nombreUsuario || 'Usuario';
         this.userRole = user?.rol || '';
 
         // Init column search

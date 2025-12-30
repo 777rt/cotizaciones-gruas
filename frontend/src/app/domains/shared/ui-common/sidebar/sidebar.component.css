@@ -1,178 +1,271 @@
-:host {
-    display: block;
-}
+/* =========================================
+   SIDEBAR COMPARTIDO (Estilo Unificado)
+   ========================================= */
 
-.sidebar-menu {
+/* Container */
+.sidebar-c {
     width: 280px;
-    height: 100vh;
-    background: white;
+    background-color: #ffffff;
     border-right: 1px solid #e5e7eb;
     display: flex;
     flex-direction: column;
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 50;
+    bottom: 0;
+    z-index: 1000;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.03);
     transition: transform 0.3s ease;
-    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Lógica de visibilidad */
+/* Mobile Responsive State */
+@media (max-width: 1024px) {
+    .sidebar-c {
+        transform: translateX(-100%);
+    }
 
-/* Mobile First: Oculto por defecto, se muestra con .open */
-.sidebar-menu {
-    transform: translateX(-100%);
-}
-.sidebar-menu.open {
-    transform: translateX(0);
-}
-
-/* DESKTOP (>= 1024px): SIEMPRE VISIBLE Y FIJO */
-@media (min-width: 1024px) {
-    .sidebar-menu {
-        transform: translateX(0) !important; /* Forzar visible */
-        box-shadow: none; /* Opcional: quitar sombra si está pegado */
-        border-right: 1px solid #e5e7eb;
+    .sidebar-c.open {
+        transform: translateX(0);
     }
 }
 
-
+/* Header */
 .sidebar-header {
     height: 70px;
     display: flex;
     align-items: center;
-    padding: 0 1.5rem;
+    padding: 0 1.25rem;
+    /* Reducido de 1.5rem (24px) a 20px */
+    gap: 12px;
     border-bottom: 1px solid #f3f4f6;
+    flex-shrink: 0;
+    overflow: hidden;
+    /* Evita scroll horizontal si algo se pasa */
 }
 
-.sidebar-header h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #4765A2;
-    /* Color corporativo */
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    background-color: #ebf8ff;
+    color: #2b6cb0;
+    border-radius: 8px;
+    display: flex;
+    /* Flex para centrado perfecto */
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    /* Corta cualquier exceso */
+}
+
+/* Selector especifico para asegurar el tamaño del icono SVG/Font */
+.brand-icon mat-icon {
+    font-size: 24px !important;
+    width: 24px !important;
+    height: 24px !important;
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 0;
+    justify-content: center;
+    overflow: hidden;
 }
 
-.sidebar-nav {
+.brand-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #2c5282;
+    white-space: nowrap;
+}
+
+/* Menu Navigation */
+.sidebar-menu {
     flex: 1;
     overflow-y: auto;
     padding: 1rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
-.sidebar-nav ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+.sidebar-menu::-webkit-scrollbar {
+    width: 6px;
 }
 
-.sidebar-nav li {
-    margin-bottom: 2px;
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 3px;
 }
 
-.sidebar-nav a {
+/* Menu Items */
+.menu-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 1.5rem;
-    color: #4b5563;
+    padding: 0.85rem 1.5rem;
     text-decoration: none;
-    font-weight: 500;
+    color: #4a5568;
+    /* Gris oscuro neutro */
     transition: all 0.2s;
     border-left: 4px solid transparent;
+    cursor: pointer;
 }
 
-.sidebar-nav a:hover,
-.sidebar-nav a.active {
-    background: #f0f7fc;
-    /* Info light bg */
-    color: #4765A2;
-}
-
-.sidebar-nav a.active {
-    border-left-color: #4765A2;
-}
-
-.sidebar-nav mat-icon {
+.menu-icon {
+    margin-right: 12px;
+    color: #718096;
+    /* Gris medio */
     font-size: 20px;
     width: 20px;
     height: 20px;
 }
 
+.menu-label {
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Divider */
 .divider {
     height: 1px;
-    background: #e5e7eb;
-    margin: 1rem 1.5rem;
+    background-color: #e2e8f0;
+    margin: 0.5rem 1.5rem;
 }
 
+/* Hover State */
+.menu-item:hover {
+    background-color: #f7fafc;
+    color: #2d3748;
+}
+
+.menu-item:hover .menu-icon {
+    color: #4a5568;
+}
+
+/* Active State */
+.menu-item.active {
+    background-color: #ebf8ff;
+    /* Azul muy pálido */
+    color: #2b6cb0;
+    /* Azul medio fuerte */
+    border-left-color: #4299e1;
+    /* Azul brillante barra lateral */
+    font-weight: 600;
+}
+
+.menu-item.active .menu-icon {
+    color: #2b6cb0;
+}
+
+/* Footer Section */
 .sidebar-footer {
     padding: 1.5rem;
-    border-top: 1px solid #f3f4f6;
-    background: #f9fafb;
+    border-top: 1px solid #e2e8f0;
+    background: white;
+    flex-shrink: 0;
 }
 
-.user-info {
+/* User Block */
+.user-block {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
 }
 
-.avatar {
+.avatar-square {
     width: 40px;
     height: 40px;
-    background: #4765A2;
+    background-color: #3182ce;
+    /* Azul botón sólido */
     color: white;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1.1rem;
+    margin-right: 12px;
+    flex-shrink: 0;
 }
 
-.details {
+.user-text {
+    flex: 1;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    /* Para truncado de texto si fuera necesario */
 }
 
 .name {
-    font-weight: 600;
-    color: #111827;
+    font-weight: 700;
+    color: #2d3748;
     font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .role {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: #718096;
+    white-space: nowrap;
 }
 
+.dropdown-arrow {
+    color: #a0aec0;
+    margin-left: auto;
+}
+
+/* Logout Button */
 .logout-btn {
     width: 100%;
+    padding: 0.6rem;
+    background-color: white;
+    border: 1px solid #fc8181;
+    /* Rojo suave */
+    border-radius: 6px;
+    color: #e53e3e;
+    /* Rojo texto */
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 8px;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    cursor: pointer;
-    color: #ef4444;
-    /* Rojo suave */
-    font-weight: 500;
     transition: all 0.2s;
 }
 
 .logout-btn:hover {
-    background: #fef2f2;
-    border-color: #fecaca;
+    background-color: #fff5f5;
 }
 
 .logout-btn mat-icon {
     font-size: 18px;
     width: 18px;
     height: 18px;
+    transform: rotate(180deg);
+}
+
+/* Overlay for mobile */
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.sidebar-overlay.visible {
+    display: block;
+    opacity: 1;
+}
+
+@media (min-width: 1025px) {
+    .sidebar-overlay.visible {
+        display: none;
+    }
 }

@@ -153,7 +153,7 @@ export class UsersListComponent implements OnInit {
         this.loadUsers();
         this.loadDashboardStats();
         const user = this.authService.currentUserValue;
-        this.userName = user?.nombre_usuario || 'Usuario';
+        this.userName = user?.nombreUsuario || 'Usuario';
         this.userRole = user?.rol || '';
         this.cdr.markForCheck();
     }
@@ -337,11 +337,11 @@ export class UsersListComponent implements OnInit {
 
     // Actions
     createUser(): void {
-        this.router.navigate(['/usuarios/crear']);
+        this.router.navigate(['/admin/usuarios/crear']);
     }
 
     editUser(id: number): void {
-        this.router.navigate(['/usuarios/editar', id]);
+        this.router.navigate(['/admin/usuarios/editar', id]);
     }
 
     toggleUserStatus(user: User): void {

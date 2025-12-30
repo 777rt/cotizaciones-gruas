@@ -4,6 +4,17 @@
 /* @import './app/shared/styles/crane-simulation.css'; */
 
 /* ============================
+   LAYOUT ADMIN GLOBAL
+   ============================ */
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f3f4f6;
+    /* Fuente consistente para todo el admin */
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ============================
    VARIABLES CORPORATIVAS
    ============================ */
 :root {

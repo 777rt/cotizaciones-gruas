@@ -1,14 +1,9 @@
-import { Controller, Get, Query, Param, UseGuards, ParseIntPipe, SetMetadata } from '@nestjs/common';
+import { Controller, Get, Query, Param, ParseIntPipe } from '@nestjs/common';
 import { ActivityLogsService, AuditQueryParams } from './activity-logs.service';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TipoAccion, ModuloSistema } from './activity-log.entity';
-
-// Decorator para marcar endpoints como públicos
-export const IS_PUBLIC_KEY = 'isPublic';
-export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
+import { Public } from '../../shared/common/decorators/public.decorator';
 
 @Controller('activity-logs')
-@UseGuards(JwtAuthGuard)
 export class ActivityLogsController {
     constructor(private readonly activityLogsService: ActivityLogsService) { }
 
@@ -148,5 +143,6 @@ export class ActivityLogsController {
                 timestamp: new Date()
             };
         }
+
     }
 }

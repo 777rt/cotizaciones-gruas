@@ -9,9 +9,6 @@
  */
 
 import { Injectable, Logger } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { catchError, timeout, retry } from 'rxjs/operators';
-import { of, throwError } from 'rxjs';
 
 /**
  * Experimento 1: Servicio de Divisas Corrupto

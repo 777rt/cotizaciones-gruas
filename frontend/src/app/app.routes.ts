@@ -4,7 +4,7 @@ import { AuthGuard } from './domains/auth/util-auth/auth.guard';
 export const routes: Routes = [
     {
         path: '',
-        redirectTo: 'auth',
+        redirectTo: 'auth/login',
         pathMatch: 'full'
     },
     {
@@ -30,25 +30,25 @@ export const routes: Routes = [
         data: { roles: ['administrador'] }
     },
     {
-        path: 'usuarios',
+        path: 'admin/usuarios',
         loadComponent: () => import('./domains/iam/feature-users/users-list/users-list.component').then(m => m.UsersListComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador'] }
     },
     {
-        path: 'usuarios/crear',
+        path: 'admin/usuarios/crear',
         loadComponent: () => import('./domains/iam/feature-users/create-user/create-user.component').then(m => m.CreateUserComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador'] }
     },
     {
-        path: 'usuarios/editar/:id',
+        path: 'admin/usuarios/editar/:id',
         loadComponent: () => import('./domains/iam/feature-users/create-user/create-user.component').then(m => m.CreateUserComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador'] }
     },
     {
-        path: 'clientes',
+        path: 'admin/clientes',
         loadComponent: () => import('./domains/customers/feature-customers/client-list/client-list.component').then(m => m.ClientListComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'comercial'] }
@@ -66,10 +66,10 @@ export const routes: Routes = [
         data: { roles: ['administrador', 'comercial'] }
     },
     {
-        path: 'equipos',
+        path: 'admin/equipos',
         loadComponent: () => import('./domains/equipos/feature-equipos/equipo-list/equipo-list.component').then(m => m.EquipoListComponent),
         canActivate: [AuthGuard],
-        data: { roles: ['administrador', 'comercial', 'tecnico'] }
+        data: { roles: ['administrador', 'operaciones'] }
     },
     {
         path: 'equipos/disponibilidad',

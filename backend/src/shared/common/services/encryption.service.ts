@@ -25,19 +25,19 @@ export class EncryptionService {
     private initializeKeys(): void {
         // Clave principal desde variable de entorno
         const masterKey = process.env.ENCRYPTION_MASTER_KEY;
+        const isProduction = process.env.NODE_ENV === 'production';
 
-        if (!masterKey || masterKey.length < 64) {
-            console.error('🚨 CRITICAL: ENCRYPTION_MASTER_KEY no configurado o muy corto');
-            console.error('🚨 Generar: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"');
-            // Usar clave temporal solo en desarrollo
-            if (process.env.NODE_ENV === 'production') {
-                throw new Error('ENCRYPTION_MASTER_KEY must be configured in production');
-            }
+        // 🔒 SEGURIDAD: Validar SOLO en producción
+        if (isProduction && (!masterKey || masterKey.length < 64)) {
+            throw new Error('🚨 CRITICAL: ENCRYPTION_MASTER_KEY must be configured in production with at least 64 characters');
         }
+
+        // Fallback seguro para desarrollo
+        const fallbackKey = 'f1e2d3c4b5a69788990a1b2c3d4e5f6071829384950a6b7c8d9e0f1a2b3c4d5e';
 
         // Derivar clave actual
         const keyId = process.env.ENCRYPTION_KEY_ID || 'key_v1';
-        const derivedKey = this.deriveKey(masterKey || 'INSECURE_FALLBACK_KEY', keyId);
+        const derivedKey = this.deriveKey(masterKey || fallbackKey, keyId);
 
         this.keys.set(keyId, derivedKey);
         this.currentKeyId = keyId;
@@ -45,7 +45,7 @@ export class EncryptionService {
         // Cargar claves antiguas para desencriptar datos históricos
         const oldKeyIds = (process.env.ENCRYPTION_OLD_KEY_IDS || '').split(',').filter(Boolean);
         oldKeyIds.forEach(oldKeyId => {
-            const oldKey = this.deriveKey(masterKey || 'INSECURE_FALLBACK_KEY', oldKeyId);
+            const oldKey = this.deriveKey(masterKey || fallbackKey, oldKeyId);
             this.keys.set(oldKeyId, oldKey);
         });
     }

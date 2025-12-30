@@ -13,17 +13,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         const password = configService.get<string>('DB_PASSWORD', '');
         const database = configService.get<string>('DB_DATABASE', 'cotizaciones_gruas');
 
-        // SEGURIDAD: Validar credenciales en producción
+        // 🔒 SEGURIDAD: Validar credenciales SOLO en producción
         if (process.env.NODE_ENV === 'production') {
           if (!password || password.length < 8) {
             throw new Error('🚨 SECURITY ERROR: DB_PASSWORD debe estar configurado en producción con al menos 8 caracteres');
           }
           if (username === 'root') {
             console.warn('⚠️  SECURITY WARNING: No usar usuario "root" en producción. Crear usuario específico con permisos limitados.');
-          }
-        } else {
-          if (!password) {
-            console.warn('⚠️  DEVELOPMENT WARNING: DB_PASSWORD vacío. Esto es inseguro incluso en desarrollo.');
           }
         }
 
@@ -34,9 +30,15 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
           username,
           password,
           database,
+          // DESACTIVADO: Naming Strategy automática - usamos nombres explícitos en cada @Column
+          // namingStrategy: new SnakeNamingStrategy(),
           autoLoadEntities: true,
-          synchronize: false, // NUNCA true en producción
-          logging: configService.get<boolean>('DB_LOGGING', false),
+          // Migraciones: NUNCA usar synchronize true en producción
+          synchronize: false, // DEBUG: Desactivar sync para aislar el error
+          logging: configService.get<string>('NODE_ENV') !== 'production' ? 'all' : ['error', 'warn'],
+          migrations: [__dirname + '/../migrations/**/*{.ts,.js}'],
+          migrationsRun: configService.get<string>('NODE_ENV') === 'production',
+
           // SEGURIDAD: Configuraciones adicionales
           extra: {
             connectionLimit: 10,
@@ -44,7 +46,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
             // Prevenir SQL injection a nivel de driver
             supportBigNumbers: true,
             bigNumberStrings: true,
-            dateStrings: false,
+            dateStrings: true,
             // SSL en producción
             ...(process.env.NODE_ENV === 'production' && {
               ssl: {

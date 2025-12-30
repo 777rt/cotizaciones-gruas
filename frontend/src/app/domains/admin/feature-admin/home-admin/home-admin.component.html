@@ -1,0 +1,129 @@
+<div class="admin-layout">
+
+    <!-- Shared Sidebar -->
+    <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+    <div class="sidebar-overlay" [class.visible]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="content-header">
+            <div class="header-left">
+                <div class="header-icon">
+                    <mat-icon>dashboard</mat-icon>
+                </div>
+                <div class="header-title">
+                    <h1>Dashboard Administrativo</h1>
+                    <p>Bienvenido de nuevo, {{ userName }}</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="date-badge">
+                    <mat-icon>calendar_today</mat-icon>
+                    {{ today | date:'fullDate' }}
+                </span>
+                <!-- Botón de menú para móvil -->
+                <button class="menu-btn-mobile" (click)="toggleSidebar()">
+                    <mat-icon>menu</mat-icon>
+                </button>
+            </div>
+        </header>
+
+        <div class="content-body">
+            <!-- KPI Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Usuarios</span>
+                        <div class="stat-icon custom-blue">
+                            <mat-icon>group</mat-icon>
+                        </div>
+                    </div>
+                    <div class="stat-value">{{ data?.totalUsers || 0 }}</div>
+                    <div class="stat-footer">
+                        <span class="stat-change positive">
+                            <mat-icon>trending_up</mat-icon>
+                            +12%
+                        </span>
+                        <span class="text-muted">vs mes anterior</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Cotizaciones</span>
+                        <div class="stat-icon custom-purple">
+                            <mat-icon>request_quote</mat-icon>
+                        </div>
+                    </div>
+                    <div class="stat-value">{{ data?.totalQuotes || 0 }}</div>
+                    <div class="stat-footer">
+                        <span class="stat-change positive">
+                            <mat-icon>trending_up</mat-icon>
+                            +5%
+                        </span>
+                        <span class="text-muted">vs semana pasada</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Equipos</span>
+                        <div class="stat-icon custom-orange">
+                            <mat-icon>agriculture</mat-icon>
+                        </div>
+                    </div>
+                    <div class="stat-value">{{ data?.totalEquipment || 0 }}</div>
+                    <div class="stat-footer">
+                        <span class="stat-change neutral">
+                            <mat-icon>remove</mat-icon>
+                            0%
+                        </span>
+                        <span class="text-muted">Sin cambios</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Clientes Activos</span>
+                        <div class="stat-icon custom-green">
+                            <mat-icon>business_center</mat-icon>
+                        </div>
+                    </div>
+                    <div class="stat-value">{{ data?.totalClients || 0 }}</div>
+                    <div class="stat-footer">
+                        <span class="stat-change positive">
+                            <mat-icon>trending_up</mat-icon>
+                            +8%
+                        </span>
+                        <span class="text-muted">vs mes anterior</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Logs (Full Width) -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Actividad Reciente</h3>
+                    <button class="btn-text" [routerLink]="['/admin/logs']">Ver todo</button>
+                </div>
+                <div class="card-body padding-0">
+                    <div class="activity-list">
+                        <div class="activity-item" *ngFor="let activity of data?.recentActivity">
+                            <div class="activity-icon-wrapper">
+                                <mat-icon>{{ getIconForActionType(activity.type) }}</mat-icon>
+                            </div>
+                            <div class="activity-content">
+                                <p class="activity-description">{{ activity.description }}</p>
+                                <span class="activity-time">{{ activity.timestamp | date:'short' }}</span>
+                            </div>
+                        </div>
+                        <div class="empty-state" *ngIf="!data?.recentActivity?.length">
+                            <mat-icon>history</mat-icon>
+                            <p>No hay actividad reciente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

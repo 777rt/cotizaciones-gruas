@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from './modules/auth/auth.module';
-import { UsersModule } from './modules/users/users.module';
+import { AuthModule } from './domains/auth/auth.module';
+import { UsersModule } from './domains/users/users.module';
 import { DatabaseModule } from './config/database.config';
 import { ClientsModule } from './modules/clients/clients.module';
 import { EquiposModule } from './modules/equipos/equipos.module';
@@ -34,12 +34,12 @@ import { BibliotecaModule } from './modules/biblioteca/biblioteca.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD } from '@nestjs/core';
 
 // 🔒 SEGURIDAD AVANZADA: Módulo de seguridad global
 import { SecurityModule } from './shared/common/security.module';
-import { BotProtectionGuard } from './shared/common/guards/bot-protection.guard';
-import { SideChannelProtectionInterceptor } from './shared/common/interceptors/side-channel-protection.interceptor';
+import { JwtAuthGuard } from './domains/auth/application/guards/jwt-auth.guard';
+import { RolesGuard } from './domains/auth/application/guards/roles.guard';
 
 @Module({
     imports: [
@@ -90,20 +90,20 @@ import { SideChannelProtectionInterceptor } from './shared/common/interceptors/s
     ],
     controllers: [],
     providers: [
+        // 🔒 SEGURIDAD: Global Auth Guard (Todas las rutas protegidas por defecto)
+        {
+            provide: APP_GUARD,
+            useClass: JwtAuthGuard,
+        },
+        // 🔒 SEGURIDAD: Roles Guard (Verificación de permisos)
+        {
+            provide: APP_GUARD,
+            useClass: RolesGuard,
+        },
         // 🔒 SEGURIDAD: Throttler Guard (Rate Limiting)
         {
             provide: APP_GUARD,
             useClass: ThrottlerGuard,
-        },
-        // 🔒 SEGURIDAD AVANZADA: Bot Protection Guard
-        {
-            provide: APP_GUARD,
-            useClass: BotProtectionGuard,
-        },
-        // 🔒 SEGURIDAD AVANZADA: Side-Channel Protection Interceptor
-        {
-            provide: APP_INTERCEPTOR,
-            useClass: SideChannelProtectionInterceptor,
         },
     ],
 })

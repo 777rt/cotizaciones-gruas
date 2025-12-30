@@ -1,12 +1,16 @@
-import { Injectable, NotFoundException, ConflictException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { UsersRepository } from '../../infrastructure/repositories/users.repository';
 import { CreateUserDto } from '../../application/dto/create-user.dto';
 import { UpdateUserDto } from '../../application/dto/update-user.dto';
 import { UserResponseDto } from '../../application/dto/user-response.dto';
 import { ChangePasswordDto } from '../../application/dto/change-password.dto';
+import { DashboardStatsDto } from '../../application/dto/dashboard-stats.dto';
 import { PasswordValidationService } from './password-validation.service';
 import * as bcrypt from 'bcryptjs';
 import { plainToClass } from 'class-transformer';
+import { UserNotFoundException } from '../exceptions/user-not-found.exception';
+import { ActivityLogsService } from '../../../../modules/activity-logs/activity-logs.service';
+import { TipoAccion, ModuloSistema } from '../../../../modules/activity-logs/activity-log.entity';
 
 /**
  * Servicio de Usuarios - Capa de Dominio
@@ -22,7 +26,18 @@ export class UsersService {
     constructor(
         private readonly usersRepository: UsersRepository,
         private readonly passwordValidationService: PasswordValidationService,
+        private readonly activityLogsService: ActivityLogsService
     ) { }
+
+    /**
+     * Valida que el usuario sea dueño del recurso o sea Admin
+     */
+    async ensureOwnership(resourceUserId: number, currentUser: any): Promise<void> {
+        if (currentUser.rol === 'admin') return;
+        if (currentUser.userId !== resourceUserId) {
+            throw new ForbiddenException('No tienes permiso para acceder o modificar este recurso');
+        }
+    }
 
     /**
      * Crear un nuevo usuario
@@ -34,7 +49,7 @@ export class UsersService {
      * @param createUserDto Datos del usuario a crear
      * @returns Usuario creado (sin contraseña)
      */
-    async create(createUserDto: CreateUserDto): Promise<UserResponseDto> {
+    async create(createUserDto: CreateUserDto, currentUser?: any): Promise<UserResponseDto> {
         // Validar si el email ya existe
         const existingUser = await this.usersRepository.findByEmail(createUserDto.email);
         if (existingUser) {
@@ -53,8 +68,41 @@ export class UsersService {
             password: hashedPassword,
         });
 
-        // Transformar a DTO de respuesta (excluye password)
-        return plainToClass(UserResponseDto, user, { excludeExtraneousValues: true });
+        // Log Activity
+        await this.activityLogsService.logAction({
+            tipoAccion: TipoAccion.CREAR,
+            accion: 'Creación de Usuario',
+            modulo: ModuloSistema.USUARIOS,
+            detalles: `Usuario creado: ${user.email} (${user.rol})`,
+            usuarioId: currentUser?.userId || null,
+            recursoId: user.id,
+            recursoTipo: 'User',
+            exitoso: true
+        });
+
+        return this.mapToResponseDto(user);
+    }
+
+    /**
+     * Centraliza la transformación de Entidad a DTO de respuesta
+     */
+    private mapToResponseDto(user: any): UserResponseDto {
+        const dto = plainToClass(UserResponseDto, user, { excludeExtraneousValues: true });
+
+        // Mapeos explícitos y fallbacks para asegurar visualización en frontend
+        dto.nombre = user.nombre;
+        dto.apellido = user.apellido;
+        dto.rut = user.rut;
+        dto.email = user.email;
+        dto.rol = user.rol || 'comercial';
+        dto.estado = user.estado || 'activo';
+        dto.nombre_usuario = user.nombreUsuario || user.nombre_usuario || '';
+        dto.nombreUsuario = user.nombreUsuario || '';
+        dto.creadoEn = user.createdAt;
+        dto.activo = user.activo;
+
+        console.log(`[UsersService] Mapped user ${user.id}: rut=${dto.rut}, email=${dto.email}`);
+        return dto;
     }
 
     /**
@@ -64,9 +112,7 @@ export class UsersService {
      */
     async findAll(): Promise<UserResponseDto[]> {
         const users = await this.usersRepository.findAll();
-        return users.map(user =>
-            plainToClass(UserResponseDto, user, { excludeExtraneousValues: true })
-        );
+        return users.map(user => this.mapToResponseDto(user));
     }
 
     /**
@@ -79,9 +125,9 @@ export class UsersService {
     async findOne(id: number): Promise<UserResponseDto> {
         const user = await this.usersRepository.findById(id);
         if (!user) {
-            throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+            throw new UserNotFoundException(id);
         }
-        return plainToClass(UserResponseDto, user, { excludeExtraneousValues: true });
+        return this.mapToResponseDto(user);
     }
 
     /**
@@ -102,7 +148,7 @@ export class UsersService {
      * @returns Usuario actualizado (sin contraseña)
      * @throws NotFoundException si no existe
      */
-    async update(id: number, updateUserDto: UpdateUserDto): Promise<UserResponseDto> {
+    async update(id: number, updateUserDto: UpdateUserDto, currentUser?: any): Promise<UserResponseDto> {
         const user = await this.usersRepository.findById(id);
         if (!user) {
             throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
@@ -122,8 +168,27 @@ export class UsersService {
             updateUserDto.password = await bcrypt.hash(updateUserDto.password, 10);
         }
 
+        // Capture previous state for logging
+        const previousData = { ...user };
+        delete previousData.password; // Don't log password
+
         const updatedUser = await this.usersRepository.update(id, updateUserDto);
-        return plainToClass(UserResponseDto, updatedUser, { excludeExtraneousValues: true });
+
+        // Log Activity
+        await this.activityLogsService.logAction({
+            tipoAccion: TipoAccion.ACTUALIZAR,
+            accion: 'Actualización de Usuario',
+            modulo: ModuloSistema.USUARIOS,
+            detalles: `Usuario actualizado: ${updatedUser.email}`,
+            usuarioId: currentUser?.userId || null,
+            recursoId: updatedUser.id,
+            recursoTipo: 'User',
+            datosAnteriores: previousData,
+            datosNuevos: { ...updateUserDto, password: '***' },
+            exitoso: true
+        });
+
+        return this.mapToResponseDto(updatedUser);
     }
 
     /**
@@ -132,12 +197,25 @@ export class UsersService {
      * @param id ID del usuario
      * @throws NotFoundException si no existe
      */
-    async remove(id: number): Promise<void> {
+    async remove(id: number, currentUser?: any): Promise<void> {
         const user = await this.usersRepository.findById(id);
         if (!user) {
             throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
         }
+
         await this.usersRepository.delete(id);
+
+        // Log Activity
+        await this.activityLogsService.logAction({
+            tipoAccion: TipoAccion.ELIMINAR,
+            accion: 'Eliminación de Usuario',
+            modulo: ModuloSistema.USUARIOS,
+            detalles: `Usuario eliminado: ${user.email}`,
+            usuarioId: currentUser?.userId || null,
+            recursoId: id,
+            recursoTipo: 'User',
+            exitoso: true
+        });
     }
 
     /**
@@ -171,5 +249,79 @@ export class UsersService {
 
         // Actualizar contraseña
         await this.usersRepository.update(id, { password: hashedPassword });
+    }
+
+    /**
+     * Obtener estadísticas del dashboard de usuarios
+     * 
+     * @returns Estadísticas completas del dashboard
+     */
+    async getDashboardStats(): Promise<DashboardStatsDto> {
+        const users = await this.usersRepository.findAllTotal();
+        const now = new Date();
+
+        // Total de usuarios
+        const totalUsers = users.length;
+
+        // Calcular usuarios activos por período
+        const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+        const activeUsers = {
+            daily: users.filter(u => u.lastLogin && new Date(u.lastLogin) >= oneDayAgo).length,
+            weekly: users.filter(u => u.lastLogin && new Date(u.lastLogin) >= oneWeekAgo).length,
+            monthly: users.filter(u => u.lastLogin && new Date(u.lastLogin) >= oneMonthAgo).length,
+        };
+
+        // Calcular tasa de crecimiento (últimos 30 días vs 30 días anteriores)
+        const twoMonthsAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+        const usersLastMonth = users.filter(u => new Date(u.createdAt) >= oneMonthAgo).length;
+        const usersPreviousMonth = users.filter(u => {
+            const createdAt = new Date(u.createdAt);
+            return createdAt >= twoMonthsAgo && createdAt < oneMonthAgo;
+        }).length;
+
+        const growthRate = usersPreviousMonth > 0
+            ? ((usersLastMonth - usersPreviousMonth) / usersPreviousMonth) * 100
+            : usersLastMonth > 0 ? 100 : 0;
+
+        // Nuevos vs Recurrentes (últimos 30 días)
+        const newUsers = users.filter(u => new Date(u.createdAt) >= oneMonthAgo).length;
+        const recurringUsers = users.filter(u => {
+            const createdAt = new Date(u.createdAt);
+            return createdAt < oneMonthAgo && u.lastLogin && new Date(u.lastLogin) >= oneMonthAgo;
+        }).length;
+
+        // Datos de tendencia (últimos 6 meses)
+        const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const trendData = [];
+
+        for (let i = 5; i >= 0; i--) {
+            const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const nextMonthDate = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
+
+            const count = users.filter(u => {
+                const createdAt = new Date(u.createdAt);
+                return createdAt >= monthDate && createdAt < nextMonthDate;
+            }).length;
+
+            trendData.push({
+                month: monthNames[monthDate.getMonth()],
+                count: count
+            });
+        }
+
+        return {
+            totalUsers,
+            activeUsers,
+            growthRate: Math.round(growthRate * 10) / 10, // Redondear a 1 decimal
+            newVsRecurring: {
+                new: newUsers,
+                recurring: recurringUsers
+            },
+            trendData
+        };
     }
 }

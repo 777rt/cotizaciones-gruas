@@ -18,13 +18,29 @@ export class UserResponseDto {
     email: string;
 
     @Expose()
-    @ApiProperty({ example: 'John Doe', description: 'Nombre completo' })
+    @ApiProperty({ example: 'Juan', description: 'Nombre del usuario' })
     nombre: string;
+
+    @Expose()
+    @ApiProperty({ example: 'Pérez', description: 'Apellido del usuario' })
+    apellido: string;
+
+    @Expose()
+    @ApiProperty({ example: '12.345.678-9', description: 'RUT del usuario' })
+    rut: string;
+
+    @Expose()
+    @ApiProperty({ example: 'jperez', description: 'Nombre de usuario' })
+    nombreUsuario: string;
+
+    @Expose({ name: 'nombre_usuario' })
+    @ApiProperty({ example: 'jperez', description: 'Nombre de usuario (alias)' })
+    nombre_usuario: string;
 
     @Expose()
     @ApiProperty({
         example: 'comercial',
-        enum: ['admin', 'comercial', 'operador', 'cliente'],
+        enum: ['administrador', 'comercial', 'operador', 'cliente', 'oficina_tecnica', 'finanzas_contabilidad', 'logistica', 'prevencion_riesgos', 'operadores_terreno', 'facturacion'],
         description: 'Rol del usuario',
     })
     rol: string;
@@ -39,10 +55,25 @@ export class UserResponseDto {
 
     @Expose()
     @ApiProperty({
+        example: 'activo',
+        enum: ['activo', 'inactivo'],
+        description: 'Estado del usuario',
+    })
+    estado: string;
+
+    @Expose()
+    @ApiProperty({
         example: '2025-01-15T10:30:00Z',
         description: 'Fecha de creación',
     })
     createdAt: Date;
+
+    @Expose({ name: 'creadoEn' })
+    @ApiProperty({
+        example: '2025-01-15T10:30:00Z',
+        description: 'Fecha de creación (alias)',
+    })
+    creadoEn: Date;
 
     @Expose()
     @ApiProperty({
@@ -57,4 +88,12 @@ export class UserResponseDto {
         description: 'Estado activo del usuario',
     })
     activo?: boolean;
+
+    @Expose()
+    @ApiProperty({
+        example: 'https://example.com/avatar.jpg',
+        required: false,
+        description: 'URL de la foto de perfil',
+    })
+    foto_perfil?: string;
 }

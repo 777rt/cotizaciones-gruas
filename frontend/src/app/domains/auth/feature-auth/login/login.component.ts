@@ -36,16 +36,22 @@ export class LoginComponent implements OnInit, OnDestroy {
     // Add login-page class to body to disable scroll
     document.body.classList.add('login-page');
 
-    // Si ya está autenticado, redirigir según rol
+    // Deshabilitamos la redirección automática para cumplir con el requerimiento:
+    // "necesito que lo primero sea el login para dependiendo del rol del usuario asi se le muestre distinto contenido"
+    // Forzamos logout al entrar aquí para permitir probar diferentes usuarios
     if (this.authService.isAuthenticated) {
-      if (this.authService.hasRole('administrador')) {
-        this.router.navigate(['/admin/home']);
-      } else if (this.authService.hasRole('comercial')) {
-        this.router.navigate(['/comercial/dashboard']);
-      } else {
-        this.router.navigate(['/home']);
-      }
+      this.authService.logout();
     }
+
+    // if (this.authService.isAuthenticated) {
+    //   if (this.authService.hasRole('administrador')) {
+    //     this.router.navigate(['/admin/home']);
+    //   } else if (this.authService.hasRole('comercial')) {
+    //     this.router.navigate(['/comercial/dashboard']);
+    //   } else {
+    //     this.router.navigate(['/home']);
+    //   }
+    // }
   }
 
   ngOnDestroy(): void {

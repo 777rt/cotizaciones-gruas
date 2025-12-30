@@ -13,40 +13,40 @@ export class ImmutableAuditLog {
     @Column({ type: 'varchar', length: 100 })
     action: string;
 
-    @Column({ type: 'int' })
+    @Column({ name: 'user_id', type: 'int' })
     userId: number;
 
-    @Column({ type: 'varchar', length: 255 })
+    @Column({ name: 'user_name', type: 'varchar', length: 255 })
     userName: string;
 
-    @Column({ type: 'varchar', length: 50 })
+    @Column({ name: 'resource_type', type: 'varchar', length: 50 })
     resourceType: string;
 
-    @Column({ type: 'varchar', length: 255 })
+    @Column({ name: 'resource_id', type: 'varchar', length: 255 })
     resourceId: string;
 
     @Column({ type: 'json', nullable: true })
     changes: any;
 
-    @Column({ type: 'varchar', length: 45, nullable: true })
+    @Column({ name: 'ip_address', type: 'varchar', length: 45, nullable: true })
     ipAddress: string;
 
-    @Column({ type: 'text', nullable: true })
+    @Column({ name: 'user_agent', type: 'text', nullable: true })
     userAgent: string;
 
     @Column({ type: 'json', nullable: true })
     metadata: any;
 
     // Blockchain-style integrity
-    @Column({ type: 'varchar', length: 64 })
+    @Column({ name: 'block_hash', type: 'varchar', length: 64 })
     blockHash: string;
 
-    @Column({ type: 'varchar', length: 64 })
+    @Column({ name: 'previous_hash', type: 'varchar', length: 64 })
     previousHash: string;
 
     @Column({ type: 'boolean', default: true })
     immutable: boolean;
 
-    @CreateDateColumn()
+    @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;
 }
