@@ -8,11 +8,67 @@
     color: #1e293b;
 }
 
-/* Layout Containers */
 .dashboard-container {
     max-width: 1600px;
     margin: 0 auto;
+    padding: 0; /* Let main-content-wrapper handle padding */
+}
+
+/* Main Wrapper - Layout System Systematized */
+.main-content-wrapper {
+    width: 100%;
+    min-height: 100vh;
     padding: 24px;
+    box-sizing: border-box;
+    transition: margin-left 0.3s ease;
+    background: #f8fafc;
+}
+
+/* DESKTOP (>= 1024px): Fixed Sidebar Space */
+@media (min-width: 1024px) {
+    .main-content-wrapper {
+        margin-left: 280px !important;
+        width: calc(100% - 280px) !important;
+    }
+    
+    .sidebar-backdrop {
+        display: none !important;
+    }
+}
+
+/* MOBILE (< 1024px) */
+@media (max-width: 1023px) {
+    .main-content-wrapper.sidebar-open {
+        margin-left: 0;
+    }
+    
+    .sidebar-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+    }
+}
+
+.menu-toggle-btn {
+    display: none;
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 1023px) {
+    .menu-toggle-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 }
 
 /* Header */

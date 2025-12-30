@@ -6,10 +6,12 @@ import { AuthService } from '../../../auth/data-access/auth.service';
 import { ClientFormComponent } from '../../ui-customers/client-form/client-form.component';
 import { ClientsService, CreateClientRequest } from '../../data-access/clients.service';
 
+import { SidebarComponent } from '@app/shared/ui-common/sidebar/sidebar.component';
+
 @Component({
     selector: 'app-client-create',
     standalone: true,
-    imports: [CommonModule, ClientFormComponent, RouterModule, MatIconModule],
+    imports: [CommonModule, ClientFormComponent, RouterModule, MatIconModule, SidebarComponent],
     templateUrl: './client-create.component.html',
     styleUrls: ['./client-create.component.css']
 })
@@ -57,7 +59,7 @@ export class ClientCreateComponent implements OnInit {
         this.clientsService.createClient(data).subscribe({
             next: () => {
                 this.loading = false;
-                this.router.navigate(['/clientes']);
+                this.router.navigate(['/admin/clientes']);
             },
             error: (err) => {
                 this.loading = false;

@@ -1,174 +1,192 @@
-<div class="dashboard-container">
-    <!-- Header -->
-    <header class="dashboard-header">
-        <div class="header-left">
-            <h1>
-                <span class="icon-box blue">
-                    <mat-icon>apartment</mat-icon>
-                </span>
-                Directorio de Clientes
-            </h1>
-            <p>
-                Gestiona tu cartera de clientes, estados y transacciones.
-            </p>
-        </div>
-        <div class="header-actions">
-            <button class="btn-primary" routerLink="/clientes/crear" *ngIf="canEdit">
-                <mat-icon>add_business</mat-icon> Nuevo Cliente
-            </button>
-        </div>
-    </header>
+<div class="admin-layout">
+    <!-- Shared Sidebar Component -->
+    <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+    <!-- Main Wrapper -->
+    <div class="main-content-wrapper main-content" [class.sidebar-open]="sidebarOpen">
+        <div class="dashboard-container">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <button class="menu-toggle-btn" (click)="toggleSidebar()"
+                        style="margin-right: 15px; background: none; border: none; cursor: pointer; color: var(--text-primary);">
+                        <mat-icon>menu</mat-icon>
+                    </button>
+                    <h1>
+                        <span class="icon-box blue">
+                            <mat-icon>apartment</mat-icon>
+                        </span>
+                        Directorio de Clientes
+                    </h1>
+                    <p>
+                        Gestiona tu cartera de clientes, estados y transacciones.
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" routerLink="/admin/clientes/crear" *ngIf="canEdit">
+                        <mat-icon>add_business</mat-icon> Nuevo Cliente
+                    </button>
+                </div>
+            </header>
 
 
-    <!-- KPI Grid -->
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-icon-wrapper indigo">
-                <mat-icon>group</mat-icon>
+            <!-- KPI Grid -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper indigo">
+                        <mat-icon>group</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Total Clientes</p>
+                        <h3 class="kpi-value">{{ total }}</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper emerald">
+                        <mat-icon>verified</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Clientes Activos</p>
+                        <h3 class="kpi-value">{{ getActiveCount() }}</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper rose">
+                        <mat-icon>block</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Inactivos / Bloqueados</p>
+                        <h3 class="kpi-value">{{ getInactiveCount() }}</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper amber">
+                        <mat-icon>bar_chart</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Crecimiento Mensual</p>
+                        <h3 class="kpi-value">+12%</h3>
+                    </div>
+                </div>
             </div>
-            <div class="kpi-content">
-                <p class="kpi-label">Total Clientes</p>
-                <h3 class="kpi-value">{{ total }}</h3>
+
+            <!-- Filters Bar -->
+            <section class="filters-bar">
+                <div class="search-input-wrapper">
+                    <mat-icon>search</mat-icon>
+                    <input type="text" placeholder="Buscar por nombre, RUT, razón social o email..."
+                        [(ngModel)]="searchTerm" (input)="onSearch()" />
+                </div>
+                <!-- Future: Status Filter dropdown -->
+            </section>
+
+            <!-- Loading State -->
+            <div *ngIf="loading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Cargando directorio...</p>
             </div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-icon-wrapper emerald">
-                <mat-icon>verified</mat-icon>
-            </div>
-            <div class="kpi-content">
-                <p class="kpi-label">Clientes Activos</p>
-                <h3 class="kpi-value">{{ getActiveCount() }}</h3>
-            </div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-icon-wrapper rose">
-                <mat-icon>block</mat-icon>
-            </div>
-            <div class="kpi-content">
-                <p class="kpi-label">Inactivos / Bloqueados</p>
-                <h3 class="kpi-value">{{ getInactiveCount() }}</h3>
-            </div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-icon-wrapper amber">
-                <mat-icon>bar_chart</mat-icon>
-            </div>
-            <div class="kpi-content">
-                <p class="kpi-label">Crecimiento Mensual</p>
-                <h3 class="kpi-value">+12%</h3>
-            </div>
+
+            <!-- Data Table -->
+            <section class="table-card" *ngIf="!loading">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RUT</th>
+                                <th>Cliente / Razón Social</th>
+                                <th>Contacto Principal</th>
+                                <th>Creado por</th>
+                                <th>Fecha Reg.</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let client of clients">
+                                <td class="font-mono text-xs">{{ client.rut | rutFormat }}</td>
+                                <td>
+                                    <div class="client-info">
+                                        <span>{{ client.nombreFantasia }}</span>
+                                        <div class="client-location">{{ client.razonSocial }} • {{ client.ciudad || 'Sin
+                                            ciudad'
+                                            }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="contact-info">
+                                        <span class="contact-name">{{ client.contactoNombre || '-' }}</span>
+                                        <span class="contact-email">{{ client.contactoEmail || '-' }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="user-badge" *ngIf="client.creadoPor; else noUser">
+                                        {{ client.creadoPor?.nombre }} {{ client.creadoPor?.apellido }}
+                                    </div>
+                                    <ng-template #noUser><span class="text-slate-400">-</span></ng-template>
+                                </td>
+                                <td>
+                                    <span class="date-text">{{ client.createdAt | date:'dd/MM/yyyy' }}</span>
+                                </td>
+                                <td>
+                                    <span class="status-pill" [ngClass]="client.estado">
+                                        {{ client.estado | titlecase }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <button class="btn-icon view" (click)="viewTransactions(client)"
+                                            title="Ver Transacciones">
+                                            <mat-icon>visibility</mat-icon>
+                                        </button>
+
+                                        <button class="btn-icon edit" (click)="viewProfile(client)" *ngIf="canEdit"
+                                            title="Editar Perfil">
+                                            <mat-icon>edit_note</mat-icon>
+                                        </button>
+
+                                        <button class="btn-icon email" (click)="contactClient(client)"
+                                            [disabled]="!client.contactoEmail && !client.email" title="Enviar Email">
+                                            <mat-icon>mail</mat-icon>
+                                        </button>
+
+                                        <button class="btn-icon status" (click)="toggleAccountStatus(client)"
+                                            *ngIf="canEdit"
+                                            [title]="client.estado === 'activo' ? 'Desactivar' : 'Activar'">
+                                            <mat-icon>{{ client.estado === 'activo' ? 'toggle_on' : 'toggle_off'
+                                                }}</mat-icon>
+                                        </button>
+
+                                        <button class="btn-icon delete" (click)="deleteClient(client)" *ngIf="canDelete"
+                                            title="Eliminar Cliente">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Empty State -->
+                            <tr *ngIf="clients.length === 0">
+                                <td colspan="7" class="empty-state">
+                                    <mat-icon
+                                        style="font-size: 48px; height: 48px; width: 48px; opacity: 0.5; margin-bottom: 10px;">folder_off</mat-icon>
+                                    <p>No se encontraron clientes con los criterios de búsqueda.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" *ngIf="total > limit">
+                    <span class="text-xs text-slate-500 mr-auto">Mostrando {{ clients.length }} de {{ total }}
+                        registros</span>
+                    <button class="page-btn" [disabled]="page === 1" (click)="changePage(page - 1)">Anterior</button>
+                    <span class="text-sm font-bold">Página {{ page }} de {{ totalPages }}</span>
+                    <button class="page-btn" [disabled]="page === totalPages"
+                        (click)="changePage(page + 1)">Siguiente</button>
+                </div>
+            </section>
         </div>
     </div>
-
-    <!-- Filters Bar -->
-    <section class="filters-bar">
-        <div class="search-input-wrapper">
-            <mat-icon>search</mat-icon>
-            <input type="text" placeholder="Buscar por nombre, RUT, razón social o email..." [(ngModel)]="searchTerm"
-                (input)="onSearch()" />
-        </div>
-        <!-- Future: Status Filter dropdown -->
-    </section>
-
-    <!-- Loading State -->
-    <div *ngIf="loading" class="loading-state">
-        <div class="spinner"></div>
-        <p>Cargando directorio...</p>
-    </div>
-
-    <!-- Data Table -->
-    <section class="table-card" *ngIf="!loading">
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th>RUT</th>
-                        <th>Cliente / Razón Social</th>
-                        <th>Contacto Principal</th>
-                        <th>Creado por</th>
-                        <th>Fecha Reg.</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let client of clients">
-                        <td class="font-mono text-xs">{{ client.rut | rutFormat }}</td>
-                        <td>
-                            <div class="client-info">
-                                <span>{{ client.nombreFantasia }}</span>
-                                <div class="client-location">{{ client.razonSocial }} • {{ client.ciudad || 'Sin ciudad'
-                                    }}</div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="contact-info">
-                                <span class="contact-name">{{ client.contactoNombre || '-' }}</span>
-                                <span class="contact-email">{{ client.contactoEmail || '-' }}</span>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="user-badge" *ngIf="client.creadoPor; else noUser">
-                                {{ client.creadoPor?.nombre }} {{ client.creadoPor?.apellido }}
-                            </div>
-                            <ng-template #noUser><span class="text-slate-400">-</span></ng-template>
-                        </td>
-                        <td>
-                            <span class="date-text">{{ client.createdAt | date:'dd/MM/yyyy' }}</span>
-                        </td>
-                        <td>
-                            <span class="status-pill" [ngClass]="client.estado">
-                                {{ client.estado | titlecase }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="actions-cell">
-                                <button class="btn-icon view" (click)="viewTransactions(client)"
-                                    title="Ver Transacciones">
-                                    <mat-icon>visibility</mat-icon>
-                                </button>
-
-                                <button class="btn-icon edit" (click)="viewProfile(client)" *ngIf="canEdit"
-                                    title="Editar Perfil">
-                                    <mat-icon>edit_note</mat-icon>
-                                </button>
-
-                                <button class="btn-icon email" (click)="contactClient(client)"
-                                    [disabled]="!client.contactoEmail && !client.email" title="Enviar Email">
-                                    <mat-icon>mail</mat-icon>
-                                </button>
-
-                                <button class="btn-icon status" (click)="toggleAccountStatus(client)" *ngIf="canEdit"
-                                    [title]="client.estado === 'activo' ? 'Desactivar' : 'Activar'">
-                                    <mat-icon>{{ client.estado === 'activo' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-                                </button>
-
-                                <button class="btn-icon delete" (click)="deleteClient(client)" *ngIf="canDelete"
-                                    title="Eliminar Cliente">
-                                    <mat-icon>delete</mat-icon>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- Empty State -->
-                    <tr *ngIf="clients.length === 0">
-                        <td colspan="7" class="empty-state">
-                            <mat-icon
-                                style="font-size: 48px; height: 48px; width: 48px; opacity: 0.5; margin-bottom: 10px;">folder_off</mat-icon>
-                            <p>No se encontraron clientes con los criterios de búsqueda.</p>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="pagination" *ngIf="total > limit">
-            <span class="text-xs text-slate-500 mr-auto">Mostrando {{ clients.length }} de {{ total }} registros</span>
-            <button class="page-btn" [disabled]="page === 1" (click)="changePage(page - 1)">Anterior</button>
-            <span class="text-sm font-bold">Página {{ page }} de {{ totalPages }}</span>
-            <button class="page-btn" [disabled]="page === totalPages" (click)="changePage(page + 1)">Siguiente</button>
-        </div>
-    </section>
 </div>

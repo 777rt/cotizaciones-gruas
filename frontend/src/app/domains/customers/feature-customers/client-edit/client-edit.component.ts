@@ -6,10 +6,12 @@ import { AuthService } from '@app/domains/auth/data-access/auth.service';
 import { ClientFormComponent } from '@app/domains/customers/ui-customers/client-form/client-form.component';
 import { ClientsService, CreateClientRequest } from '@app/domains/customers/data-access/clients.service';
 
+import { SidebarComponent } from '@app/shared/ui-common/sidebar/sidebar.component';
+
 @Component({
     selector: 'app-client-edit',
     standalone: true,
-    imports: [CommonModule, ClientFormComponent, RouterModule, MatIconModule],
+    imports: [CommonModule, ClientFormComponent, RouterModule, MatIconModule, SidebarComponent],
     templateUrl: './client-edit.component.html',
     styleUrls: ['./client-edit.component.css']
 })
@@ -21,6 +23,7 @@ export class ClientEditComponent implements OnInit {
     errorMsg = '';
 
     // Sidebar properties
+    sidebarOpen = false;
     userName = '';
     userRole = '';
 
@@ -44,6 +47,10 @@ export class ClientEditComponent implements OnInit {
         }
     }
 
+    toggleSidebar() {
+        this.sidebarOpen = !this.sidebarOpen;
+    }
+
     logout() {
         this.authService.logout();
         this.router.navigate(['/login']);
@@ -62,7 +69,7 @@ export class ClientEditComponent implements OnInit {
             error: (err: any) => {
                 this.errorMsg = 'Error al cargar el cliente o no tienes permisos.';
                 this.loadingData = false;
-                setTimeout(() => this.router.navigate(['/clientes']), 2000);
+                setTimeout(() => this.router.navigate(['/admin/clientes']), 2000);
             }
         });
     }
@@ -74,7 +81,7 @@ export class ClientEditComponent implements OnInit {
         this.clientsService.updateClient(this.clientId, data).subscribe({
             next: () => {
                 this.saving = false;
-                this.router.navigate(['/clientes']);
+                this.router.navigate(['/admin/clientes']);
             },
             error: (err: any) => {
                 this.saving = false;

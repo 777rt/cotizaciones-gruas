@@ -12,6 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSortModule } from '@angular/material/sort';
 import { RutFormatPipe } from '@app/shared/util-common/rut-format.pipe';
 import { AuthService } from '@app/domains/auth/data-access/auth.service';
+import { SidebarComponent } from '@app/shared/ui-common/sidebar/sidebar.component';
 
 @Component({
     selector: 'app-client-list',
@@ -27,7 +28,8 @@ import { AuthService } from '@app/domains/auth/data-access/auth.service';
         MatInputModule,
         MatSortModule,
         MatPaginatorModule,
-        MatMenuModule
+        MatMenuModule,
+        SidebarComponent
     ],
     templateUrl: './client-list.component.html',
     styleUrls: ['./client-list.component.css']
@@ -172,7 +174,7 @@ export class ClientListComponent implements OnInit {
 
 
     viewProfile(client: Client) {
-        this.router.navigate(['/clientes/editar', client.id]);
+        this.router.navigate(['/admin/clientes/editar', client.id]);
     }
 
     contactClient(client: Client) {

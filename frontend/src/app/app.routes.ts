@@ -54,13 +54,13 @@ export const routes: Routes = [
         data: { roles: ['administrador', 'comercial'] }
     },
     {
-        path: 'clientes/crear',
+        path: 'admin/clientes/crear',
         loadComponent: () => import('./domains/customers/feature-customers/client-create/client-create.component').then(m => m.ClientCreateComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'comercial'] }
     },
     {
-        path: 'clientes/editar/:id',
+        path: 'admin/clientes/editar/:id',
         loadComponent: () => import('./domains/customers/feature-customers/client-edit/client-edit.component').then(m => m.ClientEditComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'comercial'] }
@@ -78,13 +78,13 @@ export const routes: Routes = [
         data: { roles: ['administrador', 'comercial', 'tecnico'] }
     },
     {
-        path: 'equipos/crear',
+        path: 'admin/equipos/crear',
         loadComponent: () => import('./domains/equipos/feature-equipos/equipo-form/equipo-form.component').then(m => m.EquipoFormComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'comercial'] }
     },
     {
-        path: 'equipos/editar/:id',
+        path: 'admin/equipos/editar/:id',
         loadComponent: () => import('./domains/equipos/feature-equipos/equipo-form/equipo-form.component').then(m => m.EquipoFormComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'comercial'] }
