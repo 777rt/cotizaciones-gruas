@@ -42,4 +42,16 @@ export class ComisionesDashboardComponent implements OnInit {
                 this.simResult = res.comision_estimada;
             });
     }
+    viewDetail(com: any): void {
+        alert(
+            `Detalle de Comisión\n` +
+            `-------------------\n` +
+            `Cotización: ${com.cotizacion?.codigo || 'N/A'}\n` +
+            `Proyecto: ${com.cuenta?.nombreProyecto || 'N/A'}\n` +
+            `Tipo: ${com.tipo_operacion}\n` +
+            `Monto Base: $${com.monto_base}\n` +
+            `Comisión: $${com.monto_comision} (${com.porcentaje_comision}%)\n` +
+            `Estado: ${com.estado_pago}`
+        );
+    }
 }

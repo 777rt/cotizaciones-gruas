@@ -1,6 +1,6 @@
 <section class="comercial-layout">
 
-    <!-- SIDEBAR INTEGRADO (Diseño Profesional) -->
+    <!-- SIDEBAR INTEGRADO -->
     <aside class="sidebar-menu" [class.open]="sidebarOpen">
         <div class="sidebar-header">
             <h2><mat-icon>precision_manufacturing</mat-icon> Área Comercial</h2>
@@ -40,106 +40,66 @@
 
     <!-- Main Content Wrapper -->
     <div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen">
-        <!-- Header -->
+        <!-- Header (Minimalist) -->
         <header class="comercial-header">
             <div class="header-left">
                 <button class="menu-toggle-btn" (click)="toggleSidebar()">
                     <span class="icon">☰</span>
                 </button>
-                <h1>Dashboard - Panel de Control</h1>
+                <!-- Title Removed to save space -->
             </div>
-            <div class="header-actions">
-                <div class="notifications-wrapper" style="position: relative;">
-                    <button class="btn-icon" title="Notificaciones" (click)="toggleNotifications()">
-                        <mat-icon>notifications</mat-icon>
-                        <span class="notification-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
-                    </button>
-
-                    <!-- Dropdown de Notificaciones -->
-                    <div class="notifications-dropdown" *ngIf="showNotifications">
-                        <div class="dropdown-header">
-                            <h3>Notificaciones</h3>
-                            <button class="mark-all-btn" (click)="markAllRead()" *ngIf="unreadCount > 0">
-                                Marcar todas leídas
-                            </button>
-                        </div>
-                        <div class="dropdown-body">
-                            <div *ngIf="notifications.length === 0" class="empty-state">
-                                <mat-icon>notifications_off</mat-icon>
-                                <p>No tienes notificaciones</p>
-                            </div>
-
-                            <div *ngFor="let notif of notifications" class="notification-item"
-                                [class.unread]="!notif.read" (click)="markAsRead(notif.id)">
-                                <div class="notif-icon" [ngClass]="notif.type">
-                                    <mat-icon *ngIf="notif.type === 'success'">check_circle</mat-icon>
-                                    <mat-icon *ngIf="notif.type === 'warning'">warning</mat-icon>
-                                    <mat-icon *ngIf="notif.type === 'error'">error</mat-icon>
-                                    <mat-icon *ngIf="notif.type === 'info'">info</mat-icon>
-                                </div>
-                                <div class="notif-content">
-                                    <span class="notif-title">{{ notif.title }}</span>
-                                    <p class="notif-message">{{ notif.message }}</p>
-                                    <span class="notif-time">{{ notif.time }}</span>
-                                </div>
-                                <div class="notif-actions" *ngIf="!notif.read">
-                                    <span class="unread-dot"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Botón de Chat / Ayuda -->
-                <div class="chat-wrapper" style="position: relative;">
-                    <button class="btn-icon" title="Asistente Virtual" (click)="toggleChat()" [class.active]="showChat">
-                        <mat-icon>support_agent</mat-icon>
-                    </button>
-
-                    <!-- Widget de Chat -->
-                    <div class="chat-widget" *ngIf="showChat">
-                        <div class="chat-header">
-                            <div class="chat-title">
-                                <mat-icon>smart_toy</mat-icon>
-                                <span>Asistente Comercial</span>
-                            </div>
-                            <button class="close-chat" (click)="toggleChat()"><mat-icon>close</mat-icon></button>
-                        </div>
-
-                        <div class="chat-messages" #chatContainer>
-                            <div *ngFor="let msg of chatMessages" class="message" [ngClass]="msg.from">
-                                <div class="msg-bubble">
-                                    {{ msg.text }}
-                                </div>
-                                <button *ngIf="msg.action" class="chat-action-btn"
-                                    (click)="navigateFromChat(msg.action.route)">
-                                    {{ msg.action.label }} <mat-icon>arrow_forward</mat-icon>
-                                </button>
-                                <span class="msg-time">{{ msg.time }}</span>
-                            </div>
-
-                            <!-- Indicador de "Escribiendo..." -->
-                            <div class="message bot" *ngIf="isTyping">
-                                <div class="msg-bubble typing-indicator">
-                                    <span></span><span></span><span></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="chat-input-area">
-                            <input #chatInput type="text" placeholder="Escribe tu pregunta..."
-                                (keyup.enter)="sendMessage(chatInput.value); chatInput.value = ''">
-                            <button (click)="sendMessage(chatInput.value); chatInput.value = ''">
-                                <mat-icon>send</mat-icon>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Notifications Removed -->
         </header>
 
         <!-- Dashboard Content -->
         <div class="dashboard-content">
             <router-outlet></router-outlet>
+        </div>
+    </div>
+
+    <!-- Chatbot Floating Overlay -->
+    <div class="chatbot-overlay">
+        <!-- Toggle Button (Floating) -->
+        <button class="chat-fab" (click)="toggleChat()" [class.active]="showChat">
+            <mat-icon *ngIf="!showChat">support_agent</mat-icon>
+            <mat-icon *ngIf="showChat">close</mat-icon>
+        </button>
+
+        <!-- Widget de Chat -->
+        <div class="chat-widget" *ngIf="showChat">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <mat-icon>smart_toy</mat-icon>
+                    <span>Asistente Comercial</span>
+                </div>
+                <button class="close-chat" (click)="toggleChat()"><mat-icon>close</mat-icon></button>
+            </div>
+
+            <div class="chat-messages" #chatContainer>
+                <div *ngFor="let msg of chatMessages" class="message" [ngClass]="msg.from">
+                    <div class="msg-bubble">
+                        {{ msg.text }}
+                    </div>
+                    <button *ngIf="msg.action" class="chat-action-btn" (click)="navigateFromChat(msg.action.route)">
+                        {{ msg.action.label }} <mat-icon>arrow_forward</mat-icon>
+                    </button>
+                    <span class="msg-time">{{ msg.time }}</span>
+                </div>
+
+                <div class="message bot" *ngIf="isTyping">
+                    <div class="msg-bubble typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input #chatInput type="text" placeholder="Escribe tu pregunta..."
+                    (keyup.enter)="sendMessage(chatInput.value); chatInput.value = ''">
+                <button (click)="sendMessage(chatInput.value); chatInput.value = ''">
+                    <mat-icon>send</mat-icon>
+                </button>
+            </div>
         </div>
     </div>
 

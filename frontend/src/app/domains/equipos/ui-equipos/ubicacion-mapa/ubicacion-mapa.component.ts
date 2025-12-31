@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitte
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import * as L from 'leaflet';
+import { environment } from '@env/environment';
 import { EquipoUbicacion, TipoUbicacion } from '../../data-access/equipos.service';
 
 @Component({
@@ -52,21 +53,29 @@ export class UbicacionMapaComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   private initializeIcons(): void {
-    // Definir iconos personalizados
+    // Definir iconos personalizados con estilo moderno
     this.iconPatio = L.divIcon({
       className: 'custom-marker-patio',
-      html: '<div style="background-color: #f59e0b; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-family: sans-serif;">P</div>',
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
-      popupAnchor: [0, -15]
+      html: `
+        <div style="background: #4f46e5; width: 34px; height: 34px; border-radius: 12px; border: 2.5px solid white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4); display: flex; align-items: center; justify-content: center; color: white; transform: rotate(45deg); overflow: hidden;">
+          <div style="transform: rotate(-45deg); font-family: 'Inter', sans-serif; font-weight: 800; font-size: 14px;">P</div>
+        </div>
+      `,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+      popupAnchor: [0, -17]
     });
 
     this.iconObra = L.divIcon({
       className: 'custom-marker-obra',
-      html: '<div style="background-color: #10b981; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-family: sans-serif;">O</div>',
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
-      popupAnchor: [0, -15]
+      html: `
+        <div style="background: #10b981; width: 34px; height: 34px; border-radius: 12px; border: 2.5px solid white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); display: flex; align-items: center; justify-content: center; color: white; transform: rotate(45deg); overflow: hidden;">
+          <div style="transform: rotate(-45deg); font-family: 'Inter', sans-serif; font-weight: 800; font-size: 14px;">O</div>
+        </div>
+      `,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+      popupAnchor: [0, -17]
     });
   }
 
@@ -224,28 +233,41 @@ export class UbicacionMapaComponent implements OnInit, AfterViewInit, OnDestroy 
 
 
   private searchAddress(query: string, resultsDiv: HTMLElement): void {
-    // Usar el endpoint del backend como proxy para evitar problemas de CORS
-    const url = `http://localhost:3000/api/v1/geocoding/search?q=${encodeURIComponent(query)}`;
+    // Usar la URL base del entorno para consistencia
+    const url = `${environment.apiUrl}/geocoding/search?q=${encodeURIComponent(query)}`;
+
+    resultsDiv.innerHTML = '<div style="padding: 10px; color: #64748b; font-size: 12px;"><mat-icon style="font-size: 14px; vertical-align: middle; margin-right: 5px;">sync</mat-icon> Buscando...</div>';
+    resultsDiv.style.display = 'block';
 
     fetch(url)
-      .then(response => response.json())
+      .then(response => {
+        if (!response.ok) throw new Error('Error en la búsqueda');
+        return response.json();
+      })
       .then((data: any[]) => {
         resultsDiv.innerHTML = '';
         if (data.length === 0) {
-          resultsDiv.innerHTML = '<div style="padding: 10px; color: #666;">No se encontraron resultados</div>';
-          resultsDiv.style.display = 'block';
+          resultsDiv.innerHTML = '<div style="padding: 10px; color: #64748b; font-size: 12px;">No se encontraron resultados en Chile</div>';
           return;
         }
 
         data.forEach(result => {
           const item = document.createElement('div');
-          item.style.padding = '8px 10px';
-          item.style.cursor = 'pointer';
-          item.style.borderBottom = '1px solid #eee';
-          item.textContent = result.display_name;
+          item.className = 'patio-item'; // Reutilizamos estilo de items
+          item.style.padding = '10px 14px';
+          item.style.borderBottom = '1px solid #f1f5f9';
+          item.style.display = 'flex';
+          item.style.alignItems = 'flex-start';
+          item.style.gap = '8px';
 
-          item.addEventListener('mouseenter', () => item.style.backgroundColor = '#f0f0f0');
-          item.addEventListener('mouseleave', () => item.style.backgroundColor = 'white');
+          // Icono según tipo de resultado si fuera posible, o uno genérico
+          item.innerHTML = `
+            <span class="material-icons" style="font-size: 16px; color: #94a3b8; margin-top: 2px;">place</span>
+            <div style="display: flex; flex-direction: column; overflow: hidden;">
+                <span style="font-size: 13px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${result.display_name.split(',')[0]}</span>
+                <span style="font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${result.display_name.split(',').slice(1).join(',').trim()}</span>
+            </div>
+          `;
 
           item.addEventListener('click', () => {
             const lat = parseFloat(result.lat);
@@ -270,7 +292,10 @@ export class UbicacionMapaComponent implements OnInit, AfterViewInit, OnDestroy 
 
           resultsDiv.appendChild(item);
         });
-        resultsDiv.style.display = 'block';
+      })
+      .catch(err => {
+        console.error('Geocoding error:', err);
+        resultsDiv.innerHTML = '<div style="padding: 10px; color: #ef4444; font-size: 11px;">Error al conectar con el servicio</div>';
       });
   }
 
@@ -313,40 +338,45 @@ export class UbicacionMapaComponent implements OnInit, AfterViewInit, OnDestroy 
     const obraId = ubicacion.obraId;
 
     container.innerHTML = `
-      <div class="popup-header">
-        <h3>${equipo?.nombre || 'Equipo #' + ubicacion.equipoId}</h3>
-        <span class="tipo-badge">${tipoLabel}</span>
+      <div class="popup-header" style="background: #1e1b4b; padding: 16px; color: white; border-radius: 12px 12px 0 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <h3 style="margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.025em;">${equipo?.nombre || 'Equipo #' + ubicacion.equipoId}</h3>
+          <span class="tipo-badge" style="background: ${ubicacion.tipoUbicacion === TipoUbicacion.PATIO ? '#4f46e5' : '#10b981'}; padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.2);">${tipoLabel}</span>
+        </div>
+        <div style="font-size: 12px; opacity: 0.8; font-weight: 500;">${equipo?.marca || 'Sin Marca'} • ${equipo?.modelo || 'Sin Modelo'}</div>
       </div>
-      <div class="popup-body">
-        <div class="popup-info">
-          <div class="info-row">
-            <span class="icon">🏗️</span>
-            <span><strong>Tipo:</strong> ${equipo?.tipo || 'N/A'}</span>
-          </div>
-          ${obraId ? `
-            <div class="info-row">
-              <span class="icon">🏢</span>
-              <span><strong>Obra:</strong> ${nombreObra}</span>
+      <div class="popup-body" style="padding: 20px; background: white; border-radius: 0 0 12px 12px;">
+        <div class="popup-info" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px;">
+          <div class="info-row" style="display: flex; align-items: center; gap: 12px;">
+            <span class="material-icons" style="font-size: 18px; color: #2563eb;">settings_suggest</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Tipo de Unidad</span>
+              <span style="font-size: 13px; color: #1e293b; font-weight: 600;">${equipo?.tipo || 'N/A'}</span>
             </div>
-          ` : `
-            <div class="info-row">
-              <span class="icon">🏭</span>
-              <span><strong>Lugar:</strong> ${nombreObra}</span>
+          </div>
+          <div class="info-row" style="display: flex; align-items: center; gap: 12px;">
+            <span class="material-icons" style="font-size: 18px; color: #2563eb;">${obraId ? 'business' : 'warehouse'}</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">${obraId ? 'Obra Destino' : 'Ubicación'}</span>
+              <span style="font-size: 13px; color: #1e293b; font-weight: 600;">${nombreObra}</span>
             </div>
-          `}
-          <div class="info-row">
-            <span class="icon">📍</span>
-            <span><strong>Dirección:</strong></span>
           </div>
-          <div class="info-row direccion-completa">
-            <span>${direccion}</span>
+          <div class="info-row" style="display: flex; align-items: center; gap: 12px;">
+            <span class="material-icons" style="font-size: 18px; color: #2563eb;">place</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Dirección Georeferenciada</span>
+              <span style="font-size: 13px; color: #1e293b; font-weight: 600; line-height: 1.4;">${direccion}</span>
+            </div>
           </div>
-          <div class="info-row">
-            <span class="icon">📅</span>
-            <span><strong>Inicio:</strong> ${new Date(ubicacion.fechaInicio).toLocaleDateString('es-CL')}</span>
+          <div class="info-row" style="display: flex; align-items: center; gap: 12px;">
+            <span class="material-icons" style="font-size: 18px; color: #2563eb;">calendar_today</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Activo Desde</span>
+              <span style="font-size: 13px; color: #1e293b; font-weight: 600;">${new Date(ubicacion.fechaInicio).toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+            </div>
           </div>
         </div>
-        <div class="popup-actions">
+        <div class="popup-actions" style="display: flex; flex-direction: column; gap: 8px;">
           <!-- Botones inyectados dinámicamente -->
         </div>
       </div>

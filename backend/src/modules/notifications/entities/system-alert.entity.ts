@@ -12,6 +12,8 @@ export enum TriggerSource {
     SYSTEM = 'system',
     TRANSACTION = 'transaction',
     LOGIN = 'login',
+    ANALYTICS = 'analytics',
+    IOT = 'iot',
 }
 
 @Entity('system_alerts')

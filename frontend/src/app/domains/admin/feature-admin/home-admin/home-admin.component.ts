@@ -6,10 +6,12 @@ import { AdminDashboardService, DashboardData } from '../services/admin-dashboar
 import { MatIconModule } from '@angular/material/icon';
 import { SidebarComponent } from '../../../shared/ui-common/sidebar/sidebar.component';
 
+import { NgChartsModule } from 'ng2-charts';
+
 @Component({
   selector: 'app-home-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatIconModule, SidebarComponent],
+  imports: [CommonModule, RouterModule, MatIconModule, SidebarComponent, NgChartsModule],
   templateUrl: './home-admin.component.html',
   styleUrls: ['./home-admin.component.css']
 })
@@ -29,6 +31,15 @@ export class HomeAdminComponent implements OnInit {
     private cd: ChangeDetectorRef
   ) { }
 
+  // Chart Data
+  public funnelChartData: any;
+  public fleetChartData: any;
+  public chartOptions: any = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { size: 12, weight: 600 } } } }
+  };
+
   ngOnInit(): void {
     this.user = this.authService.currentUserValue;
     if (this.user) {
@@ -42,12 +53,53 @@ export class HomeAdminComponent implements OnInit {
     this.dashboardService.getDashboardData().subscribe({
       next: (data: DashboardData) => {
         this.data = data;
+        this.prepareCharts();
         this.cd.detectChanges();
       },
       error: (error: any) => {
         console.error('Error loading dashboard data:', error);
       }
     });
+  }
+
+  prepareCharts(): void {
+    if (!this.data?.executiveKPIs) return;
+
+    const comm = this.data.executiveKPIs.commercial;
+    const inv = this.data.executiveKPIs.inventory;
+
+    // Sales Funnel (Status Distribution)
+    this.funnelChartData = {
+      labels: ['Borrador', 'Evaluación', 'Generada', 'Aprobada'],
+      datasets: [{
+        label: 'Cotizaciones',
+        data: [
+          comm.conversionFunnel.borrador || 0,
+          comm.conversionFunnel.enEvaluacion || 0,
+          comm.conversionFunnel.generada || 0,
+          comm.conversionFunnel.aprobada || 0
+        ],
+        backgroundColor: ['#e2e8f0', '#94a3b8', '#3b82f6', '#10b981'],
+        borderWidth: 0,
+        borderRadius: 8
+      }]
+    };
+
+    // Fleet Health
+    this.fleetChartData = {
+      labels: ['Operativas', 'Mantención', 'Fuera Servicio'],
+      datasets: [{
+        data: [
+          inv.disponibles || 0,
+          inv.enMantenimiento || 0,
+          inv.fueraServicio || 0
+        ],
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+        hoverBackgroundColor: ['#059669', '#d97706', '#dc2626'],
+        borderWidth: 0,
+        cutout: '75%'
+      }]
+    };
   }
 
   toggleSidebar(): void {
@@ -73,19 +125,6 @@ export class HomeAdminComponent implements OnInit {
       'other': 'info'
     };
     return iconMap[type] || 'info';
-  }
-
-  // Helper for chart widths (simple CSS charts)
-  getWorkflowBarWidth(count: number): string {
-    if (!this.data) return '0%';
-    const max = Math.max(...this.data.workflowChart.map(i => i.count));
-    return (max === 0 ? 0 : (count / max) * 100) + '%';
-  }
-
-  getStageTimeWidth(days: number): string {
-    if (!this.data) return '0%';
-    const max = Math.max(...this.data.stageTimeChart.map(i => i.days));
-    return (max === 0 ? 0 : (days / max) * 100) + '%';
   }
 
   logout(): void {

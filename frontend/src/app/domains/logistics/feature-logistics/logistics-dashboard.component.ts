@@ -8,6 +8,9 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatChipsModule } from '@angular/material/chips';
 import { LogisticsService, LogisticsKPIs as KPIResponse, Shipment, ATPResponse } from '@app/domains/logistics/data-access/logistics.service';
+import { SidebarComponent } from '../../shared/ui-common/sidebar/sidebar.component';
+import { Router } from '@angular/router';
+import { AuthService } from '../../auth/data-access/auth.service';
 
 @Component({
   selector: 'app-logistics-dashboard',
@@ -19,7 +22,8 @@ import { LogisticsService, LogisticsKPIs as KPIResponse, Shipment, ATPResponse }
     MatButtonModule,
     MatProgressBarModule,
     MatTabsModule,
-    MatChipsModule
+    MatChipsModule,
+    SidebarComponent
   ],
   templateUrl: './logistics-dashboard.component.html',
   styleUrls: ['./logistics-dashboard.component.css']
@@ -29,16 +33,45 @@ export class LogisticsDashboardComponent implements OnInit {
   shipments: Shipment[] = [];
   filter: string = 'all';
 
+  // Sidebar Logic
+  sidebarOpen = false;
+  isCommercial = false;
+
   // ATP State
   atpSku: string = 'GT-500-MASTIL';
   atpStrategy: 'push' | 'pull' = 'pull';
   atpResult: ATPResponse | null = null;
 
-  constructor(private logisticsService: LogisticsService) { }
+  constructor(
+    private logisticsService: LogisticsService,
+    private router: Router,
+    private authService: AuthService
+  ) { }
 
   ngOnInit() {
+    this.checkContext();
+    this.checkScreenSize();
     this.loadData();
     this.calculateATP(); // Initial load
+  }
+
+  checkContext() {
+    const url = this.router.url;
+    const user = this.authService.currentUserValue;
+    if (url.includes('/comercial') || (user && (user.rol === 'comercial' || user.rol === 'vendedor'))) {
+      this.isCommercial = true;
+      this.sidebarOpen = false;
+    }
+  }
+
+  checkScreenSize() {
+    if (!this.isCommercial && window.innerWidth >= 1024) {
+      this.sidebarOpen = true;
+    }
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen = !this.sidebarOpen;
   }
 
   loadData() {

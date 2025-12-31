@@ -8,6 +8,8 @@ import { UpdateConfigDto } from './dto/update-config.dto';
 import { EquipoMantenimiento, EstadoMantenimiento } from '../equipos/entities/equipo-mantenimiento.entity';
 import { User } from '../users/user.entity';
 import { EmailService } from './email.service';
+import { AdvancedAnalyticsService } from '../analytics/advanced-analytics.service';
+import { Cron } from '@nestjs/schedule';
 
 @Injectable()
 export class NotificationsService {
@@ -21,6 +23,7 @@ export class NotificationsService {
         @InjectRepository(User)
         private userRepo: Repository<User>,
         private emailService: EmailService,
+        private analyticsService: AdvancedAnalyticsService,
     ) { }
 
     async createAlert(dto: CreateAlertDto): Promise<SystemAlert> {
@@ -123,6 +126,7 @@ export class NotificationsService {
         return this.configRepo.save(config);
     }
 
+    @Cron('0 */5 * * * *')
     async checkTriggers(): Promise<void> {
         try {
             console.log('[NOTIFICATIONS] Iniciando verificación de triggers...');
@@ -156,12 +160,47 @@ export class NotificationsService {
                 }
             }
 
+            // 2. Check Advanced Analytics KPIs (Utilization < 60%)
+            const kpis = await this.analyticsService.getExecutiveKPIs();
+            if (parseFloat(kpis.utilization.time) < 60) {
+                const title = 'Alerta de Utilización Crítica';
+                const exists = await this.alertsRepo.findOne({
+                    where: { title, isRead: false },
+                });
+
+                if (!exists) {
+                    await this.createAlert({
+                        type: AlertType.CRITICAL,
+                        title,
+                        message: `La utilización de flota actual es de ${kpis.utilization.time}%, cayendo por debajo del umbral mínimo del 60%.`,
+                        triggerSource: TriggerSource.ANALYTICS,
+                    });
+                }
+            }
+
+            // 3. Check IoT Wind Speed (> 64 km/h - Norma Chilena NCh2431)
+            const telemetry = await this.analyticsService.getTelemetryData();
+            for (const t of telemetry) {
+                if (parseFloat(t.windSpeed) > 64) {
+                    const title = `Alerta Técnica: Viento Excesivo en ${t.nombre}`;
+                    const exists = await this.alertsRepo.findOne({
+                        where: { title, isRead: false },
+                    });
+
+                    if (!exists) {
+                        await this.createAlert({
+                            type: AlertType.CRITICAL,
+                            title,
+                            message: `El equipo ${t.nombre} reporta vientos de ${t.windSpeed} km/h, superando el límite de seguridad de 64 km/h (NCh2431).`,
+                            triggerSource: TriggerSource.IOT,
+                        });
+                    }
+                }
+            }
+
             console.log('[NOTIFICATIONS] Verificación de triggers completada');
-            // 2. Mock Security Trigger (Randomly trigger for demo if requested, else skip)
-            // 3. Mock Transaction Volume (Skip for now)
         } catch (error) {
             console.error('[NOTIFICATIONS] Error en checkTriggers:', error);
-            // No lanzar el error para evitar 500, solo registrarlo
         }
     }
 }

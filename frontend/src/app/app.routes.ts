@@ -30,6 +30,12 @@ export const routes: Routes = [
         data: { roles: ['administrador'] }
     },
     {
+        path: 'admin/reportes',
+        loadComponent: () => import('./domains/admin/feature-admin/reportes/reportes.component').then(m => m.ReportesComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador'] }
+    },
+    {
         path: 'admin/usuarios',
         loadComponent: () => import('./domains/iam/feature-users/users-list/users-list.component').then(m => m.UsersListComponent),
         canActivate: [AuthGuard],
@@ -68,6 +74,12 @@ export const routes: Routes = [
     {
         path: 'admin/equipos',
         loadComponent: () => import('./domains/equipos/feature-equipos/equipo-list/equipo-list.component').then(m => m.EquipoListComponent),
+        canActivate: [AuthGuard],
+        data: { roles: ['administrador', 'operaciones'] }
+    },
+    {
+        path: 'admin/disponibilidad',
+        loadComponent: () => import('./domains/admin/feature-admin/disponibilidad-admin/disponibilidad-admin.component').then(m => m.DisponibilidadAdminComponent),
         canActivate: [AuthGuard],
         data: { roles: ['administrador', 'operaciones'] }
     },
@@ -173,11 +185,11 @@ export const routes: Routes = [
             },
             {
                 path: 'cotizador/nueva',
-                loadComponent: () => import('./domains/cotizaciones/feature-cotizaciones/cotizador-cpq/cotizador-cpq.component').then(m => m.CotizadorCpqComponent)
+                loadComponent: () => import('./domains/cotizaciones/feature-cotizaciones/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent)
             },
             {
                 path: 'cotizador/editar/:id',
-                loadComponent: () => import('./domains/cotizaciones/feature-cotizaciones/cotizador-cpq/cotizador-cpq.component').then(m => m.CotizadorCpqComponent)
+                loadComponent: () => import('./domains/cotizaciones/feature-cotizaciones/cotizacion-form/cotizacion-form.component').then(m => m.CotizacionFormComponent)
             },
             {
                 path: 'calendario-flota',
@@ -186,6 +198,10 @@ export const routes: Routes = [
             {
                 path: 'inventario',
                 loadComponent: () => import('./domains/equipos/feature-equipos/equipo-list/equipo-list.component').then(m => m.EquipoListComponent)
+            },
+            {
+                path: 'geolocalizacion',
+                loadComponent: () => import('./domains/equipos/feature-equipos/disponibilidad/disponibilidad.component').then(m => m.DisponibilidadComponent)
             },
             {
                 path: 'logistica',

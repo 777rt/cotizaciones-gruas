@@ -20,7 +20,7 @@ import { CmsModule } from './modules/cms/cms.module';
 import { DamModule } from './modules/dam/dam.module';
 import { PricingModule } from './modules/pricing/pricing.module';
 import { B2bModule } from './modules/b2b/b2b.module';
-import { IntegrationsModule } from './modules/integrations/integrations.module';
+
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { GovernanceModule } from './modules/governance/governance.module';
 import { ChatbotModule } from './chatbot/chatbot.module';
@@ -75,7 +75,7 @@ import { RolesGuard } from './domains/auth/application/guards/roles.guard';
         DamModule,
         PricingModule,
         B2bModule,
-        IntegrationsModule,
+
         AnalyticsModule,
         GovernanceModule,
         ChatbotModule,

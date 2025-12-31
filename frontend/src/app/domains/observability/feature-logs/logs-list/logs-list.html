@@ -1,86 +1,206 @@
-﻿<section class="logs-page">
+﻿<div class="admin-layout">
+  <!-- Shared Sidebar -->
   <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
-  <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+  <div class="sidebar-overlay" [class.visible]="sidebarOpen" (click)="toggleSidebar()"></div>
 
-  <div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen">
-    <header class="page-header">
-      <button class="menu-toggle-btn" (click)="toggleSidebar()">
-        <mat-icon>menu</mat-icon>
-      </button>
-      
-      <div class="header-left">
-        <div class="header-title">
-          <mat-icon class="title-icon">list_alt</mat-icon>
-          <div class="title-text">
-            <h1>Logs del Sistema</h1>
-            <p class="subtitle">Registro completo de actividades y eventos del sistema</p>
-          </div>
+  <div class="main-content">
+    <!-- Premium Header -->
+    <header class="page-header-alt">
+      <div class="header-left-group">
+        <div class="header-icon-box">
+          <mat-icon>list_alt</mat-icon>
+        </div>
+        <div class="header-titles">
+          <h1>Logs del Sistema</h1>
+          <p>Registro completo de actividades, eventos y auditoría del sistema.</p>
         </div>
       </div>
-
-      <div class="header-right">
-        <div class="stat-card">
-          <mat-icon>description</mat-icon>
-          <div class="stat-info">
-            <span class="stat-value">{{ logs.length }}</span>
-            <span class="stat-label">Registros</span>
-          </div>
-        </div>
+      <div class="header-actions">
+        <button class="btn-refresh-alt" (click)="ngOnInit()">
+          <mat-icon>refresh</mat-icon>
+          <span>Actualizar</span>
+        </button>
       </div>
     </header>
 
-    <div class="content-container">
-      <div class="logs-card">
-        <div class="card-header">
-          <h2><mat-icon>history</mat-icon> Actividad Reciente</h2>
-          <div class="card-actions">
-            <button class="btn-refresh" (click)="ngOnInit()">
-              <mat-icon>refresh</mat-icon> Actualizar
-            </button>
+    <div class="content-body">
+      <!-- Stats Row (Image Style) -->
+      <div class="stats-row-alt">
+        <div class="stat-card-alt printable" [class.active]="currentFilter === 'info'" (click)="filterByStats('info')"
+          title="Filtrar solo actividad informativa">
+          <div class="stat-icon-square purple">
+            <mat-icon>info</mat-icon>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Actividad Info</span>
+            <span class="stat-value">{{ logStats.info }}</span>
           </div>
         </div>
-        
-        <div class="table-wrapper">
-          <table class="modern-table">
-            <thead>
-              <tr>
-                <th><mat-icon class="th-icon">schedule</mat-icon> Fecha/Hora</th>
-                <th><mat-icon class="th-icon">person</mat-icon> Usuario</th>
-                <th><mat-icon class="th-icon">flash_on</mat-icon> Acción</th>
-                <th><mat-icon class="th-icon">category</mat-icon> Módulo</th>
-                <th><mat-icon class="th-icon">info</mat-icon> Detalles</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let log of logs" class="table-row">
-                <td class="date-cell">
-                  <mat-icon class="cell-icon">event</mat-icon>
-                  {{ log.fecha | date:'dd/MM/yyyy HH:mm:ss' }}
-                </td>
-                <td class="user-cell">
-                  <div class="user-info">
-                    <div class="user-avatar">{{ (log.usuario?.nombre || 'S')[0] }}</div>
-                    <span>{{ log.usuario?.nombre || 'Sistema' }}</span>
-                  </div>
-                </td>
-                <td class="action-cell">
-                  <span class="action-badge">{{ log.accion }}</span>
-                </td>
-                <td class="module-cell">
-                  <span class="module-tag">{{ log.modulo || 'General' }}</span>
-                </td>
-                <td class="details-cell">{{ log.detalles || '-' }}</td>
-              </tr>
-              <tr *ngIf="logs.length === 0">
-                <td colspan="5" class="empty-state">
-                  <mat-icon class="empty-icon">inbox</mat-icon>
-                  <p>No se encontraron registros de actividad</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+
+        <div class="stat-card-alt printable" [class.active]="currentFilter === 'success'"
+          (click)="filterByStats('success')" title="Filtrar solo operaciones exitosas">
+          <div class="stat-icon-square green">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Operaciones OK</span>
+            <span class="stat-value">{{ logStats.success }}</span>
+          </div>
         </div>
+
+        <div class="stat-card-alt printable" [class.active]="currentFilter === 'errors'"
+          (click)="filterByStats('errors')" title="Filtrar solo fallos del sistema">
+          <div class="stat-icon-square red">
+            <mat-icon>gpp_maybe</mat-icon>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Fallos Sistema</span>
+            <span class="stat-value">{{ logStats.errors }}</span>
+          </div>
+        </div>
+
+        <div class="stat-card-alt printable" [class.active]="currentFilter === 'warnings'"
+          (click)="filterByStats('warnings')" title="Filtrar solo alertas de riesgo">
+          <div class="stat-icon-square orange">
+            <mat-icon>warning_amber</mat-icon>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Alertas de Riesgo</span>
+            <span class="stat-value">{{ logStats.warnings }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Container (Image Style) -->
+      <div class="search-container-alt">
+        <div class="search-input-wrapper">
+          <mat-icon>search</mat-icon>
+          <input type="text" [(ngModel)]="searchTerm" placeholder="Buscar por acción, usuario, módulo o detalles...">
+        </div>
+      </div>
+
+      <!-- Table Section -->
+      <div class="table-container-alt">
+        <table class="modern-table-alt">
+          <thead>
+            <tr>
+              <th>FECHA / HORA</th>
+              <th>USUARIO / ROL</th>
+              <th>ACCIÓN</th>
+              <th>MÓDULO</th>
+              <th>ESTADO</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of filteredLogs" class="row-hover">
+              <td class="date-cell">
+                <div class="main-text">{{ log.fecha | date:'dd/MM/yyyy' }}</div>
+                <div class="sub-text">{{ log.fecha | date:'HH:mm:ss' }}</div>
+              </td>
+              <td>
+                <div class="user-info-group">
+                  <div class="avatar-pill">{{ (log.usuario?.nombre || 'S')[0].toUpperCase() }}</div>
+                  <div class="user-text">
+                    <div class="main-text">{{ log.usuario?.nombre || 'Sistema' }}</div>
+                    <div class="sub-text">{{ log.usuario?.nombre_usuario || 'Admin' }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="action-pill-box">
+                  {{ log.accion }}
+                </div>
+              </td>
+              <td class="module-text">{{ log.modulo || 'General' }}</td>
+              <td>
+                <span class="status-pill-alt" [class.success]="log.exitoso" [class.danger]="!log.exitoso">
+                  {{ log.exitoso ? 'EXITOSO' : 'ERROR' }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <button class="action-btn-mini" title="Ver Detalles" (click)="viewDetails(log)">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Empty State -->
+            <tr *ngIf="filteredLogs.length === 0">
+              <td colspan="6" class="empty-state-row">
+                <mat-icon>history</mat-icon>
+                <p>No se encontraron registros que coincidan con la búsqueda.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
-</section>
+
+  <!-- Detailed Log Modal -->
+  <div class="modal-overlay" *ngIf="selectedLog" (click)="closeDetails()">
+    <div class="details-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <mat-icon>info_outline</mat-icon>
+          <h3>Detalle del Evento</h3>
+        </div>
+        <button class="btn-close" (click)="closeDetails()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-content">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Fecha y Hora:</span>
+            <span class="detail-value">{{ selectedLog.fecha | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Usuario:</span>
+            <div class="user-pill-small">
+              <div class="avatar-small">{{ (selectedLog.usuario?.nombre || 'S')[0].toUpperCase() }}</div>
+              <span>{{ selectedLog.usuario?.nombre || 'Sistema' }} ({{ selectedLog.usuario?.nombre_usuario || 'Admin'
+                }})</span>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Módulo:</span>
+            <span class="detail-value">{{ selectedLog.modulo || 'General' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Tipo de Acción:</span>
+            <span class="detail-value">{{ selectedLog.accion }}</span>
+          </div>
+
+          <div class="detail-item full-width">
+            <span class="detail-label">Detalles técnicos:</span>
+            <div class="details-pre">
+              {{ selectedLog.detalles || 'Sin detalles adicionales registrados' }}
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Estado:</span>
+            <span class="status-pill-alt" [class.success]="selectedLog.exitoso" [class.danger]="!selectedLog.exitoso">
+              {{ selectedLog.exitoso ? 'COMPLETADO CON ÉXITO' : 'FALLIDO / ERROR' }}
+            </span>
+          </div>
+
+          <div class="detail-item" *ngIf="selectedLog.mensajeError">
+            <span class="detail-label">Mensaje de Error:</span>
+            <span class="error-text">{{ selectedLog.mensajeError }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary-alt" (click)="closeDetails()">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>

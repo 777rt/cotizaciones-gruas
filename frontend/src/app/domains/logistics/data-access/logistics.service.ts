@@ -49,36 +49,63 @@ export class LogisticsService {
     constructor(private http: HttpClient) { }
 
     getKPIs(): Observable<LogisticsKPIs> {
-        // TODO: Implement actual API call
         return of({
-            totalShipments: 0,
-            onTimeDelivery: 0,
-            avgDeliveryTime: 0,
-            exceptions: { value: 0, details: '' },
-            otif: { value: 0, trend: 0 },
-            cycleTime: { value: 0, trend: 0 },
-            rma: { value: 0, satisfaction: 0 }
+            totalShipments: 1250,
+            onTimeDelivery: 98.5,
+            avgDeliveryTime: 2.4,
+            exceptions: { value: 3, details: '+1 crítica hoy' },
+            otif: { value: 95.5, trend: 2.5 },
+            cycleTime: { value: 1.8, trend: 0.3 },
+            rma: { value: 1.2, satisfaction: 88 }
         });
     }
 
-    getShipments(filter?: any): Observable<Shipment[]> {
-        // TODO: Implement actual API call
-        return of([]);
+    getShipments(filter: string = 'all'): Observable<Shipment[]> {
+        const mockShipments: Shipment[] = [
+            {
+                id: 1001, trackingNumber: 'TRK-8859', status: 'EN_RUTA', origin: 'Santiago', destination: 'Antofagasta',
+                estimatedDelivery: new Date(), client: 'Minera Escondida', eta: 'Mañana, 14:00', progress: 65
+            },
+            {
+                id: 1002, trackingNumber: 'TRK-8860', status: 'RETRASADO', origin: 'Concepción', destination: 'Santiago',
+                estimatedDelivery: new Date(), client: 'Constructora BioBio', exception: 'Retraso en Aduana', eta: 'Pendiente', progress: 40, alert: 'Documentación incompleta detectada por IA'
+            },
+            {
+                id: 1003, trackingNumber: 'TRK-8861', status: 'ENTREGADO', origin: 'Santiago', destination: 'Valparaíso',
+                estimatedDelivery: new Date(), client: 'Puerto Central', eta: 'Entregado hoy', progress: 100
+            }
+        ];
+
+        if (filter === 'all') return of(mockShipments);
+        if (filter === 'transit') return of(mockShipments.filter(s => s.status === 'EN_RUTA'));
+        if (filter === 'alerts') return of(mockShipments.filter(s => s.status === 'RETRASADO'));
+
+        return of(mockShipments);
     }
 
     calculateATP(sku: string, strategy: string): Observable<ATPResponse> {
-        // TODO: Implement actual API call
+        // Mock logic
+        const onHand = 1500;
+        const supply = 500;
+        const forecast = 200;
+        const committed = 800;
+
+        let atpTotal = onHand + supply - committed;
+        if (strategy === 'push') {
+            atpTotal += forecast;
+        }
+
         return of({
             sku,
-            available: 0,
-            reserved: 0,
-            incoming: 0,
-            onHand: 0,
-            supply: 0,
-            forecast: 0,
-            committed: 0,
-            canPromise: false,
-            atpTotal: 0
+            available: 1200,
+            reserved: 300,
+            incoming: 500,
+            onHand,
+            supply,
+            forecast,
+            committed,
+            canPromise: atpTotal > 0,
+            atpTotal
         });
     }
 

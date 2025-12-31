@@ -30,6 +30,10 @@ import {
     DevolverRevisionDto
 } from './dto';
 
+/**
+ * Controller for managing Quotations.
+ * Exposes endpoints for CRUD operations, state transitions, item management, and document generation.
+ */
 @Controller('cotizaciones')
 @UseGuards(JwtAuthGuard)
 export class CotizacionesController {
@@ -40,7 +44,7 @@ export class CotizacionesController {
     ) { }
 
     /**
-     * Crear nueva cotización
+     * Creates a new quotation.
      */
     @Post()
     async create(@Body() dto: CreateCotizacionDto, @Request() req) {
@@ -48,8 +52,8 @@ export class CotizacionesController {
     }
 
     /**
-     * Dashboard Stats (Financial & Status)
-     * IMPORTANTE: Debe ir ANTES de @Get(':id') para evitar que 'stats' sea interpretado como un ID
+     * Retrieves dashboard statistics (Financial & Status distribution).
+     * Must be defined before :id parameter route to avoid conflicts.
      */
     @Get('stats/dashboard')
     async getDashboardStats() {
@@ -57,7 +61,8 @@ export class CotizacionesController {
     }
 
     /**
-     * Obtener todas las cotizaciones
+     * Retrieves all quotations with optional filtering.
+     * @param filtros Query parameters for filtering (status, client, date range, etc.)
      */
     @Get()
     async findAll(@Query() filtros: any, @Request() req) {
@@ -69,22 +74,26 @@ export class CotizacionesController {
     }
 
     /**
-     * Obtener una cotización por ID
+     * Retrieves all versions of a specific quotation.
+     * @param id The ID of the current quotation to find related versions for.
      */
     @Get(':id/versiones')
     async getVersiones(@Param('id') id: string) {
-        // Primero obtenemos la cotización para saber su número
         const current = await this.cotizacionesService.findOne(+id);
         return this.cotizacionesService.getVersiones(current.numero);
     }
 
+    /**
+     * Retrieves a single quotation by ID.
+     * @param includeAll 'true' to include all related entities (history, versions, etc.)
+     */
     @Get(':id')
     async findOne(@Param('id', ParseIntPipe) id: number, @Query('includeAll') includeAll?: string) {
         return this.cotizacionesService.findOne(id, includeAll === 'true');
     }
 
     /**
-     * Actualizar cotización
+     * Updates an existing quotation.
      */
     @Put(':id')
     async update(
@@ -96,17 +105,17 @@ export class CotizacionesController {
     }
 
     /**
-     * Eliminar cotización
+     * Soft deletes a quotation.
      */
     @Delete(':id')
     async remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
         return this.cotizacionesService.remove(id, req.user.id);
     }
 
-    // ==================== ÍTEMS ====================
+    // ==================== ITEMS MANAGEMENT ====================
 
     /**
-     * Agregar ítem a cotización
+     * Adds an item to a quotation.
      */
     @Post(':id/items')
     async addItem(
@@ -119,7 +128,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Actualizar ítem
+     * Updates an existing item.
      */
     @Put('items/:itemId')
     async updateItem(
@@ -131,7 +140,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Eliminar ítem
+     * Removes an item from a quotation.
      */
     @Delete('items/:itemId')
     async removeItem(@Param('itemId', ParseIntPipe) itemId: number, @Request() req) {
@@ -139,7 +148,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Reordenar ítems
+     * Reorders items within a quotation.
      */
     @Post(':id/items/reordenar')
     async reordenarItems(
@@ -149,18 +158,19 @@ export class CotizacionesController {
         return this.itemsService.reordenar(id, itemsOrden);
     }
 
-    // ==================== ESTADOS ====================
+    // ==================== STATE MANAGEMENT ====================
 
     /**
-     * Change status endpoint for frontend integration
+     * Legacy endpoint for changing status (kept for frontend compatibility).
      */
-    @Get(':id/change-status-test') // Temporary GET for easier testing if needed, or use PATCH
-    @Post(':id/change-status') // Or explicit POST
+    @Post(':id/change-status')
     async changeStatusLegacy(@Param('id', ParseIntPipe) id: number, @Body('estado') estado: any, @Request() req) {
         return this.cotizacionesService.changeStatus(id, estado, req.user.id);
     }
 
-    @UseGuards(JwtAuthGuard)
+    /**
+     * Updates the status of a quotation via PATCH.
+     */
     @Patch(':id/estado')
     async updateStatus(
         @Param('id', ParseIntPipe) id: number,
@@ -171,7 +181,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Enviar a aprobación
+     * Submits the quotation for approval.
      */
     @Post(':id/enviar-aprobacion')
     async enviarAAprobacion(@Param('id', ParseIntPipe) id: number, @Request() req) {
@@ -180,7 +190,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Crear nueva versión de cotización (Versioning)
+     * Creates a new version (branch) of the quotation.
      */
     @Post(':id/version')
     async crearVersion(@Param('id', ParseIntPipe) id: number, @Request() req) {
@@ -188,7 +198,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Aprobar cotización
+     * Approves a quotation.
      */
     @Post(':id/aprobar')
     async aprobar(
@@ -201,7 +211,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Rechazar cotización
+     * Rejects a quotation.
      */
     @Post(':id/rechazar')
     async rechazar(
@@ -214,7 +224,7 @@ export class CotizacionesController {
     }
 
     /**
-     * Devolver para revisión
+     * Returns a quotation for revision.
      */
     @Post(':id/devolver-revision')
     async devolverRevision(
@@ -226,10 +236,11 @@ export class CotizacionesController {
         return { message: 'Cotización devuelta para revisión' };
     }
 
-    // ==================== COMENTARIOS ====================
+    // ==================== COMMENTS ====================
 
     /**
-     * Agregar comentario
+     * Adds a comment to a quotation.
+     * @todo Implement comment service integration.
      */
     @Post(':id/comentarios')
     async addComentario(
@@ -237,41 +248,40 @@ export class CotizacionesController {
         @Body() dto: CreateComentarioDto,
         @Request() req
     ) {
-        // TODO: Implementar servicio de comentarios
         return { message: 'Comentario agregado' };
     }
 
-    // ==================== DOCUMENTOS ====================
+    // ==================== DOCUMENTS ====================
 
     /**
-     * Generar PDF
+     * Generates a PDF document for the quotation.
+     * @todo Implement document service.
      */
     @Post(':id/generar-pdf')
     async generarPdf(@Param('id', ParseIntPipe) id: number, @Request() req) {
-        // TODO: Implementar servicio de documentos
         return { message: 'PDF generado' };
     }
 
     /**
-     * Generar Excel
+     * Generates an Excel document for the quotation.
+     * @todo Implement document service.
      */
     @Post(':id/generar-excel')
     async generarExcel(@Param('id', ParseIntPipe) id: number, @Request() req) {
-        // TODO: Implementar servicio de documentos
         return { message: 'Excel generado' };
     }
 
     /**
-     * Compartir cotización
+     * Generates a shareable link for the quotation.
+     * @todo Implement sharing service.
      */
     @Post(':id/compartir')
     async compartir(@Param('id', ParseIntPipe) id: number, @Request() req) {
-        // TODO: Implementar servicio de compartir
         return { message: 'Enlace generado' };
     }
 
     /**
-     * Subir archivo adjunto
+     * Uploads an attachment to the quotation.
      */
     @Post(':id/archivos')
     @UseInterceptors(FileInterceptor('file'))

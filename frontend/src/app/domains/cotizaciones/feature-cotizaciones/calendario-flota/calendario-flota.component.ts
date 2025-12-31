@@ -15,7 +15,8 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { EquiposService, Equipo, EstadoEquipo } from '@app/domains/equipos/data-access/equipos.service';
 import { ActividadesCrmService, ActividadCRM, RecordatorioAutomatico } from '@app/domains/cotizaciones/data-access/actividades-crm.service';
 import { ActividadCrmDialogComponent } from '@app/domains/cotizaciones/ui-cotizaciones/actividad-crm-dialog/actividad-crm-dialog.component';
-import { Subject, takeUntil, map, startWith, Observable } from 'rxjs';
+import { ContratosService, Contrato } from '@app/domains/contratos/data-access/contratos.service';
+import { Subject, takeUntil, map, startWith, Observable, forkJoin } from 'rxjs';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -265,6 +266,7 @@ export class CalendarioFlotaComponent implements OnInit, OnDestroy {
     // Data
     equipos: Equipo[] = [];
     equiposTimeline: EquipoTimeline[] = [];
+    contratosActivos: Contrato[] = [];
     loading = false;
     error: string | null = null;
 
@@ -392,6 +394,7 @@ export class CalendarioFlotaComponent implements OnInit, OnDestroy {
 
     constructor(
         private equiposService: EquiposService,
+        private contratosService: ContratosService,
         private dialog: MatDialog,
         private snackBar: MatSnackBar,
         private actividadesCrmService: ActividadesCrmService
@@ -442,17 +445,23 @@ export class CalendarioFlotaComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.error = null;
 
-        this.equiposService.findAll(1, 1000) // Cargar todos los equipos
+        // Cargar equipos y contratos en paralelo
+        forkJoin({
+            equipos: this.equiposService.findAll(1, 1000),
+            contratos: this.contratosService.getActivos()
+        })
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (response) => {
-                    this.equipos = response.data;
-                    // this.busquedaRealizada = true; // Se mantiene en false hasta que usuario busque
+                    this.equipos = response.equipos.data;
+                    this.contratosActivos = response.contratos;
+                    this.busquedaRealizada = true; // Activar para mostrar el Gantt/Calendario
+                    console.log('Contratos activos cargados:', this.contratosActivos);
                     this.generarTimeline();
                     this.loading = false;
                 },
                 error: (err: any) => {
-                    this.error = 'Error al cargar los equipos';
+                    this.error = 'Error al cargar los datos';
                     this.loading = false;
                     console.error(err);
                 }
@@ -507,40 +516,43 @@ export class CalendarioFlotaComponent implements OnInit, OnDestroy {
 
     generarEventosEquipo(equipo: Equipo): TimelineEvent[] {
         const eventos: TimelineEvent[] = [];
-
-        // Generar eventos basados en el estado del equipo
-        // NOTA: Esto es una simulación. En producción, estos datos vendrían del backend
-        // desde contratos activos, mantenimientos programados, etc.
-
         const hoy = new Date();
-        const estadoActual = this.determinarEstadoEquipo(equipo);
 
-        // Evento actual (estado presente)
-        if (estadoActual === 'alquilado') {
-            // Simular contrato activo
-            const inicio = new Date(hoy);
-            inicio.setDate(inicio.getDate() - 15);
-            const fin = new Date(hoy);
-            fin.setDate(fin.getDate() + 30);
+        // Buscar contratos activos para este equipo
+        const contratosEquipo = this.contratosActivos.filter(contrato => {
+            // Verificar si el equipo está en los items de la cotización
+            if (contrato.cotizacionOrigen && contrato.cotizacionOrigen.items) {
+                return contrato.cotizacionOrigen.items.some((item: any) => item.equipo_id === equipo.id);
+            }
+            return false;
+        });
 
-            const proyecto = 'Edificio Las Condes';
+        if (contratosEquipo.length > 0) {
+            // Hay contratos activos para este equipo
+            contratosEquipo.forEach(contrato => {
+                const fechaInicio = new Date(contrato.fecha_inicio);
+                const fechaFin = contrato.fecha_termino
+                    ? new Date(contrato.fecha_termino)
+                    : new Date(fechaInicio.getTime() + (contrato.duracion_minima_dias * 24 * 60 * 60 * 1000));
 
-            eventos.push({
-                id: Math.random(),
-                equipoId: equipo.id,
-                equipoNombre: equipo.nombre,
-                tipo: 'alquilado',
-                fechaInicio: inicio,
-                fechaFin: fin,
-                cliente: 'Constructora Ejemplo S.A.',
-                proyecto: proyecto,
-                observaciones: 'Contrato mensual renovable',
-                // Cronograma de Operaciones
-                hitos: this.generarHitosSimulados(equipo.id, proyecto),
-                logistica: this.generarLogisticaSimulada(equipo.id),
-                operador: this.generarOperadorSimulado()
+                eventos.push({
+                    id: contrato.id,
+                    equipoId: equipo.id,
+                    equipoNombre: equipo.nombre,
+                    tipo: 'alquilado',
+                    fechaInicio: fechaInicio,
+                    fechaFin: fechaFin,
+                    cliente: contrato.datos_cliente?.nombre_fantasia || contrato.datos_cliente?.razon_social || 'Cliente',
+                    proyecto: contrato.cotizacionOrigen?.direccion_obra || 'Proyecto',
+                    observaciones: contrato.observaciones || `Contrato ${contrato.codigo}`,
+                    // Datos reales del contrato
+                    hitos: [], // TODO: Cargar hitos reales si existen
+                    logistica: undefined, // TODO: Cargar logística real si existe
+                    operador: undefined // TODO: Cargar operador real si existe
+                });
             });
-        } else if (estadoActual === 'mantenimiento') {
+        } else if (equipo.estado === EstadoEquipo.MANTENCION) {
+            // Equipo en mantenimiento
             const inicio = new Date(hoy);
             inicio.setDate(inicio.getDate() - 2);
             const fin = new Date(hoy);
@@ -553,10 +565,10 @@ export class CalendarioFlotaComponent implements OnInit, OnDestroy {
                 tipo: 'mantenimiento',
                 fechaInicio: inicio,
                 fechaFin: fin,
-                observaciones: 'Mantenimiento preventivo programado'
+                observaciones: 'Mantenimiento programado'
             });
-        } else if (estadoActual === 'disponible') {
-            // Equipo disponible todo el período visible
+        } else {
+            // Equipo disponible
             eventos.push({
                 id: Math.random(),
                 equipoId: equipo.id,

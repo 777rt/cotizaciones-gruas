@@ -15,6 +15,13 @@ export class AuthService {
         private configService: ConfigService,
     ) { }
 
+    /**
+     * Valida las credenciales de un usuario.
+     * 
+     * @param {string} email - Correo electrónico del usuario.
+     * @param {string} pass - Contraseña en texto plano.
+     * @returns {Promise<any | null>} El usuario sin contraseña si es válido, o null.
+     */
     async validateUser(email: string, pass: string): Promise<any> {
         const user = await this.usersService.findByEmail(email);
         if (user && (await bcrypt.compare(pass, user.password))) {
@@ -24,6 +31,18 @@ export class AuthService {
         return null;
     }
 
+    /**
+     * Inicia sesión y genera tokens de acceso.
+     * 
+     * **Seguridad:**
+     * - Incluye protección contra Timing Attacks en caso de usuario no encontrado.
+     * - Genera Access Token (15m) y Refresh Token (7d).
+     * - Hashea el Refresh Token antes de guardarlo en BD para prevenir robo de sesiones.
+     * 
+     * @param {LoginDto} loginDto - Objeto con email y password.
+     * @returns {Promise<{ accessToken: string; refreshToken: string; user: any }>} Tokens y datos del usuario.
+     * @throws {UnauthorizedException} Si las credenciales son inválidas.
+     */
     async login(loginDto: LoginDto): Promise<{ accessToken: string; refreshToken: string; user: any }> {
         const user = await this.usersService.findByEmail(loginDto.email);
 

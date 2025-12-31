@@ -1,0 +1,340 @@
+<div class="admin-layout">
+    <app-sidebar></app-sidebar>
+
+    <div class="main-content-wrapper">
+        <div class="dashboard-shell">
+            <!-- Header -->
+            <div class="page-header fade-in">
+                <div class="title-section">
+                    <div class="title-icon">
+                        <mat-icon>bar_chart</mat-icon>
+                    </div>
+                    <div class="title-content">
+                        <h1>Métricas y Reportes Avanzados</h1>
+                        <p>Analítica estratégica para toma de decisiones de inversión y rentabilidad</p>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn-export" (click)="exportToExcel()">
+                        <mat-icon>description</mat-icon> Exportar Excel
+                    </button>
+                    <button class="btn-export primary" (click)="exportToPDF()">
+                        <mat-icon>picture_as_pdf</mat-icon> Reporte PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Row (Summary Cards) -->
+            <div class="stats-row fade-in" *ngIf="!loading && executiveKPIs">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <mat-icon>schedule</mat-icon>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Utilización en Tiempo</div>
+                        <div class="stat-value">{{ executiveKPIs.utilization.time }}%</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <mat-icon>attach_money</mat-icon>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Utilización Financiera</div>
+                        <div class="stat-value">{{ executiveKPIs.utilization.dollar }}%</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <mat-icon>trending_down</mat-icon>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Tasa de Vacancia</div>
+                        <div class="stat-value">{{ executiveKPIs.utilization.vacancy }}%</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon yellow">
+                        <mat-icon>trending_up</mat-icon>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Win Rate</div>
+                        <div class="stat-value">{{ executiveKPIs.sales.winRate }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs-container fade-in">
+                <button class="tab-btn" [class.active]="activeTab === 'dashboard'" (click)="setTab('dashboard')">
+                    Dashboard Ejecutivo
+                </button>
+                <button class="tab-btn" [class.active]="activeTab === 'pareto'" (click)="setTab('pareto')">
+                    Análisis Pareto 80/20
+                </button>
+                <button class="tab-btn" [class.active]="activeTab === 'geo'" (click)="setTab('geo')">
+                    Análisis Geográfico RM
+                </button>
+                <button class="tab-btn" [class.active]="activeTab === 'telemetry'" (click)="setTab('telemetry')">
+                    Telemetría IoT
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div *ngIf="loading" class="content-card loading-overlay fade-in">
+                <div class="spinner"></div>
+                <p>Cargando datos analíticos...</p>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div *ngIf="!loading && activeTab === 'dashboard' && executiveKPIs" class="fade-in">
+                <div class="content-card">
+                    <div class="section-header">
+                        <h2>Gestión de Utilización</h2>
+                        <p>Indicadores clave de rendimiento operacional y financiero de la flota</p>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card" [ngClass]="getKpiClass(executiveKPIs.utilization.time, 65, 75)">
+                            <h3><mat-icon>schedule</mat-icon> Utilización en Tiempo (UT)</h3>
+                            <div class="kpi-value">{{ executiveKPIs.utilization.time }}%</div>
+                            <div class="kpi-meta">
+                                <span class="target">Target: {{ executiveKPIs.utilization.targetTime }}</span>
+                                <span class="status-badge">{{ parseFloat(executiveKPIs.utilization.time) >= 65 ?
+                                    'Óptimo' : 'Crítico' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card" [ngClass]="getKpiClass(executiveKPIs.utilization.dollar, 10, 15)">
+                            <h3><mat-icon>attach_money</mat-icon> Utilización Financiera</h3>
+                            <div class="kpi-value">{{ executiveKPIs.utilization.dollar }}%</div>
+                            <div class="kpi-meta">
+                                <span class="target">Target: {{ executiveKPIs.utilization.targetDollar }}</span>
+                                <span class="status-badge">{{ parseFloat(executiveKPIs.utilization.dollar) >= 10 ?
+                                    'Saludable' : 'Bajo' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <h3><mat-icon>trending_down</mat-icon> Tasa de Vacancia</h3>
+                            <div class="kpi-value">{{ executiveKPIs.utilization.vacancy }}%</div>
+                            <div class="kpi-meta">
+                                <span class="target">Flota inactiva</span>
+                                <span class="status-badge">{{ parseFloat(executiveKPIs.utilization.vacancy) < 35
+                                        ? 'Normal' : 'Alto' }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <div class="section-card">
+                            <h4><mat-icon>build</mat-icon> Mantenimiento y Confiabilidad</h4>
+                            <div class="pareto-meta">
+                                <div class="stat-box">
+                                    <span class="label">MTBF (Horas)</span>
+                                    <span class="value">{{ executiveKPIs.maintenance.mtbf }}</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="label">MTTR (Horas)</span>
+                                    <span class="value">{{ executiveKPIs.maintenance.mttr }}</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="label">Ratio Preventivo</span>
+                                    <span class="value">{{ executiveKPIs.maintenance.ratio }}%</span>
+                                </div>
+                            </div>
+                            <p style="color: #64748b; font-size: 13px; margin-top: 12px; font-weight: 500;">
+                                <strong>Benchmark:</strong> {{ executiveKPIs.maintenance.benchmark }} (Preventivo vs
+                                Correctivo)
+                            </p>
+                        </div>
+
+                        <div class="section-card">
+                            <h4><mat-icon>business_center</mat-icon> Inteligencia de Ventas (Pipeline B2B)</h4>
+                            <div class="pareto-meta">
+                                <div class="stat-box">
+                                    <span class="label">Pipeline Ponderado</span>
+                                    <span class="value">${{ executiveKPIs.sales.weightedPipeline | number:'1.0-0'
+                                        }}</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="label">Win Rate</span>
+                                    <span class="value">{{ executiveKPIs.sales.winRate }}%</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="label">CAC (CLP)</span>
+                                    <span class="value">${{ executiveKPIs.sales.cac | number:'1.0-0' }}</span>
+                                </div>
+                            </div>
+                            <p style="color: #64748b; font-size: 13px; margin-top: 12px; font-weight: 500;">
+                                <strong>Nota:</strong> Weighted Pipeline considera probabilidad por etapa del embudo
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pareto Tab -->
+            <div *ngIf="!loading && activeTab === 'pareto'" class="fade-in">
+                <div class="content-card">
+                    <div class="section-header">
+                        <h2>Análisis Pareto 80/20</h2>
+                        <p>Identificación automática del 20% de grúas que generan el 80% de los ingresos (Activos Clase
+                            A)</p>
+                    </div>
+
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>RUT</th>
+                                    <th>EQUIPO / NOMBRE</th>
+                                    <th>INGRESOS TOTALES</th>
+                                    <th>% DEL TOTAL</th>
+                                    <th>% ACUMULADO</th>
+                                    <th>CLASIFICACIÓN</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of paretoData">
+                                    <td><strong>#{{ item.id }}</strong></td>
+                                    <td>
+                                        <strong>{{ item.nombre }}</strong>
+                                    </td>
+                                    <td>${{ item.revenue | number:'1.0-0' }}</td>
+                                    <td>{{ item.percent }}%</td>
+                                    <td><strong>{{ item.cumulativePercent }}%</strong></td>
+                                    <td>
+                                        <span class="status-badge"
+                                            [style.background]="parseFloat(item.cumulativePercent) <= 80 ? '#d1fae5' : '#f1f5f9'"
+                                            [style.color]="parseFloat(item.cumulativePercent) <= 80 ? '#065f46' : '#64748b'">
+                                            {{ parseFloat(item.cumulativePercent) <= 80 ? 'CLASE A' : 'CLASE B' }}
+                                                </span>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="paretoData.length === 0">
+                                    <td colspan="6" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                        No hay datos de Pareto disponibles
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Geographic Tab -->
+            <div *ngIf="!loading && activeTab === 'geo'" class="fade-in">
+                <div class="content-card">
+                    <div class="section-header">
+                        <h2>Análisis Geográfico - Región Metropolitana</h2>
+                        <p>Demanda segmentada por comunas, priorizando zonas de alta valorización 2025</p>
+                    </div>
+
+                    <div class="map-placeholder">
+                        <div class="heatmap-overlay"></div>
+                        <div style="z-index: 10; text-align: center; color: #64748b;">
+                            <mat-icon
+                                style="font-size: 48px; width: 48px; height: 48px; margin-bottom: 8px;">map</mat-icon>
+                            <p style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Mapa de Calor RM</p>
+                            <p style="font-size: 13px; font-weight: 500;">Integración con mapas interactivos en
+                                desarrollo</p>
+                        </div>
+                    </div>
+
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>COMUNA</th>
+                                    <th>COTIZACIONES</th>
+                                    <th>VALOR TOTAL</th>
+                                    <th>PRIORIDAD</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of geographicData">
+                                    <td><strong>{{ item.comuna }}</strong></td>
+                                    <td>{{ item.count }}</td>
+                                    <td>${{ item.totalValue | number:'1.0-0' }}</td>
+                                    <td>
+                                        <span class="status-badge"
+                                            [style.background]="item.count > 5 ? '#d1fae5' : '#fef3c7'"
+                                            [style.color]="item.count > 5 ? '#065f46' : '#92400e'">
+                                            {{ item.count > 5 ? 'ALTA' : 'MEDIA' }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="geographicData.length === 0">
+                                    <td colspan="4" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                        No hay datos geográficos disponibles
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Telemetry Tab -->
+            <div *ngIf="!loading && activeTab === 'telemetry'" class="fade-in">
+                <div class="content-card">
+                    <div class="section-header">
+                        <h2>Telemetría IoT en Tiempo Real</h2>
+                        <p>Monitoreo de horas de motor, velocidad de viento y alertas de seguridad técnica (NCh2431:
+                            límite 64 km/h)</p>
+                    </div>
+
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>EQUIPO</th>
+                                    <th>HORAS MOTOR</th>
+                                    <th>VIENTO (KM/H)</th>
+                                    <th>COMBUSTIBLE</th>
+                                    <th>ESTADO</th>
+                                    <th>ÚLTIMA ACTUALIZACIÓN</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let t of telemetryData">
+                                    <td><strong>{{ t.nombre }}</strong></td>
+                                    <td>{{ t.motorHours }} hrs</td>
+                                    <td>
+                                        <span [style.color]="parseFloat(t.windSpeed) > 64 ? '#dc2626' : '#059669'"
+                                            [style.font-weight]="parseFloat(t.windSpeed) > 64 ? '700' : '500'">
+                                            {{ t.windSpeed }} km/h
+                                            <mat-icon *ngIf="parseFloat(t.windSpeed) > 64"
+                                                style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle; color: #dc2626;">
+                                                warning
+                                            </mat-icon>
+                                        </span>
+                                    </td>
+                                    <td>{{ t.fuelLevel }}%</td>
+                                    <td>
+                                        <span class="status-badge"
+                                            [style.background]="t.status === 'ONLINE' ? '#d1fae5' : '#fee2e2'"
+                                            [style.color]="t.status === 'ONLINE' ? '#065f46' : '#991b1b'">
+                                            {{ t.status }}
+                                        </span>
+                                    </td>
+                                    <td style="font-size: 12px; color: #64748b; font-weight: 500;">{{ t.lastUpdate |
+                                        date:'short' }}</td>
+                                </tr>
+                                <tr *ngIf="telemetryData.length === 0">
+                                    <td colspan="6" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                        No hay datos de telemetría disponibles
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

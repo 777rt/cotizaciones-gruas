@@ -1,65 +1,154 @@
-<div class="content-container">
-    <header class="page-header">
-        <div class="header-titles">
-            <h1>🏢 Cartera de Clientes</h1>
-            <p>Visualiza y contacta a los clientes asignados</p>
+<div class="comercial-wrapper">
+    <div class="main-content-wrapper main-content">
+        <div class="dashboard-container">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>
+                        <span class="icon-box blue">
+                            <mat-icon>groups</mat-icon>
+                        </span>
+                        Cartera de Clientes
+                    </h1>
+                    <p>
+                        Visualiza y gestiona tu cartera de clientes asignada.
+                    </p>
+                </div>
+                <!-- Optional Header Actions -->
+            </header>
+
+            <!-- KPI Grid -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper indigo">
+                        <mat-icon>people</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Total Clientes</p>
+                        <h3 class="kpi-value">{{ total }}</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper emerald">
+                        <mat-icon>check_circle</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Clientes Activos</p>
+                        <h3 class="kpi-value">{{ getActiveCount() }}</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper amber">
+                        <mat-icon>person_add</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Nuevos (Mes)</p>
+                        <h3 class="kpi-value">--</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper blue">
+                        <mat-icon>trending_up</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Oportunidades</p>
+                        <h3 class="kpi-value">--</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Bar -->
+            <section class="filters-bar">
+                <div class="search-input-wrapper">
+                    <mat-icon>search</mat-icon>
+                    <input type="text" placeholder="Buscar por RUT, Nombre o Razón Social..." [(ngModel)]="searchTerm"
+                        (input)="onSearch()" />
+                </div>
+                <div class="filter-group-alt" style="margin-left: auto;">
+                    <button class="btn-secondary" style="background: white;">
+                        <mat-icon>filter_list</mat-icon> Filtros
+                    </button>
+                    <button class="btn-secondary">
+                        <mat-icon>download</mat-icon> Exportar
+                    </button>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div *ngIf="loading" class="loading-state">
+                <div class="spinner"></div>
+                <p>Cargando clientes...</p>
+            </div>
+
+            <!-- Data Table -->
+            <section class="table-card" *ngIf="!loading">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RUT</th>
+                                <th>Nombre Fantasía</th>
+                                <th>Razón Social</th>
+                                <th>Contacto Principal</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let client of filteredClients">
+                                <td class="font-mono" style="font-weight: 600; color: #475569;">
+                                    {{ client.rut | rutFormat }}
+                                </td>
+                                <td>
+                                    <div class="client-info">
+                                        <span>{{ client.nombreFantasia }}</span>
+                                        <div class="client-location">
+                                            <mat-icon
+                                                style="font-size: 12px; width: 12px; height: 12px; vertical-align: middle;">place</mat-icon>
+                                            {{ client.ciudad || 'Sin ciudad' }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="color: #64748b; font-size: 13px;">{{ client.razonSocial }}</span>
+                                </td>
+                                <td>
+                                    <div class="contact-info">
+                                        <span class="contact-name">{{ client.contactoNombre || 'Sin contacto' }}</span>
+                                        <span class="contact-email">{{ client.contactoEmail || '-' }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-pill" [ngClass]="(client.estado || 'inactivo').toLowerCase()">
+                                        {{ client.estado | titlecase }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <button class="btn-icon" (click)="viewTransactions(client)"
+                                            title="Ver Historial">
+                                            <mat-icon>history</mat-icon>
+                                        </button>
+                                        <button class="btn-icon email" (click)="contactClient(client)"
+                                            title="Contactar">
+                                            <mat-icon>email</mat-icon>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Empty State -->
+                            <tr *ngIf="filteredClients.length === 0">
+                                <td colspan="6" class="empty-state">
+                                    <mat-icon
+                                        style="font-size: 48px; height: 48px; width: 48px; opacity: 0.5; margin-bottom: 10px;">search_off</mat-icon>
+                                    <p>No se encontraron clientes.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
-        <!-- Commercial users might not create clients directly from here effectively if strict separates -->
-    </header>
-
-    <div class="search-bar">
-        <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar por RUT, Nombre o Razón Social..." [(ngModel)]="searchTerm"
-            (input)="onSearch()">
-    </div>
-
-    <div class="table-container" *ngIf="!loading">
-        <table>
-            <thead>
-                <tr>
-                    <th>RUT</th>
-                    <th>Nombre Fantasía</th>
-                    <th>Razón Social</th>
-                    <th>Contacto</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let client of filteredClients">
-                    <td>{{ client.rut | rutFormat }}</td>
-                    <td>
-                        <div class="client-info">
-                            <strong>{{ client.nombreFantasia }}</strong>
-                            <small>{{ client.ciudad || 'Sin ciudad' }}</small>
-                        </div>
-                    </td>
-                    <td>{{ client.razonSocial }}</td>
-                    <td>
-                        <div class="contact-info">
-                            <span>{{ client.contactoNombre || '-' }}</span>
-                            <small>{{ client.contactoEmail || '-' }}</small>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="status-badge" [class]="client.estado">{{ client.estado | titlecase }}</span>
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <button class="btn-icon" (click)="viewTransactions(client)" title="Ver Historial">
-                                <mat-icon>history</mat-icon>
-                            </button>
-                            <button class="btn-icon" (click)="contactClient(client)" title="Contactar">
-                                <mat-icon>email</mat-icon>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="loading-spinner" *ngIf="loading">
-        <div class="spinner"></div>
     </div>
 </div>

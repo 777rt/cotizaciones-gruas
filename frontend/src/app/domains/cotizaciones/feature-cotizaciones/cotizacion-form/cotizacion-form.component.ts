@@ -11,11 +11,12 @@ import { Subject, of, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, tap } from 'rxjs/operators';
 import { AuthService } from '@app/domains/auth/data-access/auth.service';
 import { MatIconModule } from '@angular/material/icon';
+import { SidebarComponent } from '@app/domains/shared/ui-common/sidebar/sidebar.component';
 
 @Component({
     selector: 'app-cotizacion-form',
     standalone: true,
-    imports: [CommonModule, RouterModule, ReactiveFormsModule, MatIconModule],
+    imports: [CommonModule, RouterModule, ReactiveFormsModule, MatIconModule, SidebarComponent],
     templateUrl: './cotizacion-form.component.html',
     styleUrls: ['./cotizacion-form.component.css']
 })
@@ -45,6 +46,7 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     sidebarOpen = false;
     userName = '';
     userRole = '';
+    isCommercialArea = false; // Detecta si estamos en el área comercial
 
     obraSearch = new FormControl(''); // Control auxiliar para el input de obra
 
@@ -343,6 +345,9 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        // Detectar si estamos en el área comercial
+        this.isCommercialArea = this.router.url.includes('/comercial/');
+
         this.setupAddressSearch();
         const user = this.authService.currentUserValue;
         this.userName = user?.nombreUsuario || 'Usuario';
@@ -845,8 +850,9 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                     this.loading = false;
                     console.log('Actualizado correctamente');
 
-                    if (this.router.url.includes('/comercial/') || this.userRole.includes('comercial')) {
-                        this.router.navigate(['/comercial/pipeline']);
+                    // Redirigir según el contexto
+                    if (this.isCommercialArea) {
+                        this.router.navigate(['/comercial/cotizador']);
                     } else {
                         this.router.navigate(['/cotizaciones']);
                     }
@@ -870,10 +876,10 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                         }
 
                         this.loading = false;
-                        this.loading = false;
 
-                        if (this.router.url.includes('/comercial/') || this.userRole.includes('comercial')) {
-                            this.router.navigate(['/comercial/pipeline']);
+                        // Redirigir según el contexto
+                        if (this.isCommercialArea) {
+                            this.router.navigate(['/comercial/cotizador']);
                         } else {
                             this.router.navigate(['/cotizaciones', cotizacion.id]).then(success => {
                                 if (!success) {
@@ -885,9 +891,10 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
                     } else {
                         this.loading = false;
                         console.error('La cotización creada no tiene ID, volviendo a lista');
-                        console.error('La cotización creada no tiene ID, volviendo a lista');
-                        if (this.router.url.includes('/comercial/') || this.userRole.includes('comercial')) {
-                            this.router.navigate(['/comercial/pipeline']);
+
+                        // Redirigir según el contexto
+                        if (this.isCommercialArea) {
+                            this.router.navigate(['/comercial/cotizador']);
                         } else {
                             this.router.navigate(['/cotizaciones']);
                         }
@@ -917,7 +924,12 @@ export class CotizacionFormComponent implements OnInit, OnDestroy {
     }
 
     cancelar(): void {
-        this.router.navigate(['/cotizaciones']);
+        // Redirigir según el contexto
+        if (this.isCommercialArea) {
+            this.router.navigate(['/comercial/cotizador']);
+        } else {
+            this.router.navigate(['/cotizaciones']);
+        }
     }
 
     private getFechaHoy(): string {

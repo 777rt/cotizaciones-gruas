@@ -39,7 +39,7 @@ export class SidebarComponent implements OnInit {
         { label: 'Inventario de Equipos', icon: 'local_shipping', route: '/admin/equipos' },
         { label: 'divider', icon: '', route: '' },
         { label: 'Cotizaciones', icon: 'description', route: '/cotizaciones' },
-        { label: 'Reportes y Métricas', icon: 'bar_chart', route: '/admin/reports' },
+        { label: 'Reportes y Métricas', icon: 'bar_chart', route: '/admin/reportes' },
         { label: 'divider', icon: '', route: '' },
         { label: 'Configuración General', icon: 'settings', route: '/configuracion' },
         { label: 'Logs del Sistema', icon: 'list_alt', route: '/logs' }
@@ -61,6 +61,8 @@ export class SidebarComponent implements OnInit {
         if (!this.menuItems || this.menuItems.length === 0) {
             this.menuItems = this.defaultMenuItems;
         }
+        console.log('🔍 Sidebar menuItems:', this.menuItems);
+        console.log('📍 Ruta de Inventario:', this.menuItems.find(m => m.label.includes('Inventario')));
     }
 
     formatRole(role: string): string {

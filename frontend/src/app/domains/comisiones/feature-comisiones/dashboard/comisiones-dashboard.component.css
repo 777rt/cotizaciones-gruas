@@ -1,149 +1,230 @@
-/* Comisiones Dashboard - Modern SaaS Clean (Standard CSS) */
+/* ===============================================================================
+   📄 Archivo: comisiones-dashboard.component.css
+   📍 Ubicación: frontend/.../dashboard/comisiones-dashboard.component.css
+   
+   🎨 Descripción:
+   Hoja de estilos principal para el Dashboard de Comisiones.
+   Implementa un diseño "Modern SaaS Clean" priorizando:
+   - Claridad visual y espacios en blanco (Whitespace).
+   - Paleta de colores semántica (Emerald, Indigo, Amber).
+   - Diseño Responsive (Mobile First / Adaptable).
+   - Tipografía moderna (Inter).
+   
+   📐 Sistema de Grid:
+   Utiliza CSS Grid para tarjetas de KPI y Flexbox para layouts generales.
+   =============================================================================== */
 
+/* Host element: Estilos base para el componente contenedor */
 :host {
     display: block;
     background-color: #f8fafc;
-    /* Slate-50 */
+    /* Slate-50 background suave */
     min-height: 100vh;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    /* Pila de fuentes moderna */
     color: #1e293b;
-    padding: 24px;
+    /* Slate-800 para texto principal */
 }
 
-/* Page Container */
-.page-container {
+/* Container principal ajustado para pantallas grandes */
+.dashboard-container {
     max-width: 1600px;
     margin: 0 auto;
+    /* Centrado horizontal */
+    padding: 0;
+    box-sizing: border-box;
 }
 
-/* Header */
-.page-header {
+/* 
+   wrapper del contenido principal.
+   Maneja el padding y transiciones suaves para cuando el sidebar se colapsa.
+*/
+.main-content-wrapper {
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px;
+    box-sizing: border-box;
+    transition: margin-left 0.3s ease;
+    /* Suavidad al mover el contenido */
+    background: #f8fafc;
+}
+
+/* 🖥️ RESPONSIVE: ESCRITORIO (>= 1024px) */
+@media (min-width: 1024px) {
+    .main-content-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding-left: 32px;
+        padding-right: 32px;
+        /* Estandarización de espaciado con otros módulos */
+    }
+}
+
+/* 📱 RESPONSIVE: MÓVIL (<= 768px) */
+@media (max-width: 768px) {
+    .main-content-wrapper {
+        padding: 16px !important;
+        /* Meno padding para ganar espacio en pantallas chicas */
+    }
+}
+
+/* =========================================
+   HEADER SECTION
+   ========================================= */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 40px;
+    flex-wrap: wrap;
+    /* Permite que los elementos caigan a nueva línea si no caben */
+    gap: 24px;
 }
 
-.page-header h1 {
-    font-size: 32px;
+.header-left h1 {
+    font-size: 28px;
     font-weight: 800;
+    /* Extra bold */
     color: #0f172a;
-    margin: 0 0 8px 0;
+    /* Slate-900 */
     display: flex;
     align-items: center;
     gap: 12px;
-}
-
-.page-header p {
-    font-size: 16px;
-    color: #64748b;
     margin: 0;
+    flex-wrap: wrap;
 }
 
-.title-icon {
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
-    color: #10b981;
+/* Contenedor genérico para iconos en header o titulos */
+.icon-box {
+    padding: 8px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    /* Prevenir deformación del icono */
 }
 
-/* KPI Grid */
+/* Modificador de color para iconos estilo esmeralda */
+.icon-box.emerald {
+    background-color: #d1fae5;
+    color: #059669;
+}
+
+.header-left p {
+    margin-top: 8px;
+    color: #64748b;
+    /* Slate-500 para texto secundario */
+    font-size: 16px;
+    max-width: 600px;
+}
+
+/* =========================================
+   KPI CARDS GRID (Indicadores Clave)
+   ========================================= */
 .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    /* Auto-fit crea tantas columnas como quepan con un ancho mínimo de 280px */
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 24px;
-    margin-bottom: 32px;
-}
-
-@media (max-width: 1024px) {
-    .kpi-grid {
-        grid-template-columns: 1fr;
-    }
+    margin-bottom: 40px;
 }
 
 .kpi-card {
     background: white;
     padding: 24px;
     border-radius: 16px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e2e8f0;
+    /* Sombra sutil inicial */
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f1f5f9;
     display: flex;
-    align-items: center;
-    gap: 20px;
-    transition: all 0.2s;
+    align-items: flex-start;
+    gap: 16px;
+    /* Transición suave para efecto hover */
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
+/* Efecto de elevación al pasar el mouse */
 .kpi-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
+/* Variante destacada (ej. Total Comisiones) */
 .kpi-card.highlight {
-    border-left: 4px solid #10b981;
     background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    border-color: #dcfce7;
 }
 
-.icon-wrapper {
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
+.kpi-icon-wrapper {
+    padding: 12px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
-.icon-wrapper mat-icon {
-    font-size: 28px;
-    width: 28px;
-    height: 28px;
+/* Ajuste de iconos Material */
+.kpi-icon-wrapper mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
 }
 
-.icon-wrapper.money {
-    background: #d1fae5;
-    color: #059669;
+/* Colores semánticos para KPIs */
+.indigo {
+    background-color: #e0e7ff;
+    color: #4f46e5;
 }
 
-.icon-wrapper.pending {
-    background: #fef3c7;
-    color: #d97706;
+.emerald {
+    background-color: #d1fae5;
+    color: #10b981;
 }
 
-.icon-wrapper.goal {
-    background: #dbeafe;
+.amber {
+    background-color: #fef3c7;
+    color: #f59e0b;
+}
+
+.blue {
+    background-color: #dbeafe;
     color: #2563eb;
 }
 
 .kpi-content {
     flex: 1;
+    min-width: 0;
+    /* Truco de CSS Flexbox para permitir el truncado de texto */
 }
 
-.kpi-content h3 {
-    margin: 0 0 4px 0;
+.kpi-label {
     font-size: 14px;
+    font-weight: 500;
     color: #64748b;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    margin: 0 0 4px 0;
 }
 
-.kpi-content .value {
-    margin: 0;
-    font-size: 28px;
+.kpi-value {
+    font-size: 24px;
     font-weight: 800;
-    color: #0f172a;
+    color: #1e293b;
+    margin: 0;
+    word-break: break-word;
+    /* Romper líneas en números muy largos */
 }
 
-.kpi-content small {
-    font-size: 12px;
+.kpi-value span {
+    font-size: 14px;
+    font-weight: 400;
     color: #94a3b8;
+    /* Unidades o sufijos en gris claro */
 }
 
-/* Goal Card */
-.goal-card {
-    grid-column: span 1;
-}
-
-.goal-card .full-width {
-    width: 100%;
-}
-
+/* =========================================
+   GOAL CARD (Barra de progreso)
+   ========================================= */
 .goal-header {
     display: flex;
     justify-content: space-between;
@@ -151,64 +232,70 @@
     margin-bottom: 12px;
 }
 
-.goal-header h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-}
-
-.goal-header span {
-    font-size: 20px;
-    font-weight: 800;
-    color: #2563eb;
-}
-
 .progress-bar {
-    height: 12px;
+    height: 10px;
     background: #e2e8f0;
     border-radius: 99px;
+    /* Bordes completamente redondos */
     overflow: hidden;
     margin-bottom: 8px;
 }
 
 .progress-fill {
     height: 100%;
+    /* Gradiente azul vibrante */
     background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
     border-radius: 99px;
+    /* Animación de llenado suave */
     transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Calculator Section */
+/* =========================================
+   CALCULATOR SECTION (Simulador)
+   ========================================= */
 .calculator-section {
     margin-bottom: 32px;
 }
 
+/* Tarjeta oscura con gradiente para diferenciarla */
 .calc-card {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
     color: white;
-    padding: 28px;
-    border-radius: 16px;
-    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    border-radius: 20px;
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 10px 10px -5px rgba(15, 23, 42, 0.04);
 }
 
 .calc-card h3 {
     margin: 0 0 24px 0;
     font-size: 20px;
     font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
+/* Grid de inputs de calculadora */
 .calc-inputs {
     display: grid;
     grid-template-columns: 1fr 1fr auto;
-    gap: 16px;
+    /* Dos columnas iguales + botón auto */
+    gap: 24px;
     align-items: end;
+    /* Alinear inputs y botón en la base */
 }
 
 @media (max-width: 768px) {
     .calc-inputs {
         grid-template-columns: 1fr;
+        /* Una sola columna en móvil */
+    }
+
+    .btn-calculate {
+        width: 100%;
+        /* Botón full width en móvil */
     }
 }
 
@@ -219,121 +306,116 @@
 }
 
 .input-group label {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    opacity: 0.9;
+    color: #cbd5e1;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
 }
 
+/* Inputs estilizados para fondo oscuro */
 .input-group input,
 .input-group select {
-    padding: 10px 14px;
-    border-radius: 8px;
-    border: none;
-    font-size: 14px;
-    color: #334155;
-    background: white;
-    font-weight: 500;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Borde sutil */
+    background: rgba(255, 255, 255, 0.05);
+    /* Fondo semitransparente */
+    color: white;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s;
+    width: 100%;
+    box-sizing: border-box;
 }
 
+/* Estado Focus */
 .input-group input:focus,
 .input-group select:focus {
-    outline: 2px solid #3b82f6;
-    outline-offset: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #3b82f6;
+    /* Azul brillante al enfocar */
 }
 
 .btn-calculate {
     background: #3b82f6;
     color: white;
     border: none;
-    padding: 10px 24px;
-    border-radius: 8px;
+    padding: 12px 28px;
+    border-radius: 12px;
     cursor: pointer;
     font-weight: 700;
     font-size: 14px;
     transition: all 0.2s;
-    height: fit-content;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .btn-calculate:hover {
     background: #2563eb;
     transform: translateY(-1px);
-    box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
+/* Contenedor de resultados del cálculo */
 .calc-result {
+    margin-top: 24px;
     background: rgba(255, 255, 255, 0.1);
-    padding: 16px 24px;
     border-radius: 12px;
-    margin-top: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    /* Envolver en pantallas pequeñas */
 }
 
-.calc-result span {
-    display: block;
-    font-size: 12px;
-    opacity: 0.8;
-    margin-bottom: 4px;
-}
-
-.calc-result strong {
-    font-size: 28px;
-    color: #60a5fa;
-    font-weight: 800;
-}
-
-/* Table Section */
-.table-section {
+/* =========================================
+   TABLA DE DATOS
+   ========================================= */
+.table-card {
     background: white;
     border-radius: 16px;
     border: 1px solid #e2e8f0;
-    padding: 24px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    /* Recorte de bordes redondeados */
+    width: 100%;
 }
 
-.section-header {
+.table-header {
+    padding: 24px;
+    border-bottom: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
-.section-header h2 {
+.table-header h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     color: #0f172a;
 }
 
-.btn-outline {
-    background: white;
-    border: 1px solid #cbd5e1;
-    padding: 10px 18px;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #475569;
-    font-weight: 600;
-    transition: all 0.2s;
-}
-
-.btn-outline:hover {
-    background: #f8fafc;
-    border-color: #94a3b8;
-    color: #1e293b;
-}
-
+/* Wrapper para scroll horizontal en tablas */
 .table-responsive {
     overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+    /* Scroll suave en iOS */
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 900px;
+    min-width: 800px;
+    /* Fuerza el scroll horizontal en contenedores pequeños */
 }
 
 thead {
@@ -342,13 +424,13 @@ thead {
 }
 
 th {
+    padding: 16px 24px;
     text-align: left;
-    padding: 14px 16px;
-    color: #64748b;
     font-size: 12px;
     font-weight: 700;
+    color: #64748b;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
 }
 
 tbody tr {
@@ -358,30 +440,20 @@ tbody tr {
 
 tbody tr:hover {
     background: #f8fafc;
+    /* Highlight fila al pasar mouse */
 }
 
 td {
-    padding: 16px;
-    color: #334155;
+    padding: 16px 24px;
     font-size: 14px;
+    color: #334155;
+    vertical-align: middle;
 }
 
-.font-bold {
-    font-weight: 700;
-    color: #0f172a;
-}
-
-.link-cot {
-    color: #2563eb;
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.link-cot:hover {
-    text-decoration: underline;
-}
-
-.status-badge {
+/* Píldoras de estado (Badges) */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
     padding: 4px 12px;
     border-radius: 99px;
     font-size: 11px;
@@ -389,53 +461,33 @@ td {
     text-transform: uppercase;
 }
 
-.status-badge.calculada {
+/* Variantes de estado */
+.status-pill.calculada {
     background: #f1f5f9;
     color: #64748b;
 }
 
-.status-badge.aprobada {
+.status-pill.aprobada {
     background: #dbeafe;
     color: #0369a1;
 }
 
-.status-badge.lista_pago {
+.status-pill.lista_pago {
     background: #d1fae5;
     color: #047857;
 }
 
-.status-badge.pagada {
-    background: #166534;
+.status-pill.pagada {
+    background: #15803d;
     color: white;
 }
 
-.status-badge.anulada {
+.status-pill.anulada {
     background: #fee2e2;
     color: #991b1b;
 }
 
-.btn-icon {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 18px;
-    opacity: 0.6;
-    transition: all 0.2s;
-    padding: 4px;
-}
-
-.btn-icon:hover {
-    opacity: 1;
-    transform: scale(1.15);
-}
-
-.text-center {
-    text-align: center;
-    padding: 40px;
-    color: #94a3b8;
-}
-
-/* Loading & Empty States */
+/* Estados vacíos y carga */
 .loading-state,
 .empty-state {
     padding: 48px;
@@ -456,5 +508,32 @@ td {
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   OPTIMIZACIONES FINALES PARA MÓVILES
+   ========================================= */
+@media (max-width: 768px) {
+
+    /* Header en columna */
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* Títulos de tabla en columna */
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .calc-card {
+        padding: 24px;
+    }
+
+    .calc-result {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }

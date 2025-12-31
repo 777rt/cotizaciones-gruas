@@ -39,10 +39,22 @@ export class DisponibilidadComponent implements OnInit {
     private dialog: MatDialog
   ) { }
 
+  isCommercial = false;
+
   ngOnInit(): void {
+    this.checkContext();
     this.loadUserData();
     this.loadUbicacionesActivas();
     this.loadEventosProximos();
+  }
+
+  checkContext() {
+    const url = this.router.url;
+    const user = this.authService.currentUserValue;
+    if (url.includes('/comercial') || (user && (user.rol === 'comercial' || user.rol === 'vendedor'))) {
+      this.isCommercial = true;
+      this.sidebarOpen = false;
+    }
   }
 
   loadUserData(): void {
@@ -87,6 +99,15 @@ export class DisponibilidadComponent implements OnInit {
   navigateTo(path: string): void {
     this.router.navigate([path]);
     this.sidebarOpen = false;
+  }
+
+  navigateBack(): void {
+    // Usar isCommercial es más seguro porque ya verificó la URL y el rol en ngOnInit
+    if (this.isCommercial) {
+      this.router.navigate(['/comercial/inventario']);
+    } else {
+      this.router.navigate(['/admin/equipos']);
+    }
   }
 
   logout(): void {

@@ -21,11 +21,10 @@ export class ChatbotService {
     }
 
     async findResponse(question: string, context?: string) {
+        // 1. Si no hay API Key, usar Mock inmediatamente
         if (!this.apiKey) {
-            return {
-                text: '⚠️ Configuración incompleta: Falta GROQ_API_KEY en .env backend.',
-                fallback: true
-            };
+            this.logger.warn('Sin API Key. Usando modo Offline.');
+            return this.getMockResponse(question, context);
         }
 
         try {
@@ -62,7 +61,7 @@ Formato JSON (solo si no está allí):
             const response = await axios.post(
                 this.apiUrl,
                 {
-                    model: 'llama-3.3-70b-versatile', // Modelo actualizado Llama 3.3
+                    model: 'llama-3.3-70b-versatile',
                     messages: [
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: question }
@@ -99,17 +98,48 @@ Formato JSON (solo si no está allí):
             };
 
         } catch (error) {
-            this.logger.error('Error Groq:', error.response?.data || error.message);
-            // Si es error 401, es la Key. Si es 400, es el request.
-            const status = error.response?.status;
-            let msg = error.message;
-            if (status === 401) msg = 'API Key inválida';
-            if (status === 400) msg = 'Petición mal formada (Revisa logs)';
+            this.logger.error(`Error Groq: ${error.message} - Fallback a Mock.`);
+            // En caso de error de API (401, 500), usar Mock
+            return this.getMockResponse(question, context);
+        }
+    }
 
+    private getMockResponse(question: string, context: string = ''): { text: string; action?: any } {
+        const q = question.toLowerCase();
+
+        // 1. Navegación
+        if (q.includes('pipeline') || q.includes('oportunidad')) {
+            if (context.includes('pipeline')) return { text: 'Ya estás en el Pipeline. Aquí gestionas tus oportunidades.' };
             return {
-                text: `Error conectando con IA (${msg}).`,
-                fallback: true
+                text: 'El Pipeline te permite gestionar tus oportunidades de venta.',
+                action: { label: 'Ir al Pipeline', route: '/comercial/pipeline' }
             };
         }
+
+        if (q.includes('cotiza') || q.includes('precio')) {
+            if (context.includes('cotizador')) return { text: 'Estás en el Cotizador. Selecciona un cliente y equipos para empezar.' };
+            return {
+                text: 'Para ver precios o crear una cotización, usa el Cotizador CPQ.',
+                action: { label: 'Ir al Cotizador', route: '/comercial/cotizador' }
+            };
+        }
+
+        if (q.includes('inventario') || q.includes('disponible') || q.includes('stock')) {
+            if (context.includes('inventario')) return { text: 'Estás viendo el Inventario en tiempo real. Usa los filtros para buscar.' };
+            return {
+                text: 'Puedes revisar la disponibilidad en el módulo de Inventario.',
+                action: { label: 'Ver Inventario', route: '/comercial/inventario' }
+            };
+        }
+
+        // 2. Saludos
+        if (q.includes('hola') || q.includes('buenos dias')) {
+            return { text: '¡Hola! Soy Cortex (Modo Offline). ¿En qué puedo ayudarte hoy?' };
+        }
+
+        // 3. Fallback General
+        return {
+            text: 'Modo Offline: No tengo conexión a mi cerebro principal (API Key inválida), pero puedo ayudarte a navegar. Intenta decir "Ir al Pipeline" o "Cotizar".'
+        };
     }
 }

@@ -1,163 +1,130 @@
+/* Ubicación Mapa - Modern SaaS Clean UI */
+
 .map-wrapper {
     position: relative;
     width: 100%;
     height: 100%;
     min-height: 500px;
     overflow: hidden;
-    border-radius: 12px;
+    background: #f1f5f9;
 }
 
 .leaflet-map {
     width: 100%;
     height: 100%;
-    border-radius: 12px;
     position: relative;
     z-index: 1;
 }
 
-/* Estilos para popups personalizados */
-:host ::ng-deep .custom-popup .leaflet-popup-content-wrapper {
-    border-radius: 8px;
-    /* Bordes menos redondeados */
+/* Leaflet Overrides */
+:host ::ng-deep .leaflet-popup-content-wrapper {
     padding: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    border: none;
 }
 
-:host ::ng-deep .custom-popup .leaflet-popup-content {
+:host ::ng-deep .leaflet-popup-content {
     margin: 0;
-    min-width: 280px;
+    width: 300px !important;
 }
 
-:host ::ng-deep .custom-popup .leaflet-popup-tip {
-    background: white;
-    border: 1px solid #e2e8f0;
+:host ::ng-deep .leaflet-popup-tip-container {
+    display: none;
+    /* Cleaner look without the tip */
 }
 
-:host ::ng-deep .popup-header {
-    background: #1e293b;
-    /* Azul corporativo oscuro */
-    color: white;
-    padding: 12px 16px;
-    border-radius: 8px 8px 0 0;
-    border-bottom: 1px solid #0f172a;
+/* Custom Controls - Premium Style */
+:host ::ng-deep .leaflet-control-search,
+:host ::ng-deep .leaflet-control-custom {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    margin: 12px !important;
+    /* overflow: hidden; */
+    /* REMOVED to allow results dropdown */
 }
 
-:host ::ng-deep .popup-header h3 {
-    margin: 0 0 4px 0;
-    font-size: 15px;
-    font-weight: 600;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    letter-spacing: 0.5px;
+:host ::ng-deep .search-input {
+    border: none !important;
+    padding: 10px 16px !important;
+    width: 240px !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #1e293b !important;
+    outline: none !important;
 }
 
-:host ::ng-deep .popup-header .tipo-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 4px;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+:host ::ng-deep .search-input::placeholder {
+    color: #94a3b8;
 }
 
-:host ::ng-deep .popup-body {
-    padding: 16px;
-    background: #ffffff;
+:host ::ng-deep .search-results {
+    border-top: 1px solid #f1f5f9;
+    max-height: 250px;
+    overflow-y: auto;
 }
 
-:host ::ng-deep .popup-info {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 16px;
-}
-
-:host ::ng-deep .info-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+:host ::ng-deep .patio-item {
+    padding: 10px 16px;
+    cursor: pointer;
     font-size: 13px;
-    color: #334155;
+    transition: background 0.2s;
+    border-bottom: 1px solid #f8fafc;
 }
 
-:host ::ng-deep .info-row .icon {
-    font-size: 16px;
-    color: #64748b;
-    margin-top: 1px;
+:host ::ng-deep .patio-item:hover {
+    background: #f1f5f9;
 }
 
-:host ::ng-deep .info-row strong {
-    color: #1e293b;
-    font-weight: 600;
-    min-width: 65px;
-    display: inline-block;
-}
-
-:host ::ng-deep .info-row.direccion-completa {
-    padding-left: 26px;
-    margin-top: -6px;
-    font-size: 12px;
-    color: #475569;
-    line-height: 1.4;
-}
-
-:host ::ng-deep .popup-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding-top: 16px;
-    border-top: 1px solid #e2e8f0;
-}
-
+/* Popup Action Buttons */
 :host ::ng-deep .popup-btn {
     width: 100%;
-    padding: 8px 12px;
-    border: 1px solid transparent;
-    border-radius: 4px;
+    height: 38px;
+    border-radius: 8px;
     font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: none;
+    font-family: 'Inter', sans-serif;
 }
 
 :host ::ng-deep .popup-btn.primary {
-    background: #1e293b;
-    /* Azul corporativo */
+    background: #2563eb;
     color: white;
-    border: 1px solid #1e293b;
+    border: none;
 }
 
 :host ::ng-deep .popup-btn.primary:hover {
-    background: #0f172a;
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
 }
 
 :host ::ng-deep .popup-btn.navigation {
-    background: #fff;
-    color: #1e293b;
-    border: 1px solid #cbd5e1;
+    background: white;
+    color: #475569;
+    border: 1px solid #e2e8f0;
 }
 
 :host ::ng-deep .popup-btn.navigation:hover {
-    background: #f1f5f9;
-    border-color: #94a3b8;
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #1e293b;
 }
 
 :host ::ng-deep .popup-btn.danger {
     background: #fff;
-    color: #ef4444;
-    border: 1px solid #fecaca;
-    grid-column: span 2;
+    color: #dc2626;
+    border: 1px solid #fee2e2;
     margin-top: 4px;
 }
 
@@ -166,63 +133,17 @@
     border-color: #ef4444;
 }
 
-/* Estilos para controles personalizados */
-:host ::ng-deep .leaflet-control-custom {
-    background: white;
-    border-radius: 4px;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-    cursor: pointer;
-    padding: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.material-icons {
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
     font-size: 18px;
-    width: 30px;
-    height: 30px;
-}
-
-:host ::ng-deep .leaflet-control-search,
-:host ::ng-deep .leaflet-control-patio {
-    background: white;
-    padding: 10px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    margin-top: 10px;
-    margin-left: 10px;
-}
-
-:host ::ng-deep .search-input {
-    border: 1px solid #e2e8f0;
-    padding: 8px 12px;
-    border-radius: 6px;
-    width: 200px;
-    font-size: 13px;
-}
-
-:host ::ng-deep .patio-list-container {
-    max-height: 300px;
-    overflow-y: auto;
-    width: 250px;
-    margin-top: 5px;
-}
-
-:host ::ng-deep .patio-item {
-    padding: 8px;
-    border-bottom: 1px solid #f1f5f9;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-:host ::ng-deep .patio-item:hover {
-    background-color: #f8fafc;
-}
-
-:host ::ng-deep .patio-header {
-    font-weight: bold;
-    margin-bottom: 5px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
 }

@@ -1,69 +1,142 @@
-<app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
-<div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+<div [ngClass]="{'admin-layout': !isCommercial, 'comercial-wrapper': isCommercial}">
+    <!-- Shared Sidebar Component -->
+    <app-sidebar *ngIf="!isCommercial" [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+    <div class="sidebar-backdrop" *ngIf="!isCommercial && sidebarOpen" (click)="toggleSidebar()"></div>
 
-<div class="main-content-wrapper" [class.sidebar-open]="sidebarOpen">
-    <header class="top-header">
-        <div class="header-left">
-            <button class="menu-toggle-btn" (click)="toggleSidebar()">
-                <mat-icon>menu</mat-icon>
-            </button>
-            <div class="header-title">
-                <h1><mat-icon>map</mat-icon> Disponibilidad y Ubicación</h1>
-                <p class="subtitle">Gestión de ubicaciones y eventos de equipos</p>
-            </div>
-        </div>
-        <div class="header-actions">
-            <button class="btn-secondary" (click)="navigateTo('/equipos')">
-                <mat-icon>arrow_back</mat-icon> Volver a Equipos
-            </button>
-            <button class="btn-primary" (click)="openAsignarEquipo()">
-                <mat-icon>add_location</mat-icon> Asignar Equipo
-            </button>
-        </div>
-    </header>
+    <!-- Main Wrapper -->
+    <div class="main-content-wrapper main-content" [class.sidebar-open]="!isCommercial && sidebarOpen"
+        [class.no-sidebar]="isCommercial">
+        <div class="dashboard-container">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>
+                        <span class="icon-box blue">
+                            <mat-icon>map</mat-icon>
+                        </span>
+                        Geolocalización de Equipos
+                    </h1>
+                    <p>
+                        Visualización en tiempo real de la flota, estados de disponibilidad y logística.
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-secondary" (click)="navigateBack()">
+                        <mat-icon>arrow_back</mat-icon> Volver a Equipos
+                    </button>
+                    <button class="btn-primary" (click)="openAsignarEquipo()">
+                        <mat-icon>add_location</mat-icon> Asignar Ubicación
+                    </button>
+                </div>
+            </header>
 
-    <!-- Statistics Cards -->
-    <section class="stats-section">
-        <div class="stat-card patio">
-            <div class="stat-icon">
-                <mat-icon>warehouse</mat-icon>
+            <!-- KPI Grid -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper indigo">
+                        <mat-icon>warehouse</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Equipos en Patio</p>
+                        <h3 class="kpi-value">{{ equiposEnPatio }}</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper emerald">
+                        <mat-icon>construction</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Equipos en Obra</p>
+                        <h3 class="kpi-value">{{ equiposEnObra }}</h3>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon-wrapper amber">
+                        <mat-icon>event_note</mat-icon>
+                    </div>
+                    <div class="kpi-content">
+                        <p class="kpi-label">Próximos Eventos</p>
+                        <h3 class="kpi-value">{{ proximosEventos }}</h3>
+                    </div>
+                </div>
             </div>
-            <div class="stat-content">
-                <h3>{{ equiposEnPatio }}</h3>
-                <p>Equipos en Patio</p>
-            </div>
-        </div>
-        <div class="stat-card obra">
-            <div class="stat-icon">
-                <mat-icon>construction</mat-icon>
-            </div>
-            <div class="stat-content">
-                <h3>{{ equiposEnObra }}</h3>
-                <p>Equipos en Obra</p>
-            </div>
-        </div>
-    </section>
 
-    <!-- Map Section -->
-    <section class="map-section">
-        <div class="section-header">
-            <h2><mat-icon>location_on</mat-icon> Mapa de Ubicaciones</h2>
-            <div class="map-legend">
-                <span class="legend-item patio"><span class="dot"></span> Patio</span>
-                <span class="legend-item obra"><span class="dot"></span> Obra</span>
+            <!-- Map Section -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 0 4px;">
+                <h2
+                    style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 10px;">
+                    <mat-icon style="color: #2563eb;">location_on</mat-icon>
+                    Monitor de Flota Georeferenciado
+                </h2>
+                <div
+                    style="display: flex; gap: 20px; background: white; padding: 10px 20px; border-radius: 30px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                    <div class="legend-item">
+                        <span class="dot patio" style="width: 10px; height: 10px;"></span>
+                        <span style="font-size: 12px; font-weight: 700; color: #475569;">Patio Central</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="dot obra" style="width: 10px; height: 10px;"></span>
+                        <span style="font-size: 12px; font-weight: 700; color: #475569;">Obra en Ejecución</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card"
+                style="padding: 0; position: relative; overflow: hidden; min-height: 600px; border-radius: 20px;">
+                <div class="loading-overlay" *ngIf="loading">
+                    <div class="spinner"></div>
+                    <p>Sincronizando coordenadas...</p>
+                </div>
+
+                <!-- Custom Map Component -->
+                <div class="map-content-container" style="height: 600px;">
+                    <app-ubicacion-mapa [ubicaciones]="ubicacionesActivas" (cerrarUbicacion)="onCerrarUbicacion($event)"
+                        (verDetalles)="onVerDetalles($event)" (reasignar)="onReasignar($event)">
+                    </app-ubicacion-mapa>
+                </div>
             </div>
         </div>
-        <div class="map-container">
-            <div class="map-placeholder" *ngIf="loading">
-                <mat-icon>hourglass_empty</mat-icon>
-                <p>Cargando mapa...</p>
-            </div>
-            <div class="map-content" *ngIf="!loading">
-                <!-- Mapa Interactivo con Leaflet -->
-                <app-ubicacion-mapa [ubicaciones]="ubicacionesActivas" (cerrarUbicacion)="onCerrarUbicacion($event)"
-                    (verDetalles)="onVerDetalles($event)" (reasignar)="onReasignar($event)">
-                </app-ubicacion-mapa>
-            </div>
-        </div>
-    </section>
+    </div>
 </div>
+
+<style>
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+    }
+
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .dot.patio {
+        background: #4f46e5;
+    }
+
+    .dot.obra {
+        background: #10b981;
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(4px);
+        z-index: 1001;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+</style>

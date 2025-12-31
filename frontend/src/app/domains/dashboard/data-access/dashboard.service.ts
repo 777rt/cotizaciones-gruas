@@ -95,12 +95,19 @@ export interface Alert {
     priority: 'low' | 'medium' | 'high';
 }
 
+export interface EconomicIndicators {
+    uf: Array<{ fecha: string; valor: number }>;
+    dolar: Array<{ fecha: string; valor: number }>;
+    euro: Array<{ fecha: string; valor: number }>;
+}
+
 export interface ExecutiveKPIs {
     commercial: CommercialKPIs;
     inventory: InventoryKPIs;
     logistics: LogisticsKPIs;
     financial: FinancialKPIs;
     clients: ClientKPIs;
+    economic?: EconomicIndicators;
     alerts: Alert[];
     timestamp: Date;
 }
@@ -110,11 +117,16 @@ export interface ExecutiveKPIs {
 })
 export class DashboardService {
     private apiUrl = `${environment.apiUrl}/dashboard`;
+    private indicatorsUrl = `${environment.apiUrl}/indicadores`;
 
     constructor(private http: HttpClient) { }
 
     getExecutiveKPIs(): Observable<ExecutiveKPIs> {
         return this.http.get<ExecutiveKPIs>(`${this.apiUrl}/executive-kpis`);
+    }
+
+    getEconomicIndicators(): Observable<EconomicIndicators> {
+        return this.http.get<EconomicIndicators>(this.indicatorsUrl);
     }
 
     getCommercialStats(): Observable<CommercialKPIs> {

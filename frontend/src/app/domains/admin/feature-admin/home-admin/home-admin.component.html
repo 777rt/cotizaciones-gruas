@@ -1,129 +1,227 @@
 <div class="admin-layout">
-
-    <!-- Shared Sidebar -->
     <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
-    <div class="sidebar-overlay" [class.visible]="sidebarOpen" (click)="toggleSidebar()"></div>
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
 
-    <!-- Main Content -->
-    <div class="main-content">
-        <header class="content-header">
-            <div class="header-left">
-                <div class="header-icon">
-                    <mat-icon>dashboard</mat-icon>
-                </div>
-                <div class="header-title">
-                    <h1>Dashboard Administrativo</h1>
-                    <p>Bienvenido de nuevo, {{ userName }}</p>
-                </div>
-            </div>
-            <div class="header-actions">
-                <span class="date-badge">
-                    <mat-icon>calendar_today</mat-icon>
-                    {{ today | date:'fullDate' }}
-                </span>
-                <!-- Botón de menú para móvil -->
-                <button class="menu-btn-mobile" (click)="toggleSidebar()">
-                    <mat-icon>menu</mat-icon>
-                </button>
-            </div>
-        </header>
+    <div class="main-content-wrapper main-content" [class.sidebar-open]="sidebarOpen">
+        <div class="dashboard-shell" *ngIf="data">
 
-        <div class="content-body">
-            <!-- KPI Stats Grid -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">Total Usuarios</span>
-                        <div class="stat-icon custom-blue">
-                            <mat-icon>group</mat-icon>
-                        </div>
+            <!-- 1. TOP BAR: Market & Status -->
+            <div class="top-context-bar fade-in">
+                <div class="market-indices" *ngIf="data.economic as econ">
+                    <div class="index-pill">
+                        <span class="label">UF</span>
+                        <span class="value">{{ econ.uf[econ.uf.length-1].valor | number:'1.1-2' }}</span>
                     </div>
-                    <div class="stat-value">{{ data?.totalUsers || 0 }}</div>
-                    <div class="stat-footer">
-                        <span class="stat-change positive">
-                            <mat-icon>trending_up</mat-icon>
-                            +12%
-                        </span>
-                        <span class="text-muted">vs mes anterior</span>
+                    <div class="index-pill">
+                        <span class="label">USD</span>
+                        <span class="value">${{ econ.dolar[econ.dolar.length-1].valor | number }}</span>
                     </div>
                 </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">Cotizaciones</span>
-                        <div class="stat-icon custom-purple">
-                            <mat-icon>request_quote</mat-icon>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ data?.totalQuotes || 0 }}</div>
-                    <div class="stat-footer">
-                        <span class="stat-change positive">
-                            <mat-icon>trending_up</mat-icon>
-                            +5%
-                        </span>
-                        <span class="text-muted">vs semana pasada</span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">Total Equipos</span>
-                        <div class="stat-icon custom-orange">
-                            <mat-icon>agriculture</mat-icon>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ data?.totalEquipment || 0 }}</div>
-                    <div class="stat-footer">
-                        <span class="stat-change neutral">
-                            <mat-icon>remove</mat-icon>
-                            0%
-                        </span>
-                        <span class="text-muted">Sin cambios</span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">Clientes Activos</span>
-                        <div class="stat-icon custom-green">
-                            <mat-icon>business_center</mat-icon>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ data?.totalClients || 0 }}</div>
-                    <div class="stat-footer">
-                        <span class="stat-change positive">
-                            <mat-icon>trending_up</mat-icon>
-                            +8%
-                        </span>
-                        <span class="text-muted">vs mes anterior</span>
-                    </div>
+                <div class="spacer"></div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Sistema Operativo</span>
+                    <span class="sync-time">{{ data.lastUpdate | date:'HH:mm' }}</span>
                 </div>
             </div>
 
-            <!-- Activity Logs (Full Width) -->
-            <div class="card">
-                <div class="card-header">
-                    <h3>Actividad Reciente</h3>
-                    <button class="btn-text" [routerLink]="['/admin/logs']">Ver todo</button>
+            <!-- 2. HEADER -->
+            <header class="hero-header fade-in">
+                <div class="title-group">
+                    <h1>Panel de Control <span class="badge-new">PRO</span></h1>
+                    <p>Resumen inteligente de operaciones y comercial</p>
                 </div>
-                <div class="card-body padding-0">
-                    <div class="activity-list">
-                        <div class="activity-item" *ngFor="let activity of data?.recentActivity">
-                            <div class="activity-icon-wrapper">
-                                <mat-icon>{{ getIconForActionType(activity.type) }}</mat-icon>
+                <div class="header-actions">
+                    <div class="date-widget">
+                        <mat-icon>event</mat-icon>
+                        <div class="date-info">
+                            <span class="day">{{ today | date:'EEEE' }}</span>
+                            <span class="full">{{ today | date:'dd MMM, yyyy' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 3. PRIMARY IMPACT GRID (The 4 big ones) -->
+            <section class="impact-row fade-in">
+                <div class="impact-card">
+                    <div class="card-glow primary"></div>
+                    <div class="impact-header">
+                        <mat-icon class="icon-main">account_balance</mat-icon>
+                        <span class="label">Revenue Mensual</span>
+                    </div>
+                    <h2 class="value">${{ (data.executiveKPIs?.financial?.revenueMensual || 0) / 1000000 |
+                        number:'1.1-1' }}M</h2>
+                    <div class="trend positive">
+                        <mat-icon>trending_up</mat-icon> +12.4% vs prev.
+                    </div>
+                </div>
+
+                <div class="impact-card">
+                    <div class="card-glow success"></div>
+                    <div class="impact-header">
+                        <mat-icon class="icon-main">check_circle</mat-icon>
+                        <span class="label">Win Rate Global</span>
+                    </div>
+                    <h2 class="value">{{ data.executiveKPIs?.commercial?.winRate || 0 | number:'1.0-1' }}%</h2>
+                    <div class="trend positive">
+                        <mat-icon>auto_awesome</mat-icon> Eficiencia Alta
+                    </div>
+                </div>
+
+                <div class="impact-card">
+                    <div class="card-glow warning"></div>
+                    <div class="impact-header">
+                        <mat-icon class="icon-main">precision_manufacturing</mat-icon>
+                        <span class="label">Ocupación Flota</span>
+                    </div>
+                    <h2 class="value">{{ data.executiveKPIs?.inventory?.tasaUtilizacion || 0 | number:'1.0-1' }}%</h2>
+                    <div class="trend neutral">
+                        <mat-icon>inventory_2</mat-icon> {{ data.executiveKPIs?.inventory?.reservados || 0 }} Reservas
+                    </div>
+                </div>
+
+                <div class="impact-card">
+                    <div class="card-glow info"></div>
+                    <div class="impact-header">
+                        <mat-icon class="icon-main">request_quote</mat-icon>
+                        <span class="label">Pipeline Total</span>
+                    </div>
+                    <h2 class="value">${{ (data.executiveKPIs?.commercial?.pipelineValue || 0) / 1000000 |
+                        number:'1.1-1' }}M</h2>
+                    <div class="trend info">
+                        <mat-icon>visibility</mat-icon> Proyección estimada
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. ANALYTICS DUAL VIEW -->
+            <section class="analytics-grid fade-in">
+                <div class="chart-box large">
+                    <div class="box-header">
+                        <div class="header-main">
+                            <h3>Pipeline de Ventas</h3>
+                            <p>Distribución por estados del embudo</p>
+                        </div>
+                        <button class="btn-icon-sm"><mat-icon>more_vert</mat-icon></button>
+                    </div>
+                    <div class="chart-content">
+                        <canvas baseChart [data]="funnelChartData" [options]="chartOptions" [type]="'bar'"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-box">
+                    <div class="box-header">
+                        <div class="header-main">
+                            <h3>Estado Operativo</h3>
+                            <p>Disponibilidad de grúas</p>
+                        </div>
+                        <div class="asset-count">{{ data.executiveKPIs?.inventory?.totalEquipos || 0 }} Equipos</div>
+                    </div>
+                    <div class="chart-content doughnut-view">
+                        <canvas baseChart [data]="fleetChartData" [options]="chartOptions" [type]="'doughnut'"></canvas>
+                        <div class="chart-overlay-data">
+                            <span class="val">{{ data.executiveKPIs?.inventory?.disponibles || 0 }}</span>
+                            <span class="lbl">Listas</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. FEED & INSIGHTS GRID -->
+            <section class="insights-grid fade-in">
+
+                <!-- Left: Alerts & Operational Status -->
+                <div class="insight-column">
+                    <div class="widget-card alerts" *ngIf="data.executiveKPIs?.alerts?.length">
+                        <div class="widget-header">
+                            <mat-icon>notifications_active</mat-icon>
+                            <span>Alertas Críticas</span>
+                        </div>
+                        <div class="alerts-stream">
+                            <div class="alert-pill" *ngFor="let alert of data.executiveKPIs?.alerts"
+                                [class]="alert.type">
+                                <span class="alert-dot"></span>
+                                <div class="alert-body">
+                                    <strong>{{ alert.title }}</strong>
+                                    <p>{{ alert.message }}</p>
+                                </div>
                             </div>
-                            <div class="activity-content">
-                                <p class="activity-description">{{ activity.description }}</p>
-                                <span class="activity-time">{{ activity.timestamp | date:'short' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="widget-card stats-mini">
+                        <div class="mini-row">
+                            <div class="mini-item">
+                                <span class="m-lbl">Ticket Promedio</span>
+                                <span class="m-val">${{ (data.executiveKPIs?.commercial?.ticketPromedio || 0) / 1000 |
+                                    number:'1.0-0' }}K</span>
+                            </div>
+                            <div class="mini-item">
+                                <span class="m-lbl">Retención Clientes</span>
+                                <span class="m-val">{{ data.executiveKPIs?.clients?.tasaRetencion || 0 | number:'1.0-0'
+                                    }}%</span>
                             </div>
                         </div>
-                        <div class="empty-state" *ngIf="!data?.recentActivity?.length">
+                    </div>
+                </div>
+
+                <!-- Center: Secondary Statistics -->
+                <div class="insight-column">
+                    <div class="widget-card">
+                        <div class="widget-header">
+                            <mat-icon>query_stats</mat-icon>
+                            <span>Proyecciones y Forecast</span>
+                        </div>
+                        <div class="forecast-list">
+                            <div class="forecast-item">
+                                <div class="f-info">
+                                    <span class="f-lbl">Forecast Mensual</span>
+                                    <span class="f-val">${{ (data.executiveKPIs?.financial?.forecastMensual || 0) /
+                                        1000000 | number:'1.1-1' }}M</span>
+                                </div>
+                                <div class="f-progress">
+                                    <div class="bar" [style.width]="'75%'"></div>
+                                </div>
+                            </div>
+                            <div class="forecast-item">
+                                <div class="f-info">
+                                    <span class="f-lbl">Cuentas por Cobrar</span>
+                                    <span class="f-val">${{ (data.executiveKPIs?.financial?.cuentasPorCobrar || 0) /
+                                        1000000 | number:'1.1-1' }}M</span>
+                                </div>
+                                <div class="f-progress">
+                                    <div class="bar" [style.width]="'40%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Recent System Activity -->
+                <div class="insight-column overflow">
+                    <div class="widget-card activity">
+                        <div class="widget-header">
                             <mat-icon>history</mat-icon>
-                            <p>No hay actividad reciente</p>
+                            <span>Actividad Reciente</span>
+                            <button class="btn-link" [routerLink]="['/admin/logs']">Ver todos</button>
+                        </div>
+                        <div class="activity-feed">
+                            <div class="feed-entry" *ngFor="let activity of data.recentActivity">
+                                <div class="entry-line"></div>
+                                <div class="entry-icon">
+                                    <mat-icon>{{ activity.icon }}</mat-icon>
+                                </div>
+                                <div class="entry-content">
+                                    <p>{{ activity.description }}</p>
+                                    <span class="time">{{ activity.timestamp }}</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+
+            </section>
         </div>
     </div>
 </div>

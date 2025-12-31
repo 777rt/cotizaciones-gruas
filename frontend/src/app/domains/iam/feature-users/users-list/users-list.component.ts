@@ -9,10 +9,12 @@ import { NgChartsModule } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { SidebarComponent } from '@app/shared/ui-common/sidebar/sidebar.component';
 
+import { MatTooltipModule } from '@angular/material/tooltip';
+
 @Component({
     selector: 'app-users-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, SidebarComponent, RutFormatPipe, MatIconModule, NgChartsModule],
+    imports: [CommonModule, RouterModule, SidebarComponent, RutFormatPipe, MatIconModule, NgChartsModule, MatTooltipModule],
     templateUrl: './users-list.component.html',
     styleUrls: ['./users-list.component.css'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -50,14 +52,15 @@ export class UsersListComponent implements OnInit {
             {
                 data: [],
                 label: 'Nuevos Usuarios',
-                fill: true,
+                fill: false, // Remove fill for cleaner look
                 tension: 0.4,
-                borderColor: '#3b82f6',
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderColor: '#2563eb', // Standard SaaS Blue
+                borderWidth: 3,
                 pointBackgroundColor: '#2563eb',
                 pointBorderColor: '#fff',
                 pointHoverBackgroundColor: '#fff',
-                pointHoverBorderColor: '#2563eb'
+                pointHoverBorderColor: '#2563eb',
+                pointRadius: 4
             }
         ]
     };
@@ -67,18 +70,31 @@ export class UsersListComponent implements OnInit {
         plugins: {
             legend: {
                 display: false
+            },
+            tooltip: {
+                backgroundColor: '#1e293b',
+                padding: 12,
+                titleFont: { size: 14, weight: 'bold' },
+                bodyFont: { size: 13 },
+                displayColors: false
             }
         },
         scales: {
             y: {
                 beginAtZero: true,
                 grid: {
-                    color: '#f3f4f6'
+                    color: '#f1f5f9'
+                },
+                ticks: {
+                    font: { size: 11 }
                 }
             },
             x: {
                 grid: {
                     display: false
+                },
+                ticks: {
+                    font: { size: 11 }
                 }
             }
         }
@@ -89,8 +105,8 @@ export class UsersListComponent implements OnInit {
         datasets: [
             {
                 data: [0, 0],
-                backgroundColor: ['#f59e0b', '#10b981'],
-                hoverBackgroundColor: ['#d97706', '#059669'],
+                backgroundColor: ['#2563eb', '#e2e8f0'], // Blue and Slate
+                hoverBackgroundColor: ['#1d4ed8', '#cbd5e1'],
                 borderWidth: 0
             }
         ]
@@ -98,13 +114,14 @@ export class UsersListComponent implements OnInit {
     public distributionChartOptions: ChartOptions<'doughnut'> = {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '70%',
+        cutout: '80%',
         plugins: {
             legend: {
                 position: 'bottom',
                 labels: {
                     usePointStyle: true,
-                    padding: 20
+                    padding: 20,
+                    font: { size: 12, weight: 600 }
                 }
             }
         }

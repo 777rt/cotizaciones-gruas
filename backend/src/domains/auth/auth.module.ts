@@ -16,7 +16,7 @@ import { JwtAuthGuard } from './application/guards/jwt-auth.guard';
         JwtModule.registerAsync({
             imports: [ConfigModule],
             useFactory: async (configService: ConfigService) => ({
-                secret: configService.get<string>('JWT_SECRET'),
+                secret: configService.get<string>('JWT_SECRET') || 'fallback_secret_key_2025',
                 signOptions: { expiresIn: '15m' },
             }),
             inject: [ConfigService],

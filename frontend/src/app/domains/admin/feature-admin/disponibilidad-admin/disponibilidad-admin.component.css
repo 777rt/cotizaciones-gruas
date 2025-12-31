@@ -1,0 +1,38 @@
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .sidebar-backdrop {
+        display: block;
+    }
+}
+
+.main-content-wrapper {
+    flex: 1;
+    margin-left: 280px;
+    transition: margin-left 0.3s ease;
+}
+
+@media (max-width: 1024px) {
+    .main-content-wrapper {
+        margin-left: 0;
+    }
+}
+
+.main-content {
+    width: 100%;
+}

@@ -151,7 +151,7 @@ export class SystemConfigService {
     const existing = await this.findByKey(key);
     if (!existing) {
       await this.saveConfig({ key, value: defaultValue, category, description, scope: ConfigScope.DEFAULT, scopeId: 0 });
-      console.log(`Config created: ${key} = ${defaultValue}`);
+
     }
   }
 
@@ -160,7 +160,7 @@ export class SystemConfigService {
     return new Promise((resolve) => {
       console.log('Reiniciando servicios del sistema...');
       setTimeout(() => {
-        console.log('Servicios reiniciados correctamente.');
+
         resolve({
           message: 'Servicios reiniciados correctamente. El sistema está operativo.',
           status: 'OK',
@@ -172,7 +172,7 @@ export class SystemConfigService {
 
   async clearCache(): Promise<any> {
     return new Promise(async (resolve) => {
-      console.log('Limpiando caché del sistema...');
+
 
       try {
         // Clear TypeORM query cache if enabled
@@ -181,7 +181,7 @@ export class SystemConfigService {
         // Clear query result cache
         if (this.configRepository.manager.connection.queryResultCache) {
           await this.configRepository.manager.connection.queryResultCache.clear();
-          console.log('✓ Caché de consultas limpiado');
+
         }
 
         // Release query runner
@@ -189,7 +189,7 @@ export class SystemConfigService {
 
         // Simulate additional cache clearing operations
         setTimeout(() => {
-          console.log('✓ Caché de sistema limpiado correctamente');
+
           resolve({
             message: 'Caché limpiado correctamente. El sistema está optimizado.',
             status: 'OK',
@@ -247,7 +247,7 @@ export class SystemConfigService {
           order: { createdAt: 'DESC' }
         });
 
-        console.log('Last backup query result:', lastBackup);
+
 
         if (lastBackup && lastBackup.createdAt) {
           const backupDate = new Date(lastBackup.createdAt);
@@ -266,7 +266,7 @@ export class SystemConfigService {
             lastBackupFormatted = backupDate.toLocaleDateString('es-CL');
           }
         } else {
-          console.log('No completed backups found in database');
+
         }
       } catch (backupError) {
         console.error('Error getting last backup:', backupError);
@@ -420,7 +420,7 @@ export class SystemConfigService {
 
   async saveNetworkConfig(config: any): Promise<any> {
     try {
-      console.log('Saving network configuration:', config);
+
 
       // Get the active configuration or create a new one
       let networkConfig = await this.networkConfigRepository.findOne({
@@ -455,7 +455,7 @@ export class SystemConfigService {
       // Save to database
       const savedConfig = await this.networkConfigRepository.save(networkConfig);
 
-      console.log('Network configuration saved successfully:', savedConfig);
+
 
       return {
         message: 'Configuración de red guardada correctamente',
@@ -701,9 +701,7 @@ export class SystemConfigService {
 
       args.push(safeDbName);
 
-      console.log('Executing backup with args:', args.map((arg, i) =>
-        i === args.indexOf(safeDbUser) + 1 ? '***' : arg
-      ));
+
 
       // Ejecutar mysqldump con spawn (más seguro que exec)
       const mysqldump = spawn(mysqldumpPath, args);

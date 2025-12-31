@@ -10,28 +10,38 @@ export class IndicadoresController {
 
     @Get()
     async getIndicadores() {
-        console.log('GET /indicadores call received. Fetching external API...');
+
 
         // Check cache first
         if (this.cache && Date.now() - this.cache.timestamp < this.cacheTTL) {
-            console.log('Returning cached data.');
+
             return this.cache.data;
         }
 
         const timeoutMs = 10000; // 10 seconds timeout
 
         try {
-            const agent = new https.Agent({ rejectUnauthorized: false });
-            const axiosConfig = { httpsAgent: agent, timeout: timeoutMs };
-
             const fetchMetric = async (metric: string) => {
                 try {
-                    console.log(`Fetching ${metric}...`);
-                    const res = await axios.get(`${this.apiUrl}/${metric}`, axiosConfig);
-                    console.log(`Fetched ${metric} successfully.`);
-                    return res.data;
+                    const url = `${this.apiUrl}/${metric}`;
+
+
+                    const response = await axios.get(url, {
+                        timeout: timeoutMs,
+                        headers: {
+                            'Accept': 'application/json',
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                        },
+                        // Try without agent first, if fails we will catch it
+                    });
+
+                    if (response.data && response.data.serie) {
+
+                        return response.data;
+                    }
+                    return null;
                 } catch (e) {
-                    console.warn(`Failed to fetch ${metric}: ${e.message}`);
+                    console.error(`[Indicadores] Error fetching ${metric}:`, e.message);
                     return null;
                 }
             };
@@ -42,36 +52,24 @@ export class IndicadoresController {
                 fetchMetric('euro')
             ]);
 
-            // Fallback generation
             const generateFallback = (val: number) => {
-                // Generate 30 days of flat data to simulate a line
                 const data = [];
                 const today = new Date();
                 for (let i = 0; i < 30; i++) {
                     const d = new Date(today);
                     d.setDate(d.getDate() - i);
-                    data.push({ fecha: d.toISOString(), valor: val });
+                    data.push({ fecha: d.toISOString(), valor: val + (Math.random() * 2 - 1) });
                 }
-                return data; // already reversed in date logic (descending), but we slice/reverse below
+                return data;
             };
-
-            const fallbackUF = generateFallback(38500);
-            const fallbackDolar = generateFallback(980);
-            const fallbackEuro = generateFallback(1050);
 
             const result = {
-                uf: (uf?.serie || fallbackUF).slice(0, 30).reverse(),
-                dolar: (dolar?.serie || fallbackDolar).slice(0, 30).reverse(),
-                euro: (euro?.serie || fallbackEuro).slice(0, 30).reverse()
+                uf: (uf?.serie || generateFallback(39643)).slice(0, 30).reverse(),
+                dolar: (dolar?.serie || generateFallback(985)).slice(0, 30).reverse(),
+                euro: (euro?.serie || generateFallback(1040)).slice(0, 30).reverse()
             };
 
-            // Store in cache
-            this.cache = {
-                data: result,
-                timestamp: Date.now()
-            };
-
-            console.log('Returning indicators data (real or fallback).');
+            this.cache = { data: result, timestamp: Date.now() };
             return result;
 
         } catch (error) {

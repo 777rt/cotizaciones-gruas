@@ -1,1126 +1,415 @@
-<div class="main-content-wrapper" style="margin-left: 0; width: 100%; padding: 20px; box-sizing: border-box;">
-    <div class="form-container">
-        <div class="form-header">
-            <div class="header-left">
-                <h1>{{ isEditMode ? 'Editar Cotización' : 'Nueva Cotización' }}</h1>
+<div class="admin-layout">
+    <!-- Solo mostrar sidebar si NO estamos en el área comercial -->
+    <app-sidebar *ngIf="!isCommercialArea" [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+    <div class="sidebar-overlay" *ngIf="sidebarOpen && !isCommercialArea" (click)="toggleSidebar()"></div>
+
+    <div class="main-content" [class.sidebar-open]="sidebarOpen" [class.commercial-area]="isCommercialArea">
+
+        <!-- Premium Header -->
+        <header class="page-header-alt">
+            <div class="header-left-group">
+                <button class="menu-toggle-btn" (click)="toggleSidebar()" style="display: none;">
+                    <mat-icon>menu</mat-icon>
+                </button>
+                <div class="header-icon-box">
+                    <mat-icon>{{ isEditMode ? 'edit_document' : 'add_circle' }}</mat-icon>
+                </div>
+                <div class="header-titles">
+                    <h1>{{ isEditMode ? 'Editar Cotización' : 'Nueva Cotización' }}</h1>
+                    <p>Configure los detalles comerciales, técnicos y logísticos para la propuesta de servicios.</p>
+                </div>
             </div>
-            <button class="btn-back" (click)="cancelar()">
+            <button class="btn-back-premium" (click)="cancelar()">
                 <mat-icon>arrow_back</mat-icon>
-                Volver
+                Volver al listado
             </button>
-        </div>
+        </header>
 
-        <div class="form-card">
-            <form [formGroup]="form" (ngSubmit)="onSubmit()">
-                <!-- Error Alert -->
-                <div *ngIf="error" class="alert alert-danger">
-                    {{ error }}
-                </div>
+        <div class="content-body">
+            <div class="premium-card">
 
-                <!-- Sección: Plantillas de Carga Rápida -->
-                <div class="presets-toolbar"
-                    style="background: #e0f2fe; padding: 15px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #bae6fd;">
-                    <div
-                        style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <mat-icon style="color: #0284c7;">bolt</mat-icon>
-                            <span style="font-weight: 600; color: #0c4a6e;">Carga Rápida:</span>
-                            <span style="color: #64748b; font-size: 0.9em;">Selecciona una plantilla para rellenar
-                                campos automáticamente.</span>
-                        </div>
-                        <div style="display: flex; gap: 10px;">
-                            <button type="button" *ngFor="let key of presetKeys" class="btn-preset"
-                                [class.active]="selectedPreset === key" (click)="applyPreset(key)"
-                                style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: white; cursor: pointer; transition: all 0.2s; font-size: 0.9em; font-weight: 500; color: #334155;">
-                                {{ PRESETS[key].nombre }}
-                            </button>
-                        </div>
+                <form [formGroup]="form" (ngSubmit)="onSubmit()">
+                    <!-- Error Alert -->
+                    <div *ngIf="error" class="security-alert-box warn" style="margin: 2rem;">
+                        <mat-icon>error_outline</mat-icon>
+                        <span>{{ error }}</span>
                     </div>
-                </div>
 
-
-                <div class="form-section">
-                    <h3>Información Básica</h3>
-
-                    <div class="form-grid">
-                        <!-- Cliente -->
-                        <div class="form-group" [class.has-error]="isFieldInvalid('cliente_id')">
-                            <label>
-                                Cliente <span class="required">*</span>
-                            </label>
-                            <select class="form-control" formControlName="cliente_id" (change)="onClienteChange()">
-                                <option value="">Seleccione un cliente</option>
-                                <option *ngFor="let cliente of clientes" [value]="cliente.id">
-                                    {{ cliente.nombreFantasia || cliente.razonSocial }} ({{ cliente.rut }})
-                                </option>
-                            </select>
-                            <span *ngIf="isFieldInvalid('cliente_id')" class="error-message">
-                                {{ getFieldError('cliente_id') }}
-                            </span>
+                    <!-- SECCIÓN 1: Información Básica -->
+                    <div class="form-section-premium">
+                        <div class="section-title">
+                            <mat-icon>assignment</mat-icon>
+                            <h3>Información Básica</h3>
                         </div>
 
-                        <!-- Obra (Input con Sugerencias) -->
-                        <div class="form-group">
-                            <label>Obra / Proyecto (Opcional)</label>
-                            <input type="text" class="form-control" [formControl]="obraSearch" list="obrasList"
-                                (change)="onObraSelected($event)"
-                                placeholder="Seleccionar o escribir nombre de obra...">
-                            <datalist id="obrasList">
-                                <option *ngFor="let obra of obras" [value]="obra.nombre"></option>
-                            </datalist>
-                            <small class="form-text">Escribe el nombre de la obra o selecciona una existente</small>
-                        </div>
-
-                        <!-- Dirección de Obra -->
-                        <div class="form-group full-width" style="position: relative;">
-                            <label>Dirección de Obra (Si es diferente a la del cliente)</label>
-                            <div class="search-input-wrapper">
-                                <input type="text" class="form-control search-input" formControlName="direccion_obra"
-                                    (input)="onAddressInput($event)" placeholder="Ingresar ubicación"
-                                    autocomplete="off">
+                        <div class="form-grid-alt">
+                            <!-- Cliente -->
+                            <div class="form-group-alt">
+                                <label>Cliente <span style="color: #dc2626;">*</span></label>
+                                <select class="form-control-premium" formControlName="cliente_id"
+                                    (change)="onClienteChange()" [class.has-error]="isFieldInvalid('cliente_id')">
+                                    <option value="">Seleccione un cliente...</option>
+                                    <option *ngFor="let cliente of clientes" [value]="cliente.id">
+                                        {{ cliente.nombreFantasia || cliente.razonSocial }} ({{ cliente.rut }})
+                                    </option>
+                                </select>
                             </div>
 
-                            <!-- Sugerencias de Dirección -->
-                            <div *ngIf="addressSuggestions.length > 0" class="suggestions-list">
-                                <div *ngFor="let suggestion of addressSuggestions" (click)="selectAddress(suggestion)"
-                                    class="suggestion-item">
-                                    <mat-icon style="color: #64748b;">location_on</mat-icon>
-                                    <span
-                                        style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; width: 100%;">{{
-                                        suggestion.display_name }}</span>
+                            <!-- Obra -->
+                            <div class="form-group-alt">
+                                <label>Obra / Proyecto</label>
+                                <div class="search-wrapper">
+                                    <input type="text" class="form-control-premium" [formControl]="obraSearch"
+                                        list="obrasList" (change)="onObraSelected($event)"
+                                        placeholder="Buscar o escribir obra...">
+                                    <datalist id="obrasList">
+                                        <option *ngFor="let obra of obras" [value]="obra.nombre"></option>
+                                    </datalist>
+                                </div>
+                            </div>
+
+                            <!-- Dirección -->
+                            <div class="form-group-alt full-width">
+                                <label>Dirección de Operación (Obra)</label>
+                                <div class="search-wrapper">
+                                    <input type="text" class="form-control-premium" formControlName="direccion_obra"
+                                        (input)="onAddressInput($event)"
+                                        placeholder="Ingresar ubicación para georeferencia..." autocomplete="off">
+                                    <div *ngIf="addressSuggestions.length > 0" class="suggestions-list-alt">
+                                        <div *ngFor="let suggestion of addressSuggestions"
+                                            (click)="selectAddress(suggestion)" class="suggestion-row">
+                                            <mat-icon>location_on</mat-icon>
+                                            <span>{{ suggestion.display_name }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fechas -->
+                            <div class="form-group-alt">
+                                <label>Fecha de Emisión <span style="color: #dc2626;">*</span></label>
+                                <input type="date" class="form-control-premium" formControlName="fecha_emision">
+                            </div>
+                            <div class="form-group-alt">
+                                <label>Fecha de Vigencia <span style="color: #dc2626;">*</span></label>
+                                <input type="date" class="form-control-premium" formControlName="fecha_vigencia">
+                            </div>
+                            <div class="form-group-alt">
+                                <label>Validez Oferta (días)</label>
+                                <input type="number" class="form-control-premium" formControlName="validez_dias">
+                            </div>
+
+                            <!-- Contacto -->
+                            <div class="form-group-alt">
+                                <label>Encargado en Obra</label>
+                                <input type="text" class="form-control-premium" formControlName="contacto_nombre"
+                                    placeholder="Nombre completo">
+                            </div>
+                            <div class="form-group-alt">
+                                <label>Teléfono de Contacto</label>
+                                <input type="text" class="form-control-premium" formControlName="contacto_fono"
+                                    placeholder="+56 9 ...">
+                            </div>
+                            <div class="form-group-alt">
+                                <label>Email para Notificaciones</label>
+                                <input type="email" class="form-control-premium" formControlName="contacto_email"
+                                    placeholder="example@obra.cl">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN 2: Requerimientos y Archivos -->
+                    <div class="form-section-premium">
+                        <div class="section-title">
+                            <mat-icon>description</mat-icon>
+                            <h3>Requerimientos y Documentación</h3>
+                        </div>
+                        <div class="form-group-alt full-width">
+                            <label>Alcance del Servicio y Requerimientos Especiales</label>
+                            <textarea class="form-control-premium" formControlName="requerimientos" rows="4"
+                                placeholder="Describa aquí qué necesita el cliente: Tipo de carga, alcance necesario, restricciones de la obra..."></textarea>
+                        </div>
+
+                        <div class="manager-container" style="margin-top: 1.5rem;">
+                            <label
+                                style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: #4e5d78; margin-bottom: 1rem;">
+                                <mat-icon>attach_file</mat-icon> Archivos Adjuntos (Planos, Especificaciones)
+                            </label>
+                            <input type="file" multiple (change)="onFileSelected($event)" class="form-control-premium"
+                                style="background: white;">
+                            <div *ngIf="selectedFiles.length > 0" class="action-list-premium" style="margin-top: 1rem;">
+                                <div *ngFor="let file of selectedFiles; let i = index" class="action-row"
+                                    style="background: white; padding: 0.5rem 1rem; border-radius: 8px;">
+                                    <span style="font-size: 0.85rem; font-weight: 600;">{{ file.name }} ({{ (file.size /
+                                        1024 / 1024) | number:'1.2-2' }} MB)</span>
+                                    <button type="button" class="btn-close" (click)="removeFile(i)"
+                                        style="color: #dc2626;">
+                                        <mat-icon style="font-size: 20px;">delete</mat-icon>
+                                    </button>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Datos de Contacto Específico -->
-                        <div class="form-group">
-                            <label>Contacto en Obra (Nombre)</label>
-                            <input type="text" class="form-control" formControlName="contacto_nombre"
-                                placeholder="Nombre del encargado">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Teléfono Contacto</label>
-                            <input type="text" class="form-control" formControlName="contacto_fono"
-                                placeholder="+56 9 ...">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Email Contacto</label>
-                            <input type="email" class="form-control" formControlName="contacto_email"
-                                placeholder="contacto@obra.cl">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Tiempo Estimado Arriendo</label>
-                            <input type="text" class="form-control" formControlName="tiempo_estimado_arriendo"
-                                placeholder="Ej: 3 Meses">
-                        </div>
-
-                        <!-- Fecha Emisión -->
-                        <div class="form-group" [class.has-error]="isFieldInvalid('fecha_emision')">
-                            <label>
-                                Fecha de Emisión <span class="required">*</span>
-                            </label>
-                            <input type="date" class="form-control" formControlName="fecha_emision">
-                            <span *ngIf="isFieldInvalid('fecha_emision')" class="error-message">
-                                {{ getFieldError('fecha_emision') }}
-                            </span>
-                        </div>
-
-                        <!-- Fecha Vigencia -->
-                        <div class="form-group" [class.has-error]="isFieldInvalid('fecha_vigencia')">
-                            <label>
-                                Fecha de Vigencia <span class="required">*</span>
-                            </label>
-                            <input type="date" class="form-control" formControlName="fecha_vigencia">
-                            <span *ngIf="isFieldInvalid('fecha_vigencia')" class="error-message">
-                                {{ getFieldError('fecha_vigencia') }}
-                            </span>
-                        </div>
-
-                        <!-- Validez en Días -->
-                        <div class="form-group" [class.has-error]="isFieldInvalid('validez_dias')">
-                            <label>
-                                Validez (días) <span class="required">*</span>
-                            </label>
-                            <input type="number" class="form-control" formControlName="validez_dias" min="1">
-                            <span *ngIf="isFieldInvalid('validez_dias')" class="error-message">
-                                {{ getFieldError('validez_dias') }}
-                            </span>
-                        </div>
-
-                        <!-- IVA -->
-                        <div class="form-group" [class.has-error]="isFieldInvalid('iva')">
-                            <label>
-                                IVA (%) <span class="required">*</span>
-                            </label>
-                            <input type="number" class="form-control" formControlName="iva" min="0" max="100"
-                                step="0.01">
-                            <span *ngIf="isFieldInvalid('iva')" class="error-message">
-                                {{ getFieldError('iva') }}
-                            </span>
-                        </div>
                     </div>
 
-                    <!-- Requiere Factura -->
-                    <div class="form-group-checkbox">
-                        <label class="checkbox-label">
-                            <input type="checkbox" formControlName="requiere_factura">
-                            <span>Requiere Factura</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Sección: Requerimientos Iniciales (Etapa Borrador) -->
-                <div class="form-section">
-                    <h3>Requerimientos del Cliente</h3>
-                    <p class="section-desc">Especifique aquí las necesidades puntuales del cliente y mencione si existen
-                        archivos adjuntos relevantes (planos, especificaciones, etc).</p>
-
-                    <div class="form-group full-width">
-                        <label>Detalle de los Requerimientos</label>
-                        <textarea class="form-control" formControlName="requerimientos" rows="5"
-                            placeholder="Describa aquí qué necesita el cliente: Tipo de carga, alcance necesario, restricciones de la obra, si envió planos por correo, etc."></textarea>
-                    </div>
-
-                    <div class="form-group full-width"
-                        style="background: #f8fafc; padding: 15px; border: 1px dashed #cbd5e1; border-radius: 8px;">
-                        <label
-                            style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #475569;">
-                            <mat-icon>attach_file</mat-icon> Archivos Adjuntos (Referencia y Carga)
-                        </label>
-
-                        <!-- File Input Habilitado -->
-                        <div class="file-upload-container"
-                            style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
-                            <input type="file" multiple (change)="onFileSelected($event)" class="form-control"
-                                style="width: auto;">
-                            <span *ngIf="isUploadingFiles" style="color: blue;">Subiendo archivos...</span>
-                        </div>
-
-                        <!-- Lista de archivos seleccionados -->
-                        <div *ngIf="selectedFiles.length > 0" class="selected-files-list" style="margin-top: 10px;">
-                            <ul style="list-style: none; padding: 0;">
-                                <li *ngFor="let file of selectedFiles; let i = index"
-                                    style="display: flex; justify-content: space-between; align-items: center; padding: 5px; background: white; border-bottom: 1px solid #eee;">
-                                    <span>{{ file.name }} ({{ (file.size / 1024 / 1024) | number:'1.2-2' }} MB)</span>
-                                    <button type="button" (click)="removeFile(i)"
-                                        style="border: none; background: transparent; color: red; cursor: pointer;">
-                                        <mat-icon style="font-size: 18px;">close</mat-icon>
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <small class="form-text" style="color: #64748b;">Puede adjuntar planos, especificaciones
-                            técnicas o correos del cliente.</small>
-                    </div>
-                </div>
-
-                <!-- Sección: Especificaciones Técnicas del Equipo -->
-                <div class="form-section">
-                    <details>
-                        <summary
-                            style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; list-style: none;">
-                            <h3 style="margin: 0;">Especificaciones Técnicas del Equipo</h3>
+                    <!-- SECCIÓN 3: Especificaciones Técnicas (Colapsable) -->
+                    <details class="collapsible-section">
+                        <summary class="collapsible-header">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <mat-icon>engineering</mat-icon>
+                                <h3>Especificaciones Técnicas del Equipo</h3>
+                            </div>
                             <mat-icon>expand_more</mat-icon>
                         </summary>
-                        <div style="margin-top: 15px;">
-                            <p class="section-desc">Detalles técnicos del equipo a cotizar. Estos datos se mostrarán en
-                                la cotización final.</p>
-
-                            <div class="form-grid">
-                                <!-- Selector de Equipo Base (Autocompletar) -->
-                                <div class="form-group full-width"
-                                    style="background: #eff6ff; padding: 10px; border-radius: 6px; border: 1px dashed #bfdbfe; margin-bottom: 20px;">
-                                    <label style="color: #1e3a8a; font-weight: 600;">🤖 Cargar Datos desde Inventario
-                                        (Opcional)</label>
-                                    <select class="form-control" (change)="onEquipoChange($event)">
-                                        <option value="">-- Seleccionar Equipo del Sistema --</option>
-                                        <option *ngFor="let eq of equipos" [value]="eq.id">
-                                            {{ eq.nombre }} ({{ eq.tipo }}) - Cap: {{ eq.capacidadMax }}t
-                                        </option>
-                                    </select>
-                                    <small class="form-text" style="color: #1e40af;">Seleccionar un equipo rellenará
-                                        automáticamente los campos técnicos a continuación.</small>
-                                </div>
-
-                                <!-- Tipo de Grúa -->
-                                <div class="form-group">
+                        <div class="collapsible-content">
+                            <div class="manager-container" style="margin-bottom: 2rem; border: 1px solid #bfdbfe;">
+                                <label
+                                    style="color: #1a233a; font-weight: 800; font-size: 0.8rem; text-transform: uppercase;">🤖
+                                    Cargar desde Inventario</label>
+                                <select class="form-control-premium" (change)="onEquipoChange($event)"
+                                    style="background: white; margin-top: 8px;">
+                                    <option value="">-- Seleccionar Equipo del Sistema --</option>
+                                    <option *ngFor="let eq of equipos" [value]="eq.id">
+                                        {{ eq.nombre }} ({{ eq.tipo }}) - Cap: {{ eq.capacidadMax }}t
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="form-grid-alt">
+                                <div class="form-group-alt">
                                     <label>Tipo de Grúa</label>
-                                    <select class="form-control" formControlName="tipo_grua">
+                                    <select class="form-control-premium" formControlName="tipo_grua">
                                         <option value="">Seleccione tipo</option>
                                         <option value="GRUA_TORRE">Grúa Torre</option>
                                         <option value="GRUA_MOVIL">Grúa Móvil</option>
                                         <option value="PLUMA">Pluma</option>
-                                        <option value="EQUIPO_APOYO">Equipo de Apoyo</option>
                                         <option value="OTRO">Otro</option>
                                     </select>
                                 </div>
-
-                                <!-- Modelo -->
-                                <div class="form-group">
+                                <div class="form-group-alt">
                                     <label>Modelo</label>
-                                    <input type="text" class="form-control" formControlName="modelo_grua"
+                                    <input type="text" class="form-control-premium" formControlName="modelo_grua"
                                         placeholder="Ej: JASO JT-5013">
                                 </div>
-
-                                <!-- Capacidad -->
-                                <div class="form-group">
-                                    <label>Capacidad (toneladas)</label>
-                                    <input type="number" class="form-control" formControlName="capacidad_grua"
-                                        placeholder="Ej: 4" step="0.01">
+                                <div class="form-group-alt">
+                                    <label>Capacidad (t)</label>
+                                    <input type="number" class="form-control-premium" formControlName="capacidad_grua">
                                 </div>
-
-                                <!-- Altura Máxima -->
-                                <div class="form-group">
-                                    <label>Altura Máxima (metros)</label>
-                                    <input type="number" class="form-control" formControlName="altura_maxima"
-                                        placeholder="Ej: 41" step="0.01">
+                                <div class="form-group-alt">
+                                    <label>Altura Máx (m)</label>
+                                    <input type="number" class="form-control-premium" formControlName="altura_maxima">
                                 </div>
-
-                                <!-- Alcance Máximo -->
-                                <div class="form-group">
-                                    <label>Alcance Máximo (metros)</label>
-                                    <input type="number" class="form-control" formControlName="alcance_maximo"
-                                        placeholder="Ej: 55" step="0.01">
+                                <div class="form-group-alt">
+                                    <label>Alcance Máx (m)</label>
+                                    <input type="number" class="form-control-premium" formControlName="alcance_maximo">
                                 </div>
-
-                                <!-- Alimentación -->
-                                <div class="form-group">
-                                    <label>Alimentación Eléctrica</label>
-                                    <input type="text" class="form-control" formControlName="alimentacion"
-                                        placeholder="Ej: 220/380V trifásico">
+                                <div class="form-group-alt">
+                                    <label>Alimentación</label>
+                                    <input type="text" class="form-control-premium" formControlName="alimentacion"
+                                        placeholder="Ej: 380V Trifásico">
                                 </div>
+                            </div>
+                            <div class="form-group-alt full-width" style="margin-top: 1.5rem;">
+                                <label>Implementos y Accesorios Incluidos</label>
+                                <textarea class="form-control-premium" formControlName="implementos_adicionales"
+                                    rows="3" placeholder="Contrapesos, ejes, balancines..."></textarea>
+                            </div>
+                        </div>
+                    </details>
 
-                                <!-- Tipo de Combustible -->
-                                <div class="form-group">
-                                    <label>Tipo de Combustible/Energía</label>
-                                    <select class="form-control" formControlName="tipo_combustible">
-                                        <option value="">Seleccione tipo</option>
-                                        <option value="Eléctrico">Eléctrico</option>
-                                        <option value="Diésel">Diésel</option>
-                                        <option value="Gasolina">Gasolina</option>
-                                        <option value="Híbrido">Híbrido</option>
-                                        <option value="Otro">Otro</option>
+                    <!-- SECCIÓN 4: Logística y Operación (Colapsable) -->
+                    <details class="collapsible-section">
+                        <summary class="collapsible-header">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <mat-icon>local_shipping</mat-icon>
+                                <h3>Logística, Montaje y Operación</h3>
+                            </div>
+                            <mat-icon>expand_more</mat-icon>
+                        </summary>
+                        <div class="collapsible-content">
+                            <div class="form-grid-alt">
+                                <div class="form-group-alt">
+                                    <label>Costo Transporte (UF)</label>
+                                    <input type="number" class="form-control-premium"
+                                        formControlName="transporte_costo">
+                                </div>
+                                <div class="form-group-alt">
+                                    <label>Costo Montaje (UF)</label>
+                                    <input type="number" class="form-control-premium" formControlName="montaje_costo">
+                                </div>
+                                <div class="form-group-alt">
+                                    <label>Costo Desmontaje (UF)</label>
+                                    <input type="number" class="form-control-premium"
+                                        formControlName="desmontaje_costo">
+                                </div>
+                                <div class="form-group-alt">
+                                    <div class="checkbox-card" style="height: 100%;">
+                                        <input type="checkbox" formControlName="incluye_operador">
+                                        <label>Incluye Operador</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div *ngIf="form.get('incluye_operador')?.value" class="manager-container"
+                                style="margin-top: 1.5rem;">
+                                <div class="form-grid-alt">
+                                    <div class="form-group-alt">
+                                        <label>Tarifa Diaria Operador</label>
+                                        <input type="number" class="form-control-premium"
+                                            formControlName="operador_tarifa_diaria" style="background: white;">
+                                    </div>
+                                    <div class="form-group-alt">
+                                        <label>Hora Extra L-V</label>
+                                        <input type="number" class="form-control-premium"
+                                            formControlName="operador_hora_extra_lv" style="background: white;">
+                                    </div>
+                                    <div class="form-group-alt">
+                                        <label>Hora Extra Finde</label>
+                                        <input type="number" class="form-control-premium"
+                                            formControlName="operador_hora_extra_finde" style="background: white;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- SECCIÓN 5: Costos y Tarifas (Colapsable) -->
+                    <details class="collapsible-section">
+                        <summary class="collapsible-header">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <mat-icon>payments</mat-icon>
+                                <h3>Desglose de Costos y Tarifas</h3>
+                            </div>
+                            <mat-icon>expand_more</mat-icon>
+                        </summary>
+                        <div class="collapsible-content">
+                            <div class="form-grid-alt">
+                                <div class="form-group-alt">
+                                    <label>Moneda de Cotización</label>
+                                    <select class="form-control-premium" formControlName="moneda">
+                                        <option value="UF">Unidad de Fomento (UF)</option>
+                                        <option value="CLP">Peso Chileno (CLP)</option>
+                                        <option value="USD">Dólar (USD)</option>
                                     </select>
                                 </div>
-
-                                <!-- Potencia Nominal -->
-                                <div class="form-group">
-                                    <label>Potencia Nominal (kW o HP)</label>
-                                    <input type="number" class="form-control" formControlName="potencia_nominal"
-                                        placeholder="Ej: 75" step="0.01">
+                                <div class="form-group-alt">
+                                    <label>Tarifa Mensual Base</label>
+                                    <input type="number" class="form-control-premium" formControlName="tarifa_mensual">
                                 </div>
-
-                                <!-- Espacio de Montaje -->
-                                <div class="form-group">
-                                    <label>Espacio de Montaje</label>
-                                    <input type="text" class="form-control" formControlName="espacio_montaje"
-                                        placeholder="Ej: Zapata, Empotrada">
+                                <div class="form-group-alt">
+                                    <label>Seguro Equipo (Deducible)</label>
+                                    <input type="number" class="form-control-premium"
+                                        formControlName="seguro_responsabilidad_civil" placeholder="Ej: 10 UF">
                                 </div>
-
-                                <!-- Año de Fabricación -->
-                                <div class="form-group">
-                                    <label>Año de Fabricación</label>
-                                    <input type="number" class="form-control" formControlName="anio_fabricacion"
-                                        placeholder="Ej: 2020" min="1900" max="2100">
-                                </div>
-
-                                <!-- Antigüedad -->
-                                <div class="form-group">
-                                    <label>Antigüedad (años)</label>
-                                    <input type="number" class="form-control" formControlName="antiguedad_equipo"
-                                        placeholder="Ej: 3" min="0">
-                                </div>
-                            </div>
-
-                            <!-- Implementos Adicionales -->
-                            <div class="form-group full-width">
-                                <label>Implementos Adicionales</label>
-                                <textarea class="form-control" formControlName="implementos_adicionales" rows="3"
-                                    placeholder="Ej: Ejes adicionales, contrapesos, accesorios especiales..."></textarea>
-                                <small class="form-text">Describe los implementos, ejes, contrapesos u otros accesorios
-                                    que se
-                                    incluyen</small>
-                            </div>
-
-                            <!-- Certificados Técnicos -->
-                            <div class="form-group full-width">
-                                <label>Certificados Técnicos</label>
-                                <textarea class="form-control" formControlName="certificados_tecnicos" rows="3"
-                                    placeholder="Ej: Certificado OCA vigente hasta 2025, Certificado de montaje..."></textarea>
-                                <small class="form-text">Lista los certificados técnicos que acompañan al equipo</small>
-                            </div>
-                        </div>
-                    </details>
-                </div>
-
-                <!-- Sección: Información Logística y Operativa -->
-                <div class="form-section">
-                    <details>
-                        <summary
-                            style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; list-style: none;">
-                            <h3 style="margin: 0;">Información Logística y Operativa</h3>
-                            <mat-icon>expand_more</mat-icon>
-                        </summary>
-                        <div style="margin-top: 15px;">
-                            <h3>Información Logística y Operativa</h3>
-                            <p class="section-desc">Detalles de transporte, montaje, operación y suministros. Estos
-                                costos se
-                                pueden incluir como ítems separados en la cotización.</p>
-
-                            <!-- Subsección: Transporte al Sitio -->
-                            <h4 style="margin-top: 20px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">🚚
-                                Transporte al
-                                Sitio</h4>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Costo de Transporte</label>
-                                    <input type="number" class="form-control" formControlName="transporte_costo"
-                                        placeholder="Ej: 32" step="0.01">
-                                    <small class="form-text">En la moneda seleccionada (UF, CLP, USD)</small>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Plazo de Transporte</label>
-                                    <input type="text" class="form-control" formControlName="transporte_plazo"
-                                        placeholder="Ej: 3-5 días hábiles">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Recargo Fin de Semana (%)</label>
-                                    <input type="number" class="form-control" formControlName="transporte_recargo_finde"
-                                        placeholder="Ej: 50" step="0.01" min="0" max="100">
-                                </div>
-
-                                <div class="form-group-checkbox" style="align-self: flex-end; margin-bottom: 12px;">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="transporte_regreso_incluido">
-                                        <span>Incluye Transporte de Regreso</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Detalle de Transporte</label>
-                                <textarea class="form-control" formControlName="transporte_detalle" rows="3"
-                                    placeholder="Ej: Transporte empotrada 0-40m: 32 UF. Recargo por tramo adicional: +5 UF por cada 10m. Incluye grúa auxiliar para descarga."></textarea>
-                                <small class="form-text">Especifica tarifas por tramo de altura o distancia, recargos
-                                    especiales, etc.</small>
-                            </div>
-
-                            <!-- Subsección: Montaje y Desmontaje -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">🔧
-                                Montaje y
-                                Desmontaje</h4>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Costo de Montaje</label>
-                                    <input type="number" class="form-control" formControlName="montaje_costo"
-                                        placeholder="Ej: 59.3" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Costo de Desmontaje</label>
-                                    <input type="number" class="form-control" formControlName="desmontaje_costo"
-                                        placeholder="Ej: 45" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Tiempo Estimado</label>
-                                    <input type="text" class="form-control" formControlName="montaje_tiempo_estimado"
-                                        placeholder="Ej: 2 días">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Altura Base Incluida (m)</label>
-                                    <input type="number" class="form-control" formControlName="montaje_altura_base"
-                                        placeholder="Ej: 66" step="0.01">
-                                    <small class="form-text">Altura incluida en el precio base</small>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Recargo por Metro Adicional</label>
-                                    <input type="number" class="form-control" formControlName="montaje_recargo_altura"
-                                        placeholder="Ej: 0.5" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Recargo Fin de Semana (%)</label>
-                                    <input type="number" class="form-control" formControlName="montaje_recargo_finde"
-                                        placeholder="Ej: 50" step="0.01" min="0" max="100">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Viáticos Cuadrilla</label>
-                                    <input type="number" class="form-control" formControlName="viaticos_cuadrilla"
-                                        placeholder="Ej: 40" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Días de Viáticos</label>
-                                    <input type="number" class="form-control" formControlName="viaticos_dias"
-                                        placeholder="Ej: 2" min="0">
-                                </div>
-                            </div>
-
-                            <!-- Subsección: Operador -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">👷
-                                Operador</h4>
-
-                            <div class="form-group-checkbox" style="margin-bottom: 15px;">
-                                <label class="checkbox-label">
-                                    <input type="checkbox" formControlName="incluye_operador">
-                                    <span>El arriendo incluye operador certificado</span>
-                                </label>
-                            </div>
-
-                            <div *ngIf="form.get('incluye_operador')?.value"
-                                style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label>Tarifa Diaria Operador</label>
-                                        <input type="number" class="form-control"
-                                            formControlName="operador_tarifa_diaria" placeholder="Ej: 2" step="0.01">
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label>Tarifa Mensual Operador</label>
-                                        <input type="number" class="form-control"
-                                            formControlName="operador_tarifa_mensual" placeholder="Ej: 55" step="0.01">
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label>Hora Extra L-V</label>
-                                        <input type="number" class="form-control"
-                                            formControlName="operador_hora_extra_lv" placeholder="Ej: 0.34" step="0.01">
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label>Hora Extra Sáb-Dom/Festivos</label>
-                                        <input type="number" class="form-control"
-                                            formControlName="operador_hora_extra_finde" placeholder="Ej: 0.45"
-                                            step="0.01">
-                                    </div>
-                                </div>
-
-                                <div class="form-group full-width">
-                                    <label>Observaciones sobre Operador</label>
-                                    <textarea class="form-control" formControlName="operador_observaciones" rows="2"
-                                        placeholder="Ej: Incluye operador certificado con todos sus documentos y certificados vigentes. Licencia clase D, certificación SEC."></textarea>
-                                </div>
-                            </div>
-
-                            <!-- Subsección: Combustible y Energía -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">⚡
-                                Combustible y
-                                Energía</h4>
-
-                            <div class="form-grid">
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="combustible_incluido">
-                                        <span>Combustible Incluido</span>
-                                    </label>
-                                </div>
-
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="energia_incluida">
-                                        <span>Energía Eléctrica Incluida</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Observaciones sobre Combustible/Energía</label>
-                                <textarea class="form-control" formControlName="combustible_observaciones" rows="3"
-                                    placeholder="Ej: El equipo se entrega con combustible seco. Es responsabilidad del cliente abastecer combustible a los equipos durante el arriendo. Consumo estimado: 15 litros/día."></textarea>
-                                <small class="form-text">Especifica condiciones de entrega, responsabilidades y consumos
-                                    estimados</small>
-                            </div>
-                        </div>
-                    </details>
-                </div>
-
-                <!-- Sección: Desglose de Costos y Tarifas -->
-                <div class="form-section">
-                    <details>
-                        <summary
-                            style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; list-style: none;">
-                            <h3 style="margin: 0;">Desglose de Costos y Tarifas</h3>
-                            <mat-icon>expand_more</mat-icon>
-                        </summary>
-                        <div style="margin-top: 15px;">
-                            <p class="section-desc">Definición detallada de tarifas base, recargos y seguros aplicables.
-                            </p>
-
-                            <!-- Subsección: Tarifas Base -->
-                            <h4 style="margin-top: 20px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">💰
-                                Tarifas Base
-                            </h4>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Tarifa Diaria</label>
-                                    <input type="number" class="form-control" formControlName="tarifa_diaria"
-                                        placeholder="Ej: 5 UF" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Tarifa Semanal</label>
-                                    <input type="number" class="form-control" formControlName="tarifa_semanal"
-                                        placeholder="Ej: 30 UF" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Tarifa Mensual</label>
-                                    <input type="number" class="form-control" formControlName="tarifa_mensual"
-                                        placeholder="Ej: 100 UF" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Descuento Semanal (%)</label>
-                                    <input type="number" class="form-control" formControlName="descuento_semanal"
-                                        placeholder="Ej: 10" step="0.01" min="0" max="100">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Descuento Mensual (%)</label>
-                                    <input type="number" class="form-control" formControlName="descuento_mensual"
-                                        placeholder="Ej: 20" step="0.01" min="0" max="100">
-                                </div>
-                            </div>
-
-                            <!-- Subsección: Horas Extras y Recargos -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">⏱️ Horas
-                                Extras
-                                y Recargos</h4>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Hora Extra L-V</label>
-                                    <input type="number" class="form-control" formControlName="hora_extra_lv"
-                                        placeholder="Ej: 0.5 UF" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Hora Extra Sáb (Pm)</label>
-                                    <input type="number" class="form-control" formControlName="hora_extra_sabado"
-                                        placeholder="Ej: 0.7 UF" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Tarifa Sábado (8-14h)</label>
-                                    <input type="number" class="form-control" formControlName="tarifa_sabado_manana"
-                                        placeholder="Ej: 7 UF" step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Hora Dom/Festivo</label>
-                                    <input type="number" class="form-control"
-                                        formControlName="hora_extra_domingo_festivo" placeholder="Ej: 1.0 UF"
-                                        step="0.01">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Recargo Nocturno (%)</label>
-                                    <input type="number" class="form-control" formControlName="recargo_nocturno"
-                                        placeholder="Ej: 25" step="0.01" min="0" max="100">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Recargo Festivo (%)</label>
-                                    <input type="number" class="form-control" formControlName="recargo_festivo"
-                                        placeholder="Ej: 50" step="0.01" min="0" max="100">
-                                </div>
-                            </div>
-
-                            <!-- Subsección: Seguros -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">🛡️
-                                Seguros
-                                Obligatorios</h4>
-                            <div class="form-grid">
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="seguro_equipo_incluido">
-                                        <span>Seguro de equipo incluido</span>
-                                    </label>
-                                </div>
-
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="seguro_operador_incluido">
-                                        <span>Seguro de operador incluido</span>
-                                    </label>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Seguro Resp. Civil (Valor)</label>
-                                    <input type="number" class="form-control"
-                                        formControlName="seguro_responsabilidad_civil" placeholder="Ej: 10 UF"
-                                        step="0.01">
-                                </div>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Observaciones Seguros</label>
-                                <textarea class="form-control" formControlName="seguro_observaciones" rows="2"
-                                    placeholder="Ej: Certifica que la máquina cuenta con sus pólizas activas. Responsabilidad civil hasta 2000 UF."></textarea>
-                            </div>
-
-                            <!-- Subsección: Imprevistos y Otros -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">⚠️
-                                Imprevistos y
-                                Variaciones</h4>
-                            <div class="form-grid">
-                                <div class="form-group-checkbox" style="align-self: flex-end; margin-bottom: 12px;">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="permite_reajuste_tarifa">
-                                        <span>Sujeto a Reajuste de Tarifa</span>
-                                    </label>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>% Recargo Altura Extra</label>
-                                    <input type="number" class="form-control" formControlName="recargo_altura_extra"
-                                        placeholder="Ej: 30" step="0.01">
-                                    <small class="form-text">% s/base por cada tramo extra</small>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Metros por Tramo Extra</label>
-                                    <input type="number" class="form-control" formControlName="metros_altura_extra"
-                                        placeholder="Ej: 2.5" step="0.01">
-                                </div>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Cláusula de Reajuste</label>
-                                <textarea class="form-control" formControlName="clausula_reajuste" rows="2"
-                                    placeholder="Ej: Tarifas sujetas a reajuste según variación IPC semestral o por duración extendida del contrato."></textarea>
-                            </div>
-
-                            <!-- Otros Cargos -->
-                            <div class="form-group full-width">
-                                <label>Otros Cargos Adicionales</label>
-                                <textarea class="form-control" formControlName="otros_cargos" rows="2"
-                                    placeholder="Ej: Generador eléctrico 50kVA: 15 UF/mes. Implementación faena: 5 UF."></textarea>
-                            </div>
-                        </div>
-                    </details>
-                </div>
-
-                <!-- Sección: Datos de Facturación y Legales (Chile) -->
-                <div class="form-section">
-                    <details>
-                        <summary
-                            style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; list-style: none;">
-                            <h3 style="margin: 0;">Datos de Facturación y Legales (Chile)</h3>
-                            <mat-icon>expand_more</mat-icon>
-                        </summary>
-                        <div style="margin-top: 15px;">
-                            <p class="section-desc">Datos del emisor, receptor y condiciones legales específicas para
-                                Chile.</p>
-
-                            <!-- Subsección: Datos del Proveedor -->
-                            <h4 style="margin-top: 20px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">🏢 Datos
-                                del Proveedor (Emisor)</h4>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Razón Social</label>
-                                    <input type="text" class="form-control" formControlName="proveedor_razon_social">
-                                </div>
-                                <div class="form-group">
-                                    <label>RUT</label>
-                                    <input type="text" class="form-control" formControlName="proveedor_rut">
-                                </div>
-                                <div class="form-group">
-                                    <label>Giro</label>
-                                    <input type="text" class="form-control" formControlName="proveedor_giro">
-                                </div>
-                                <div class="form-group">
-                                    <label>Teléfono</label>
-                                    <input type="text" class="form-control" formControlName="proveedor_telefono">
-                                </div>
-                                <div class="form-group full-width">
-                                    <label>Dirección Comercial</label>
-                                    <input type="text" class="form-control" formControlName="proveedor_direccion">
-                                </div>
-                            </div>
-
-                            <!-- Subsección: Datos del Cliente (Snapshot) -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">👤 Datos
-                                del Cliente (Facturación)</h4>
-                            <p class="form-text" style="font-size: 0.9em; margin-bottom: 15px;">Estos datos se copian
-                                automáticamente al seleccionar el cliente, pero pueden editarse para esta cotización
-                                específica.</p>
-
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Razón Social</label>
-                                    <input type="text" class="form-control" formControlName="cliente_razon_social">
-                                </div>
-                                <div class="form-group">
-                                    <label>RUT</label>
-                                    <input type="text" class="form-control" formControlName="cliente_rut">
-                                </div>
-                                <div class="form-group">
-                                    <label>Giro</label>
-                                    <input type="text" class="form-control" formControlName="cliente_giro">
-                                </div>
-                                <div class="form-group full-width">
-                                    <label>Dirección Obra/Facturación</label>
-                                    <input type="text" class="form-control" formControlName="cliente_direccion">
-                                </div>
-                                <div class="form-group">
-                                    <label>Contacto Nombre</label>
-                                    <input type="text" class="form-control" formControlName="cliente_contacto_nombre">
-                                </div>
-                                <div class="form-group">
-                                    <label>Contacto Email</label>
-                                    <input type="text" class="form-control" formControlName="cliente_contacto_email">
-                                </div>
-                            </div>
-
-                            <!-- Subsección: Condiciones Financieras -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">💳
-                                Condiciones Financieras y Legales</h4>
-
-                            <div class="form-grid">
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
+                                <div class="form-group-alt">
+                                    <div class="checkbox-card" style="height: 100%;">
                                         <input type="checkbox" formControlName="valores_incluyen_iva">
-                                        <span>Valores incluyen IVA (19%)</span>
-                                    </label>
+                                        <label>Valores incluyen IVA (19%)</label>
+                                    </div>
                                 </div>
-
-                                <div class="form-group">
-                                    <label>Vigencia de la Oferta</label>
-                                    <input type="text" class="form-control" formControlName="vigencia_texto"
-                                        placeholder="Ej: Válido por 30 días">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Orden de Compra Cliente</label>
-                                    <input type="text" class="form-control" formControlName="orden_compra_cliente"
-                                        placeholder="N° OC (si aplica)">
-                                </div>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Datos Bancarios para Pago</label>
-                                <textarea class="form-control" formControlName="cuenta_bancaria_datos" rows="2"
-                                    placeholder="Banco, Tipo Cuenta, Número, RUT, Titular"></textarea>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Condiciones de Pago Detalladas</label>
-                                <textarea class="form-control" formControlName="condiciones_pago_detalle" rows="2"
-                                    placeholder="Ej: Anticipo 20% con OC, saldo 30 días fecha factura."></textarea>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Cláusula de Arbitraje / Fuerza Mayor</label>
-                                <textarea class="form-control" formControlName="clausula_arbitraje" rows="2"
-                                    placeholder="Texto legal sobre resolución de conflictos o fuerza mayor..."></textarea>
                             </div>
                         </div>
                     </details>
-                </div>
 
-                <!-- Sección: Seguridad y Responsabilidades en Obra -->
-                <div class="form-section">
-                    <details>
-                        <summary
-                            style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; list-style: none;">
-                            <h3 style="margin: 0;">Seguridad y Responsabilidades en Obra</h3>
+                    <!-- SECCIÓN 6: Matriz de Responsabilidades (Colapsable) -->
+                    <details class="collapsible-section">
+                        <summary class="collapsible-header">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <mat-icon>rule</mat-icon>
+                                <h3>Matriz de Responsabilidades</h3>
+                            </div>
                             <mat-icon>expand_more</mat-icon>
                         </summary>
-                        <div style="margin-top: 15px;">
-                            <p class="section-desc">Certificaciones, condiciones de seguridad y matriz de
-                                responsabilidades proveedor/cliente.</p>
-
-                            <!-- Subsección: Certificaciones e Inspecciones -->
-                            <h4 style="margin-top: 20px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">📜
-                                Certificaciones e Inspecciones</h4>
-                            <div class="form-grid">
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="certificacion_maquina_vigente">
-                                        <span>Certificación de Máquina Vigente</span>
-                                    </label>
-                                </div>
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="plan_montaje_incluido">
-                                        <span>Incluye Plan de Montaje/Desmontaje</span>
-                                    </label>
-                                </div>
-                                <div class="form-group-checkbox">
-                                    <label class="checkbox-label">
-                                        <input type="checkbox" formControlName="revision_estructural_terreno">
-                                        <span>Revisión Estructural del Terreno</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Certificaciones Adicionales</label>
-                                <textarea class="form-control" formControlName="certificaciones_adicionales" rows="2"
-                                    placeholder="Ej: Certificación de ganchos, cables, elementos de izaje."></textarea>
-                            </div>
-
-                            <!-- Subsección: Matriz de Responsabilidades -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">🤝
-                                Matriz de Responsabilidades</h4>
-
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                                <!-- Columna Proveedor -->
-                                <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px;">
-                                    <h5 style="margin-top: 0; margin-bottom: 10px; color: #0f172a;">Responsabilidades
-                                        Proveedor</h5>
-                                    <div class="form-group-checkbox">
-                                        <label class="checkbox-label">
-                                            <input type="checkbox" formControlName="resp_mantencion_preventiva">
-                                            <span>Mantención Preventiva</span>
-                                        </label>
-                                    </div>
-                                    <div class="form-group-checkbox">
-                                        <label class="checkbox-label">
-                                            <input type="checkbox" formControlName="resp_repuestos_desgaste">
-                                            <span>Repuestos por Desgaste</span>
-                                        </label>
-                                    </div>
-                                    <div class="form-group-checkbox">
-                                        <label class="checkbox-label">
-                                            <input type="checkbox" formControlName="resp_operador_haberes">
-                                            <span>Sueldo y Leyes Sociales Operador</span>
-                                        </label>
+                        <div class="collapsible-content">
+                            <div class="form-grid-alt">
+                                <div class="form-group-alt">
+                                    <div class="checkbox-card">
+                                        <input type="checkbox" formControlName="resp_mantencion_preventiva">
+                                        <label>Mantenimiento Preventivo (Proveedor)</label>
                                     </div>
                                 </div>
-
-                                <!-- Columna Cliente -->
-                                <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px;">
-                                    <h5 style="margin-top: 0; margin-bottom: 10px; color: #0f172a;">Responsabilidades
-                                        Cliente</h5>
-                                    <div class="form-group-checkbox">
-                                        <label class="checkbox-label">
-                                            <input type="checkbox" formControlName="resp_combustible_abastecimiento">
-                                            <span>Abastecimiento de Combustible</span>
-                                        </label>
-                                    </div>
-                                    <div class="form-group-checkbox">
-                                        <label class="checkbox-label">
-                                            <input type="checkbox" formControlName="resp_permisos_obra">
-                                            <span>Permisos de Obra y Municipal</span>
-                                        </label>
-                                    </div>
-                                    <div class="form-group-checkbox">
-                                        <label class="checkbox-label">
-                                            <input type="checkbox" formControlName="resp_entrega_epp">
-                                            <span>Entrega de EPP a Operador</span>
-                                        </label>
-                                    </div>
-                                    <div class="form-group-checkbox">
-                                        <label class="checkbox-label">
-                                            <input type="checkbox" formControlName="resp_examenes_induccion">
-                                            <span>Exámenes Médicos e Inducción</span>
-                                        </label>
+                                <div class="form-group-alt">
+                                    <div class="checkbox-card">
+                                        <input type="checkbox" formControlName="resp_combustible_abastecimiento">
+                                        <label>Combustible / Energía (Cliente)</label>
                                     </div>
                                 </div>
-                            </div>
-
-                            <!-- Subsección: Seguridad y Condiciones -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">🛡️
-                                Condiciones de Seguridad</h4>
-                            <div class="form-group full-width">
-                                <label>Exigencias Prevención Riesgos (APR/ODI)</label>
-                                <textarea class="form-control" formControlName="exigencias_prevencion_riesgos" rows="2"
-                                    placeholder="Ej: Charla ODI obligatoria antes de ingreso. APR diario firmado por prevencionista."></textarea>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Condiciones Entrega Segura</label>
-                                <textarea class="form-control" formControlName="condiciones_entrega_segura" rows="2"
-                                    placeholder="Ej: Equipo se entrega con checklist de operatividad y seguridad firmado. Sin modificaciones no autorizadas."></textarea>
+                                <div class="form-group-alt">
+                                    <div class="checkbox-card">
+                                        <input type="checkbox" formControlName="resp_permisos_obra">
+                                        <label>Permisos de Izaje (Cliente)</label>
+                                    </div>
+                                </div>
+                                <div class="form-group-alt">
+                                    <div class="checkbox-card">
+                                        <input type="checkbox" formControlName="resp_operador_haberes">
+                                        <label>Haberes Operador (Proveedor)</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </details>
-                </div>
 
-                <!-- Sección: Formalización y Cierre -->
-                <div class="form-section">
-                    <details>
-                        <summary
-                            style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; outline: none; list-style: none;">
-                            <h3 style="margin: 0;">Formalización y Cierre</h3>
+                    <!-- SECCIÓN 7: Datos de Facturación (Colapsable) -->
+                    <details class="collapsible-section">
+                        <summary class="collapsible-header">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <mat-icon>receipt_long</mat-icon>
+                                <h3>Datos de Facturación y Legales</h3>
+                            </div>
                             <mat-icon>expand_more</mat-icon>
                         </summary>
-                        <div style="margin-top: 15px;">
-                            <p class="section-desc">Datos finales para la emisión y aceptación del documento.</p>
-
-                            <!-- Lugar y Firma Proveedor -->
-                            <h4 style="margin-top: 20px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">✍️ Firma
-                                Proveedor (Emisor)</h4>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Lugar de Emisión</label>
-                                    <input type="text" class="form-control" formControlName="lugar_emision"
-                                        placeholder="Ej: Santiago">
+                        <div class="collapsible-content">
+                            <div class="form-grid-alt">
+                                <div class="form-group-alt">
+                                    <label>Razón Social Cliente</label>
+                                    <input type="text" class="form-control-premium"
+                                        formControlName="cliente_razon_social">
                                 </div>
-                                <div class="form-group">
-                                    <label>Nombre Representante</label>
-                                    <input type="text" class="form-control" formControlName="firma_proveedor_nombre"
-                                        placeholder="Nombre de quien firma">
+                                <div class="form-group-alt">
+                                    <label>RUT Cliente</label>
+                                    <input type="text" class="form-control-premium" formControlName="cliente_rut">
                                 </div>
-                                <div class="form-group">
-                                    <label>Cargo Representante</label>
-                                    <input type="text" class="form-control" formControlName="firma_proveedor_cargo"
-                                        placeholder="Ej: Ejecutivo Comercial">
+                                <div class="form-group-alt">
+                                    <label>Giro Comercial</label>
+                                    <input type="text" class="form-control-premium" formControlName="cliente_giro">
+                                </div>
+                                <div class="form-group-alt">
+                                    <label>Forma de Pago</label>
+                                    <input type="text" class="form-control-premium" formControlName="forma_pago"
+                                        placeholder="Ej: 30 días contra factura">
                                 </div>
                             </div>
-
-                            <!-- Datos para Aceptación Cliente -->
-                            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #1e293b; font-size: 16px;">✅
-                                Aceptación del Cliente</h4>
-                            <p class="form-text" style="font-size: 0.9em; margin-bottom: 15px;">Campos para registrar la
-                                aceptación formal (llenar al recibir copia firmada).</p>
-
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Nombre Aceptante</label>
-                                    <input type="text" class="form-control" formControlName="firma_cliente_nombre"
-                                        placeholder="Nombre completo del cliente">
-                                </div>
-                                <div class="form-group">
-                                    <label>RUT Aceptante</label>
-                                    <input type="text" class="form-control" formControlName="firma_cliente_rut"
-                                        placeholder="RUT de quien firma">
-                                </div>
-                                <div class="form-group">
-                                    <label>Cargo Aceptante</label>
-                                    <input type="text" class="form-control" formControlName="firma_cliente_cargo"
-                                        placeholder="Cargo en la empresa">
-                                </div>
-                                <div class="form-group">
-                                    <label>Fecha Aceptación</label>
-                                    <input type="date" class="form-control" formControlName="firma_cliente_fecha">
-                                </div>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label>Comentario Aceptación</label>
-                                <textarea class="form-control" formControlName="firma_cliente_comentario" rows="2"
-                                    placeholder="Notas adicionales al momento de aceptar la cotización..."></textarea>
+                            <div class="form-group-alt full-width" style="margin-top: 1.5rem;">
+                                <label>Notas y Condiciones Comerciales Adicionales</label>
+                                <textarea class="form-control-premium" formControlName="notas" rows="3"
+                                    placeholder="Garantías, plazos de entrega, etc."></textarea>
                             </div>
                         </div>
                     </details>
-                </div>
-                <div class="form-section">
-                    <h3>Cláusulas Legales y Normativas</h3>
-                    <p class="section-desc">Valores por defecto cargados según políticas de la empresa. Modificar solo
-                        si es necesario durante la negociación.</p>
 
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Moneda</label>
-                            <select class="form-control" formControlName="moneda">
-                                <option value="CLP">Peso Chileno (CLP)</option>
-                                <option value="UF">Unidad de Fomento (UF)</option>
-                                <option value="USD">Dólar (USD)</option>
-                            </select>
-                        </div>
-                        <div class="form-group-checkbox" style="align-self: flex-end; margin-bottom: 12px;">
-                            <label class="checkbox-label">
-                                <input type="checkbox" formControlName="revision_precios">
-                                <span>Sujeto a Revisión de Precios</span>
-                            </label>
-                        </div>
+                    <!-- Footer Actions -->
+                    <div class="form-footer-premium">
+                        <button type="button" class="btn-secondary-premium" (click)="cancelar()" [disabled]="loading">
+                            Descartar
+                        </button>
+                        <button type="submit" class="btn-primary-premium" [disabled]="loading">
+                            <mat-icon *ngIf="!loading">save</mat-icon>
+                            <mat-icon *ngIf="loading" class="spin">sync</mat-icon>
+                            {{ isEditMode ? 'Guardar Cambios' : 'Generar Cotización' }}
+                        </button>
                     </div>
+                </form>
+            </div>
 
-                    <div class="form-group full-width">
-                        <label>Cláusula de Responsabilidad (Daño y Pérdida)</label>
-                        <textarea class="form-control" formControlName="clausula_responsabilidad" rows="3"
-                            placeholder="Define la responsabilidad..."></textarea>
-                    </div>
-
-                    <div class="form-group full-width">
-                        <label>Cláusula de Penalizaciones (Retraso y Mtto)</label>
-                        <textarea class="form-control" formControlName="clausula_penalizaciones" rows="3"
-                            placeholder="Define las multas..."></textarea>
-                    </div>
-
-                    <div class="form-group full-width">
-                        <label>Cláusula de Sustitución</label>
-                        <textarea class="form-control" formControlName="clausula_sustitucion" rows="2"
-                            placeholder="Define condiciones de sustitución..."></textarea>
-                    </div>
-                </div>
-
-                <!-- Sección: Términos y Condiciones Generales -->
-                <div class="form-section">
-                    <h3>Términos Comerciales</h3>
-
-                    <div class="form-grid">
-                        <!-- Forma de Pago -->
-                        <div class="form-group">
-                            <label>Forma de Pago</label>
-                            <input type="text" class="form-control" formControlName="forma_pago"
-                                placeholder="Ej: 30 días, Contado, etc.">
-                        </div>
-
-                        <!-- Plazo de Entrega -->
-                        <div class="form-group">
-                            <label>Plazo de Entrega</label>
-                            <input type="text" class="form-control" formControlName="plazo_entrega"
-                                placeholder="Ej: 15 días hábiles">
-                        </div>
-
-                        <!-- Garantía -->
-                        <div class="form-group">
-                            <label>Garantía</label>
-                            <input type="text" class="form-control" formControlName="garantia"
-                                placeholder="Ej: 12 meses">
-                        </div>
-                    </div>
-
-                    <!-- Notas -->
-                    <div class="form-group">
-                        <label>Notas / Observaciones</label>
-                        <textarea class="form-control" formControlName="notas" rows="4"
-                            placeholder="Información adicional sobre la cotización..."></textarea>
-                    </div>
-                </div>
-
-                <!-- Botones de Acción -->
-                <div class="form-actions">
-                    <button type="button" class="btn btn-secondary" (click)="cancelar()" [disabled]="loading">
-                        Cancelar
-                    </button>
-                    <button type="submit" class="btn btn-primary" [disabled]="loading">
-                        <span *ngIf="!loading">
-                            <mat-icon>save</mat-icon>
-                            {{ isEditMode ? 'Guardar Cambios' : 'Crear Cotización' }}
-                        </span>
-                        <span *ngIf="loading">
-                            <mat-icon class="spin">sync</mat-icon>
-                            {{ isEditMode ? 'Guardando...' : 'Creando...' }}
-                        </span>
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Información de Ayuda -->
-        <div class="help-card">
-            <h4><mat-icon>info</mat-icon> Información</h4>
-            <ul>
-                <li>Los campos marcados con <span class="required">*</span> son obligatorios</li>
-                <li>Después de crear la cotización, podrás agregar ítems y productos</li>
-                <li>La cotización se creará en estado "Borrador"</li>
-                <li>Puedes asociar la cotización a una obra existente del cliente</li>
-            </ul>
+            <!-- Help Box -->
+            <div class="help-box-premium">
+                <h4><mat-icon>info</mat-icon> Instrucciones de Creación</h4>
+                <ul>
+                    <li>Los campos obligatorios deben completarse para habilitar la generación del borrador.</li>
+                    <li>Las cotizaciones se guardarán inicialmente en estado "Borrador" y podrán ser editadas
+                        posteriormente.</li>
+                    <li>La georeferencia de dirección ayuda a calcular los costos logísticos automáticamente en el
+                        backend.</li>
+                </ul>
+            </div>
         </div>
     </div>
 </div>

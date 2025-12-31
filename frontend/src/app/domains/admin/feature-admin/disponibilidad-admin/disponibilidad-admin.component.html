@@ -1,0 +1,9 @@
+<div class="admin-layout">
+    <app-sidebar [isOpen]="sidebarOpen" (toggle)="toggleSidebar()"></app-sidebar>
+    <div class="sidebar-backdrop" *ngIf="sidebarOpen" (click)="toggleSidebar()"></div>
+
+    <div class="main-content-wrapper main-content" [class.sidebar-open]="sidebarOpen">
+        <!-- Calendario de flota integrado -->
+        <app-calendario-flota></app-calendario-flota>
+    </div>
+</div>

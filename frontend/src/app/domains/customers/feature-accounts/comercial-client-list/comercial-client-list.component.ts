@@ -79,4 +79,9 @@ export class ComercialClientListComponent implements OnInit {
             alert('Sin email de contacto');
         }
     }
+    getActiveCount(): number {
+        if (!this.clients) return 0;
+        // Simple filter based on status 'activo'
+        return this.clients.filter(c => (c.estado || '').toLowerCase() === 'activo').length;
+    }
 }

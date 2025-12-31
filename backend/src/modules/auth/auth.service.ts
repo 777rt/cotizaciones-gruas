@@ -51,13 +51,13 @@ export class AuthService {
     } catch { }
     normPwd = normPwd.trim();
 
-    console.log(`[AUTH] Login intento: email=${normEmail}`);
+
 
     // 2) Buscar usuario por email normalizado
     const user = await this.usersService.findByEmail(normEmail);
 
     if (!user) {
-      console.warn('[AUTH] Usuario no encontrado');
+
 
       // Registrar intento fallido en logs de auditoría
       await this.activityLogsService.logFailedLogin(normEmail, ipAddress, 'Usuario no encontrado');
@@ -75,7 +75,7 @@ export class AuthService {
     // 2.5) Verificar si la cuenta está bloqueada
     const isLocked = await this.passwordResetService.isUserLocked(user.id);
     if (isLocked) {
-      console.warn(`[AUTH] Cuenta bloqueada: userId=${user.id}`);
+
       await this.activityLogsService.logFailedLogin(normEmail, ipAddress, 'Cuenta bloqueada por múltiples intentos fallidos');
 
       const minutosRestantes = user.bloqueadoHasta
@@ -89,7 +89,7 @@ export class AuthService {
 
     // 3) Validar que exista password en DB
     if (!user.password) {
-      console.warn('[AUTH] Usuario sin contraseña configurada');
+
       await this.activityLogsService.logFailedLogin(normEmail, ipAddress, 'Usuario sin contraseña configurada');
       throw new UnauthorizedException('Usuario sin contraseña configurada');
     }
@@ -106,7 +106,7 @@ export class AuthService {
     // 5) Comparación segura con bcrypt usando entradas y hash saneados
     const isValid = storedHash && normPwd ? bcrypt.compareSync(normPwd, storedHash) : false;
     if (!isValid) {
-      console.warn('[AUTH] Contraseña inválida');
+
 
       // Registrar intento fallido
       await this.passwordResetService.registerFailedAttempt(user.id);
@@ -126,7 +126,7 @@ export class AuthService {
 
     // 6) Validar estado del usuario
     if (user.estado !== 'activo') {
-      console.warn(`[AUTH] Usuario inactivo: estado=${user.estado}`);
+
 
       // Registrar intento fallido en logs de auditoría
       await this.activityLogsService.logFailedLogin(normEmail, ipAddress, `Usuario en estado: ${user.estado}`);
@@ -158,7 +158,7 @@ export class AuthService {
     };
 
     const token = this.jwtService.sign(payload);
-    console.log(`[AUTH] Login OK: userId=${user.id}`);
+
 
     // Verificar si debe cambiar contraseña
     const mustChangePassword = user.debeCambiarPassword || user.esPasswordTemporal;

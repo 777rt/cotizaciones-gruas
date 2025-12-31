@@ -32,14 +32,14 @@ export class GeocodingService {
                 await new Promise(resolve => setTimeout(resolve, waitTime));
             }
 
-            console.log(`GeocodingService: Searching for "${query}"`);
+
 
             // Intentar primero con Photon (sin rate limits estrictos)
             try {
                 const photonResults = await this.searchWithPhoton(query);
                 if (photonResults.length > 0) {
                     this.lastRequestTime = Date.now();
-                    console.log(`GeocodingService (Photon): Found ${photonResults.length} results`);
+
                     return photonResults;
                 }
             } catch (photonError) {
@@ -50,7 +50,7 @@ export class GeocodingService {
             try {
                 const nominatimResults = await this.searchWithNominatim(query);
                 this.lastRequestTime = Date.now();
-                console.log(`GeocodingService (Nominatim): Found ${nominatimResults.length} results`);
+
                 return nominatimResults;
             } catch (nominatimError) {
                 console.error('Nominatim also failed:', nominatimError.message);
@@ -72,7 +72,7 @@ export class GeocodingService {
         const response = await this.axiosInstance.get('https://photon.komoot.io/api/', {
             params: {
                 q: query,
-                limit: 5,
+                limit: 10,
                 // Filtrar por Chile (bbox aproximado)
                 lat: -33.4489, // Santiago centro
                 lon: -70.6693,
@@ -115,7 +115,7 @@ export class GeocodingService {
             params: {
                 q: query,
                 format: 'json',
-                limit: 5,
+                limit: 10,
                 countrycodes: 'cl',
                 addressdetails: 1,
                 'accept-language': 'es'

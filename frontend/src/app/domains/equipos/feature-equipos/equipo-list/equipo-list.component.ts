@@ -34,6 +34,15 @@ export class EquipoListComponent implements OnInit {
   userRole = '';
   loading = false;
 
+  // Estadísticas
+  equipoStats = {
+    total: 0,
+    operativa: 0,
+    mantencion: 0,
+    fueraServicio: 0,
+    baja: 0
+  };
+
   // Alertas
   alertMessage = '';
   alertType: 'success' | 'error' = 'success';
@@ -85,6 +94,7 @@ export class EquipoListComponent implements OnInit {
     this.checkContext();
     this.checkScreenSize();
     this.loadEquipos();
+    this.calculateStats(); // Carga las estadísticas inmediatamente al entrar
     this.loadUserData();
   }
 
@@ -107,12 +117,16 @@ export class EquipoListComponent implements OnInit {
 
   loadEquipos(): void {
     this.loading = true;
+
+    // Si hay un filtro de estado por clicking en cards, usarlo si no hay uno seleccionado en el select manual
+    const estadoToFilter = this.selectedStatusFilter !== 'TODOS' ? this.selectedStatusFilter : this.selectedEstado;
+
     this.equiposService.findAll(
       this.currentPage,
       this.pageSize,
       this.searchTerm,
       this.selectedTipo,
-      this.selectedEstado
+      estadoToFilter
     ).subscribe({
       next: response => {
         this.equipos = response.data;
@@ -125,6 +139,42 @@ export class EquipoListComponent implements OnInit {
         this.showAlert('Error al cargar los equipos', 'error');
         this.loading = false;
       }
+    });
+  }
+
+  // Filtro por cards
+  selectedStatusFilter = 'TODOS';
+  filterByStats(status: string) {
+    this.selectedStatusFilter = status;
+    this.currentPage = 1;
+    this.loadEquipos();
+  }
+
+  resetFilters() {
+    this.searchTerm = '';
+    this.selectedTipo = '';
+    this.selectedEstado = '';
+    this.selectedStatusFilter = 'TODOS';
+    this.currentPage = 1;
+    this.loadEquipos();
+  }
+
+  calculateStats() {
+    // Nota: Como findAll es paginado, para estadísticas reales globales 
+    // idealmente necesitaríamos un endpoint resumido. 
+    // Por ahora, si total es manejable o el backend permite traer todo sin limit, lo hacemos.
+    // O simplemente usamos los datos que tenemos si total < pageSize.
+
+    // Para esta demo, haremos un fetch de todos los equipos (limit 1000) para calcular stats
+    this.equiposService.findAll(1, 1000).subscribe(res => {
+      const all = res.data;
+      this.equipoStats = {
+        total: res.total,
+        operativa: all.filter(e => e.estado === EstadoEquipo.OPERATIVA).length,
+        mantencion: all.filter(e => e.estado === EstadoEquipo.MANTENCION).length,
+        fueraServicio: all.filter(e => e.estado === EstadoEquipo.FUERA_SERVICIO).length,
+        baja: all.filter(e => e.estado === EstadoEquipo.BAJA).length,
+      };
     });
   }
 
@@ -322,6 +372,7 @@ export class EquipoListComponent implements OnInit {
         if (equipoIndex !== -1) {
           this.equipos[equipoIndex] = updatedEquipo;
         }
+        this.calculateStats(); // Refresh KPIs after status change
         this.showAlert(`Equipo ${nuevoEstado === EstadoEquipo.OPERATIVA ? 'activado' : 'dado de baja'} correctamente`, 'success');
       },
       error: err => {
@@ -361,6 +412,8 @@ export class EquipoListComponent implements OnInit {
         if (this.equipos.length === 0 && this.currentPage > 1) {
           this.currentPage--;
           this.loadEquipos();
+        } else {
+          this.calculateStats(); // Refresh KPIs after deletion if page not empty
         }
 
         this.showAlert(`Equipo "${equipoNombre}" eliminado correctamente`, 'success');
@@ -406,7 +459,7 @@ export class EquipoListComponent implements OnInit {
 
   navigateToAvailability(): void {
     if (this.isCommercial) {
-      this.router.navigate(['/comercial/calendario-flota']);
+      this.router.navigate(['/comercial/geolocalizacion']);
     } else {
       this.router.navigate(['/equipos/disponibilidad']);
     }

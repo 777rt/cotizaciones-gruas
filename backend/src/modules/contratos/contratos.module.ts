@@ -2,12 +2,14 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Contrato } from './entities/contrato.entity';
 import { ContratosService } from './contratos.service';
-import { CotizacionesModule } from '../../cotizaciones/cotizaciones.module';
+import { ContratosController } from './contratos.controller';
+import { Cotizacion } from '../../cotizaciones/entities/cotizacion.entity';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Contrato])
+        TypeOrmModule.forFeature([Contrato, Cotizacion])
     ],
+    controllers: [ContratosController],
     providers: [ContratosService],
     exports: [ContratosService]
 })
